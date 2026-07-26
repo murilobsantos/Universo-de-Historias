@@ -44,6 +44,24 @@ router.put('/profile', auth, async (req, res) => {
   }
 });
 
+router.post('/profile/customization/equip', auth, async (req, res) => {
+  try {
+    const { itemId } = req.body;
+    if (typeof itemId !== 'string' || !/^(theme|frame|showcase):[a-z-]+$/.test(itemId)) {
+      return res.status(400).json({ message: 'Item de personalização inválido' });
+    }
+    const [category] = itemId.split(':');
+    const inventory = req.user.profile.inventory?.length ? req.user.profile.inventory : ['theme:cosmic', 'frame:aurora', 'showcase:library'];
+    if (!req.user.profile.inventory?.length) req.user.profile.inventory = inventory;
+    if (!inventory.includes(itemId)) return res.status(403).json({ message: 'Este item não pertence ao seu inventário' });
+    req.user.profile.equipped = { ...(req.user.profile.equipped || {}), [category]: itemId };
+    await req.user.save();
+    return res.json({ inventory: req.user.profile.inventory, equipped: req.user.profile.equipped });
+  } catch (error) {
+    return res.status(500).json({ message: 'Não foi possível equipar este item' });
+  }
+});
+
 // Obter perfil público de usuário
 router.get('/:id', async (req, res) => {
   try {

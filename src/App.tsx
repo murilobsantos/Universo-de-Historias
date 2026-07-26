@@ -16,6 +16,7 @@ import EditStory from './pages/EditStory';
 import Login from './pages/Login';
 import Reader from './pages/Reader';
 import Profile from './pages/Profile';
+import CustomizationShop from './pages/CustomizationShop';
 import SearchResults from './pages/SearchResults';
 import Favorites from './pages/Favorites';
 import About from './pages/About';
@@ -51,6 +52,7 @@ function App() {
             <Route path="/story/:id/chapter/:chapterId" element={<ChapterReader />} />
             <Route path="/reader/:id" element={<Reader />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/customization" element={<CustomizationShop />} />
             <Route path="/nova" element={<NewStory />} />
             <Route path="/upload-story" element={<NewStory />} />
             <Route path="/editar/:id" element={<EditStory />} />
