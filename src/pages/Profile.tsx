@@ -29,6 +29,8 @@ export default function Profile() {
   const [feedback, setFeedback] = useState("");
   const [draft, setDraft] = useState({ bio: "", avatar: "", backgroundImage: "" });
 
+  const toDataUrl = (file: File) => new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(file); });
+
   useEffect(() => {
     if (!id) return;
     const load = async () => {
@@ -41,7 +43,7 @@ export default function Profile() {
         if (!profileResponse.ok) throw new Error("Perfil não encontrado");
         const loadedProfile: ProfileData = await profileResponse.json();
         setProfile(loadedProfile);
-        setDraft({ bio: loadedProfile.profile?.bio || "", avatar: loadedProfile.profile?.avatar || "", backgroundImage: loadedProfile.profile?.backgroundImage || "" });
+        setDraft({ bio: loadedProfile.profile?.bio || "", avatar: loadedProfile.profile?.avatar?.startsWith("data:") ? loadedProfile.profile.avatar : "", backgroundImage: loadedProfile.profile?.backgroundImage?.startsWith("data:") ? loadedProfile.profile.backgroundImage : "" });
         if (storiesResponse.ok) {
           const data = await storiesResponse.json();
           setStories(data.stories || []);
@@ -75,7 +77,9 @@ export default function Profile() {
   if (loading) return <div className="grid min-h-screen place-items-center bg-[#080b1c] text-slate-300"><Loader2 className="animate-spin" size={28} /></div>;
   if (!profile) return <div className="grid min-h-screen place-items-center bg-[#080b1c] text-slate-200">{feedback || "Perfil não encontrado."}</div>;
 
-  const bannerStyle = profile.profile?.backgroundImage ? { backgroundImage: `linear-gradient(90deg, rgba(8,11,28,.88), rgba(8,11,28,.24)), url(${profile.profile.backgroundImage})`, backgroundSize: "cover", backgroundPosition: "center" } : { background: defaultBackground };
+  const safeBanner = profile.profile?.backgroundImage?.startsWith("data:") ? profile.profile.backgroundImage : "";
+  const safeAvatar = profile.profile?.avatar?.startsWith("data:") ? profile.profile.avatar : "";
+  const bannerStyle = safeBanner ? { backgroundImage: `linear-gradient(90deg, rgba(8,11,28,.88), rgba(8,11,28,.24)), url(${safeBanner})`, backgroundSize: "cover", backgroundPosition: "center" } : { background: defaultBackground };
   const displayName = profile.username || "Viajante";
   const initials = displayName.slice(0, 2).toUpperCase();
 
@@ -91,7 +95,7 @@ export default function Profile() {
     <div className="relative mx-auto max-w-6xl px-4 sm:px-8">
       <section className="-mt-14 grid gap-6 rounded-3xl border border-white/10 bg-slate-950/85 p-5 shadow-2xl shadow-black/30 backdrop-blur sm:-mt-16 sm:p-8 lg:grid-cols-[auto_1fr_auto] lg:items-center">
         <div className="grid h-28 w-28 place-items-center overflow-hidden rounded-3xl border-4 border-slate-950 bg-gradient-to-br from-violet-500 to-cyan-400 text-3xl font-black shadow-xl">
-          {profile.profile?.avatar ? <img src={profile.profile.avatar} alt="Avatar" className="h-full w-full object-cover" /> : initials}
+          {safeAvatar ? <img src={safeAvatar} alt="Avatar" className="h-full w-full object-cover" /> : initials}
         </div>
         <div><h1 className="text-3xl font-black tracking-tight sm:text-4xl">{displayName}</h1><p className="mt-2 max-w-2xl leading-7 text-slate-400">{profile.profile?.bio || (isAuthor ? "Este autor ainda está preparando sua apresentação." : "Este leitor ainda está montando sua vitrine.")}</p><div className="mt-4 flex flex-wrap gap-2">{badges.length ? badges.map((badge) => <span key={badge} className="inline-flex items-center gap-1 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-xs font-semibold text-amber-100"><Award size={13}/>{badge}</span>) : <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-400">Conquistas aparecerão aqui</span>}</div></div>
         <div className="grid grid-cols-3 gap-3 text-center lg:min-w-64">{isAuthor ? <><Metric icon={<BookOpen/>} value={profile.stats?.storiesCreated || stories.length} label="Histórias"/><Metric icon={<Eye/>} value={profile.stats?.totalReads || 0} label="Leituras"/><Metric icon={<Award/>} value={badges.length} label="Badges"/></> : <><Metric icon={<Library/>} value={profile.stats?.storiesRead || 0} label="Lidas"/><Metric icon={<Heart/>} value={0} label="Favoritas"/><Metric icon={<Award/>} value={badges.length} label="Badges"/></>}</div>
@@ -104,7 +108,7 @@ export default function Profile() {
       </section>
     </div>
 
-    {editing && <div className="fixed inset-0 z-[70] grid place-items-center bg-slate-950/80 p-4 backdrop-blur-sm"><div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#111633] p-6 shadow-2xl"><div className="flex items-center justify-between"><div><p className="text-sm font-bold text-cyan-300">PERSONALIZAR</p><h2 className="mt-1 text-2xl font-bold">Sua vitrine</h2></div><button onClick={() => setEditing(false)} className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white"><X/></button></div><div className="mt-6 space-y-4"><Field label="Bio"><textarea value={draft.bio} onChange={(e) => setDraft({...draft,bio:e.target.value})} rows={3} className="input"/></Field><Field label="URL do avatar"><input value={draft.avatar} onChange={(e) => setDraft({...draft,avatar:e.target.value})} className="input" placeholder="https://..."/></Field><Field label="URL do banner"><input value={draft.backgroundImage} onChange={(e) => setDraft({...draft,backgroundImage:e.target.value})} className="input" placeholder="https://..."/></Field>{feedback && <p className="text-sm text-rose-300">{feedback}</p>}<button onClick={saveProfile} disabled={saving} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 px-4 py-3 font-bold hover:bg-violet-400 disabled:opacity-60"><Save size={17}/>{saving ? "Salvando..." : "Salvar vitrine"}</button></div></div></div>}
+    {editing && <div className="fixed inset-0 z-[70] grid place-items-center bg-slate-950/80 p-4 backdrop-blur-sm"><div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#111633] p-6 shadow-2xl"><div className="flex items-center justify-between"><div><p className="text-sm font-bold text-cyan-300">PERSONALIZAR</p><h2 className="mt-1 text-2xl font-bold">Sua vitrine</h2></div><button onClick={() => setEditing(false)} className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white"><X/></button></div><div className="mt-6 space-y-4"><Field label="Bio"><textarea value={draft.bio} onChange={(e) => setDraft({...draft,bio:e.target.value})} rows={3} className="input"/></Field><Field label="Avatar"><input type="file" accept="image/png,image/jpeg,image/webp" className="input" onChange={async (e) => { const file = e.target.files?.[0]; if (file) setDraft({...draft, avatar: await toDataUrl(file)}); }}/><p className="mt-1 text-xs text-slate-500">PNG, JPG ou WebP. Imagens externas são bloqueadas para proteger sua vitrine.</p></Field><Field label="Banner"><input type="file" accept="image/png,image/jpeg,image/webp" className="input" onChange={async (e) => { const file = e.target.files?.[0]; if (file) setDraft({...draft, backgroundImage: await toDataUrl(file)}); }}/></Field>{feedback && <p className="text-sm text-rose-300">{feedback}</p>}<button onClick={saveProfile} disabled={saving} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 px-4 py-3 font-bold hover:bg-violet-400 disabled:opacity-60"><Save size={17}/>{saving ? "Salvando..." : "Salvar vitrine"}</button></div></div></div>}
   </main>;
 }
 
