@@ -26,8 +26,11 @@ router.post('/register', async (req, res) => {
     });
 
     if (existingUser) {
-      return res.status(400).json({
-        message: existingUser.email === email ? 'Email já cadastrado' : 'Nome de usuário já existe'
+      const duplicateField = existingUser.email === normalizedEmail ? 'email' : 'username';
+      return res.status(409).json({
+        code: 'ACCOUNT_FIELD_IN_USE',
+        field: duplicateField,
+        message: duplicateField === 'email' ? 'Este e-mail já está associado a uma conta' : 'Este nome de usuário já está em uso'
       });
     }
 
