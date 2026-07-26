@@ -1,4 +1,5 @@
 import React from 'react';
+import { Heart } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import useStories from '../hooks/useStories';
@@ -30,11 +31,11 @@ function Favorites() {
   };
 
   return (
-    <main className={`min-h-screen ${isDarkMode ? 'bg-gradient-to-b from-cosmic-dark via-cosmic-deep to-cosmic-dark text-white' : 'bg-backgroundLight text-black'} p-4 sm:p-8`}>
-      <h1 className="text-3xl sm:text-4xl font-bold mb-8 text-center">Minhas Histórias Favoritas</h1>
+    <main className="min-h-screen bg-[#080b1c] p-4 text-slate-100 sm:p-8"><div className="mx-auto max-w-6xl">
+      <p className="text-center text-xs font-bold tracking-[.2em] text-pink-300">SUA BIBLIOTECA</p><h1 className="mt-2 text-center text-3xl font-black sm:text-4xl">Histórias favoritas</h1>
       {favoriteStories.length === 0 ? (
-        <div className="text-center">
-          <p className="text-lg mb-4">Você ainda não favoritou nenhuma história.</p>
+        <div className="mt-8 border border-dashed border-white/15 py-14 text-center">
+          <Heart className="mx-auto mb-3 text-pink-300"/><p className="text-lg mb-4">Você ainda não favoritou nenhuma história.</p>
           <button
             onClick={() => navigate('/home')}
             className="px-6 py-2 bg-cosmic-purple text-white rounded-lg hover:bg-cosmic-electric transition-colors"
@@ -64,7 +65,7 @@ function Favorites() {
             </motion.div>
           ))}
         </motion.div>
-      )}
+      )}</div>
     </main>
   );
 }
