@@ -36,29 +36,30 @@ de reembolso e política de itens digitais.
 ### Sprint A — Fundação visual
 
 - [x] Novo acesso/cadastro conectado à API.
-- [ ] Atualizar Header, navegação mobile e rodapé para o novo sistema.
-- [ ] Refazer Home como descoberta editorial: hero, continuar lendo, destaques
+- [x] Atualizar Header, navegação mobile e rodapé para o novo sistema.
+- [x] Refazer Home como descoberta editorial: hero, continuar lendo, destaques
   e coleções.
 - [ ] Definir tokens reutilizáveis de superfície, borda, tipografia e estado.
 
 ### Sprint B — Perfil como vitrine
 
-- [ ] Unificar perfis de autor/leitor em uma base visual responsiva.
-- [ ] Corrigir persistência de avatar, bio e tema no contrato da API.
-- [ ] Criar banner, moldura, badges e vitrines fixadas.
-- [ ] Criar painel de edição sem depender de dados mockados.
+- [x] Unificar perfis de autor/leitor em uma base visual responsiva.
+- [x] Corrigir persistência de avatar, bio e tema no contrato da API.
+- [x] Criar banner, moldura, badges e vitrines fixadas.
+- [x] Criar painel de edição sem depender de dados mockados.
 
 ### Sprint C — Inventário e loja
 
-- [ ] Modelar inventário, itens equipados e catálogo no backend.
-- [ ] Exibir catálogo de personalização e prévia antes de equipar.
-- [ ] Registrar itens de fundador como concessões administrativas, não vendas.
+- [x] Modelar inventário, itens equipados e catálogo no backend.
+- [x] Exibir catálogo de personalização e prévia antes de equipar.
+- [x] Registrar itens de fundador como concessões administrativas, não vendas.
 - [ ] Integrar pagamentos apenas em uma sprint própria.
 
 ### Sprint D — Leitura e autoria
 
-- [ ] Modernizar cards, detalhe de história, capítulos e leitor.
-- [ ] Atualizar criação/edição de história com o mesmo sistema visual.
+- [x] Modernizar cards e as entradas de descoberta/leitura.
+- [x] Atualizar criação de história com o mesmo sistema visual.
+- [ ] Modernizar detalhe, capítulos e edição com base nos testes de navegação.
 - [ ] Adicionar estados vazios, carregamento e erros coerentes.
 
 ## Regras de qualidade
