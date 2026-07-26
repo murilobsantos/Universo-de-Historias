@@ -2,6 +2,12 @@ node_modules
 .vercel
 yarn.lock
 
+# Dependências, builds e metadados de deploy em subprojetos
+**/node_modules/
+dist/
+**/dist/
+**/.vercel/
+
 # Regras de segurança e arquivos locais
 .env
 .env.*
