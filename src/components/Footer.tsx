@@ -1,47 +1,6 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { useDarkMode } from '../contexts/DarkModeContext';
+import { BookOpen, Heart, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
 
-const Footer: React.FC = () => {
-  const { isDarkMode } = useDarkMode();
-
-  return (
-    <footer className={`w-full py-8 ${isDarkMode ? 'bg-gray-900 border-t border-gray-700' : 'bg-gray-100 border-t border-gray-300'} text-center`}>
-      <div className="container mx-auto px-4">
-        <div className="flex flex-wrap justify-center items-center space-x-6 space-y-4 mb-4">
-          <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-            <Link to="/about" className={`hover:text-cyan-500 transition-colors ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-              Sobre
-            </Link>
-          </motion.div>
-          <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-            <Link to="/support" className={`hover:text-cyan-500 transition-colors ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-              Apoiar
-            </Link>
-          </motion.div>
-          <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-            <Link to="/founders" className={`hover:text-cyan-500 transition-colors ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-              Fundadores
-            </Link>
-          </motion.div>
-          <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-            <Link to="/terms" className={`hover:text-cyan-500 transition-colors ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-              Termos e Privacidade
-            </Link>
-          </motion.div>
-          <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.2 }}>
-            <Link to="/contact" className={`hover:text-cyan-500 transition-colors ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-              Contato
-            </Link>
-          </motion.div>
-        </div>
-        <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-          © 2025 Galáxia de Histórias. Todos os direitos reservados.
-        </p>
-      </div>
-    </footer>
-  );
-};
-
-export default Footer;
+export default function Footer() {
+  return <footer className="border-t border-white/10 bg-[#070a18] text-slate-400"><div className="mx-auto grid max-w-7xl gap-8 px-6 py-10 sm:grid-cols-[1.4fr_1fr_1fr]"><div><div className="flex items-center gap-2 font-black text-slate-100"><span className="grid h-8 w-8 place-items-center rounded-lg bg-violet-500"><Sparkles size={16}/></span>Universo de Histórias</div><p className="mt-3 max-w-sm text-sm leading-6">Uma biblioteca social para descobrir mundos, acompanhar autores e construir sua própria vitrine.</p></div><div><h2 className="text-sm font-bold text-slate-200">Explorar</h2><div className="mt-3 flex flex-col gap-2 text-sm"><Link to="/home" className="hover:text-cyan-300">Histórias</Link><Link to="/founders" className="hover:text-cyan-300">Fundadores</Link><Link to="/support" className="hover:text-cyan-300">Apoiar o projeto</Link></div></div><div><h2 className="text-sm font-bold text-slate-200">Plataforma</h2><div className="mt-3 flex flex-col gap-2 text-sm"><Link to="/about" className="hover:text-cyan-300">Sobre</Link><Link to="/contact" className="hover:text-cyan-300">Contato</Link><Link to="/terms" className="hover:text-cyan-300">Termos e privacidade</Link></div></div></div><div className="border-t border-white/10"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-5 text-xs"><span>© 2026 Universo de Histórias</span><span className="inline-flex items-center gap-1"><BookOpen size={13}/> Feito para quem lê e cria <Heart size={13} className="text-rose-300"/></span></div></div></footer>;
+}
