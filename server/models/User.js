@@ -53,6 +53,10 @@ const userSchema = new mongoose.Schema({
     totalReads: { type: Number, default: 0 },
     averageRating: { type: Number, default: 0 }
   },
+  economy: {
+    coins: { type: Number, default: 100 },
+    readChapters: { type: [String], default: [] }
+  },
   isActive: {
     type: Boolean,
     default: true
@@ -88,6 +92,7 @@ userSchema.methods.getPublicProfile = function() {
     role: this.role,
     profile: this.profile,
     stats: this.stats,
+    economy: this.economy,
     createdAt: this.createdAt
   };
 };

@@ -3,6 +3,12 @@ const User = require('../models/User');
 const Story = require('../models/Story');
 const { auth, requireRole } = require('../middleware/auth');
 
+const catalog = {
+  'theme:nebula': { cost: 35 },
+  'frame:gold': { cost: 60 },
+  'showcase:featured': { cost: 90 }
+};
+
 const router = express.Router();
 
 // Obter perfil do usuário atual
@@ -60,6 +66,20 @@ router.post('/profile/customization/equip', auth, async (req, res) => {
   } catch (error) {
     return res.status(500).json({ message: 'Não foi possível equipar este item' });
   }
+});
+
+router.post('/profile/customization/purchase', auth, async (req, res) => {
+  const item = catalog[req.body.itemId];
+  if (!item) return res.status(400).json({ message: 'Item indisponível' });
+  const economy = req.user.economy || { coins: 100, readChapters: [] };
+  const inventory = req.user.profile.inventory?.length ? req.user.profile.inventory : ['theme:cosmic', 'frame:aurora', 'showcase:library'];
+  if (inventory.includes(req.body.itemId)) return res.status(409).json({ message: 'Item já adquirido' });
+  if (economy.coins < item.cost) return res.status(400).json({ message: 'Moedas de leitura insuficientes' });
+  economy.coins -= item.cost;
+  req.user.economy = economy;
+  req.user.profile.inventory = [...inventory, req.body.itemId];
+  await req.user.save();
+  return res.json({ coins: economy.coins, inventory: req.user.profile.inventory });
 });
 
 // Obter perfil público de usuário

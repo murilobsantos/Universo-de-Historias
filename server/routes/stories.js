@@ -98,6 +98,20 @@ router.get('/:id/chapters/:chapterId', optionalAuth, async (req, res) => {
   }
 });
 
+router.post('/:id/chapters/:chapterId/read', auth, async (req, res) => {
+  const key = `${req.params.id}:${req.params.chapterId}`;
+  const economy = req.user.economy || { coins: 100, readChapters: [] };
+  const awarded = !economy.readChapters.includes(key);
+  if (awarded) {
+    economy.readChapters.push(key);
+    economy.coins += 5;
+    req.user.economy = economy;
+    req.user.stats.storiesRead += 1;
+    await req.user.save();
+  }
+  return res.json({ coins: economy.coins, awarded });
+});
+
 // Criar nova história (apenas autores)
 router.post('/', auth, requireRole(['author', 'admin']), async (req, res) => {
   try {
