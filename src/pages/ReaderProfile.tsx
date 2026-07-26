@@ -125,11 +125,11 @@ function ReaderProfile() {
         const response = await fetch(API_ENDPOINTS.USER_BY_ID(id!));
         if (response.ok) {
           const data = await response.json();
-          const userData = data.user;
+          const userData = data;
           // Convert backend user to Reader format
           const readerData = {
-            id: userData.id,
-            name: userData.name,
+            id: String(userData._id || userData.id),
+            name: userData.username || userData.name || 'Leitor',
             email: userData.email,
             bio: userData.profile?.bio || '',
             avatar: userData.profile?.avatar || '',

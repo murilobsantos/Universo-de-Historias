@@ -182,11 +182,11 @@ const getAuthorBadges = (author: Author, totalViews: number, averageRating: numb
       });
         if (response.ok) {
           const data = await response.json();
-          const userData = data.user;
+          const userData = data;
           // Convert backend user to Author format
           const authorData: Author = {
-            id: typeof userData.id === 'string' ? userData.id : String(userData.id),
-            name: typeof userData.name === 'string' ? userData.name : 'Nome não disponível',
+            id: String(userData._id || userData.id),
+            name: typeof (userData.username || userData.name) === 'string' ? (userData.username || userData.name) : 'Nome não disponível',
             email: typeof userData.email === 'string' ? userData.email : '',
             password: '', // Not needed for display
             bio: typeof userData.profile?.bio === 'string' ? userData.profile.bio : '',
@@ -254,9 +254,9 @@ const getAuthorBadges = (author: Author, totalViews: number, averageRating: numb
           const mappedStories: Story[] = data.stories.map((story: any) => ({
             id: story._id ? story._id.toString() : 'unknown',
             title: typeof story.title === 'string' ? story.title : 'Título não disponível',
-            description: typeof story.synopsis === 'string' ? story.synopsis : 'Descrição não disponível',
+            description: typeof story.description === 'string' ? story.description : 'Descrição não disponível',
             image: typeof story.image === 'string' ? story.image : "https://via.placeholder.com/400x200?text=Capa",
-            author: typeof story.author?.name === 'string' ? story.author.name : 'Autor Desconhecido',
+            author: typeof story.author?.username === 'string' ? story.author.username : 'Autor Desconhecido',
             date: typeof story.createdAt === 'string' ? story.createdAt : new Date().toISOString(),
             chapters: [],
             genres: Array.isArray(story.genres) ? story.genres : [],

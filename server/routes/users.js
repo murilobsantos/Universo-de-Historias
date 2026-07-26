@@ -22,12 +22,12 @@ router.get('/profile', auth, async (req, res) => {
 // Atualizar perfil
 router.put('/profile', auth, async (req, res) => {
   try {
-    const allowedFields = ['profile.bio', 'profile.theme', 'profile.avatar'];
+    const allowedFields = ['bio', 'theme', 'avatar', 'background', 'backgroundImage', 'selectedBadges'];
     const updates = {};
 
-    Object.keys(req.body).forEach(key => {
+    Object.entries(req.body.profile || {}).forEach(([key, value]) => {
       if (allowedFields.includes(key)) {
-        updates[key] = req.body[key];
+        updates[`profile.${key}`] = value;
       }
     });
 

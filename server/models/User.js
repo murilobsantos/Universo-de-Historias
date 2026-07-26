@@ -30,6 +30,9 @@ const userSchema = new mongoose.Schema({
   profile: {
     avatar: String,
     bio: String,
+    background: String,
+    backgroundImage: String,
+    selectedBadges: [String],
     theme: {
       type: String,
       default: 'default'
