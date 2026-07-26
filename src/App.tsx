@@ -15,8 +15,7 @@ import NewStory from './pages/NewStory';
 import EditStory from './pages/EditStory';
 import Login from './pages/Login';
 import Reader from './pages/Reader';
-import AuthorProfile from './pages/AuthorProfile';
-import ReaderProfile from './pages/ReaderProfile';
+import Profile from './pages/Profile';
 import SearchResults from './pages/SearchResults';
 import Favorites from './pages/Favorites';
 import About from './pages/About';
@@ -65,8 +64,8 @@ function App() {
           {import.meta.env.VITE_MAINTENANCE_MODE === 'true' && (
             <Route path="/maintenance" element={<Maintenance />} />
           )}
-            <Route path="/profile/author/:id" element={<AuthorProfile key={location.pathname} />} />
-            <Route path="/profile/reader/:id" element={<ReaderProfile />} />
+            <Route path="/profile/author/:id" element={<Profile />} />
+            <Route path="/profile/reader/:id" element={<Profile />} />
           </Routes>
         </motion.main>
       </AnimatePresence>
