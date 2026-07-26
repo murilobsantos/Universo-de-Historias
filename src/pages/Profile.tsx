@@ -55,7 +55,7 @@ export default function Profile() {
     load();
   }, [id]);
 
-  const isOwner = Boolean(user && profile && user.id === profile._id);
+  const isOwner = Boolean(user && profile && (String(user.id) === String(profile._id) || Boolean(user.email && profile.email && user.email === profile.email)));
   const badges = useMemo(() => profile?.profile?.selectedBadges?.slice(0, 4) || [], [profile]);
   const isAuthor = profile?.role === "author";
 
@@ -100,7 +100,7 @@ export default function Profile() {
       <section className="mt-8 grid gap-8 lg:grid-cols-[1fr_18rem]">
         <div><div className="mb-5 flex items-end justify-between"><div><p className="text-sm font-semibold text-cyan-300">VITRINE</p><h2 className="mt-1 text-2xl font-bold">{isAuthor ? "Obras publicadas" : "Biblioteca em construção"}</h2></div>{isOwner && isAuthor && <Link to="/nova" className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-4 py-2.5 text-sm font-bold transition hover:bg-violet-400"><Feather size={16}/>Nova história</Link>}</div>
         {isAuthor && stories.length ? <div className="grid gap-4 sm:grid-cols-2">{stories.map((story) => <Link key={story._id} to={`/story/${story._id}`} className="group overflow-hidden rounded-2xl border border-white/10 bg-slate-900/70 transition hover:border-cyan-300/40"><div className="h-32 bg-gradient-to-br from-violet-950 to-cyan-950">{story.image && <img src={story.image} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105"/>}</div><div className="p-5"><h3 className="font-bold">{story.title}</h3><p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">{story.description}</p><span className="mt-4 inline-block text-xs font-semibold text-cyan-300">{story.chapters?.length || 0} capítulos</span></div></Link>)}</div> : <EmptyShowcase author={isAuthor} owner={isOwner}/>}</div>
-        <aside className="rounded-2xl border border-white/10 bg-white/[.035] p-5"><div className="flex items-center gap-2 text-sm font-bold text-violet-200"><Palette size={17}/>Personalização</div><p className="mt-3 text-sm leading-6 text-slate-400">Banners, molduras, badges e vitrines vão formar o inventário do seu perfil.</p><div className="mt-5 rounded-xl border border-dashed border-white/15 p-4 text-xs leading-5 text-slate-500">Catálogo de itens em breve. O perfil já aceita banner, avatar, bio e badges.</div></aside>
+        <aside className="rounded-2xl border border-white/10 bg-white/[.035] p-5"><div className="flex items-center gap-2 text-sm font-bold text-violet-200"><Palette size={17}/>Personalização</div><p className="mt-3 text-sm leading-6 text-slate-400">Banners, molduras, badges e vitrines vão formar o inventário do seu perfil.</p>{isOwner ? <button onClick={() => setEditing(true)} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-3 text-sm font-bold transition hover:bg-violet-500"><Edit3 size={16}/>Personalizar perfil</button> : <div className="mt-5 rounded-xl border border-dashed border-white/15 p-4 text-xs leading-5 text-slate-500">A personalização pertence a quem criou esta vitrine.</div>}</aside>
       </section>
     </div>
 
