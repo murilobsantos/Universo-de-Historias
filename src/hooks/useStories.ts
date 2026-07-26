@@ -13,11 +13,11 @@ const fetchStories = async (): Promise<Story[]> => {
   const mappedStories: Story[] = data.stories.map((story: any) => ({
     id: story._id ? story._id.toString() : 'unknown',
     title: typeof story.title === 'string' ? story.title : 'Título não disponível',
-    description: typeof story.synopsis === 'string' ? story.synopsis : 'Descrição não disponível',
+    description: typeof story.description === 'string' ? story.description : 'Descrição não disponível',
     image: typeof story.image === 'string' ? story.image : "https://via.placeholder.com/400x200?text=Capa",
-    author: typeof story.author?.name === 'string' ? story.author.name : 'Autor Desconhecido',
+    author: typeof story.author?.username === 'string' ? story.author.username : 'Autor Desconhecido',
     date: typeof story.createdAt === 'string' ? story.createdAt : new Date().toISOString(),
-    chapters: [], // Not loaded here for performance
+    chapters: Array.isArray(story.chapters) ? story.chapters : [],
     genres: Array.isArray(story.genres) ? story.genres : [],
     tags: Array.isArray(story.tags) ? story.tags : [],
     ratings: typeof story.ratings === 'object' && story.ratings !== null ? story.ratings : { average: 0, count: 0 },

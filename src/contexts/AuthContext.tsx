@@ -16,6 +16,15 @@ interface User {
   };
 }
 
+const normalizeUser = (rawUser: any): User => ({
+  id: rawUser._id || rawUser.id,
+  name: rawUser.username || rawUser.name,
+  email: rawUser.email || '',
+  role: rawUser.role || 'reader',
+  profile: rawUser.profile || { avatar: '', bio: '' },
+  stats: rawUser.stats || { storiesRead: 0, storiesCreated: 0 },
+});
+
 interface RegisterResult {
   success: boolean;
   user?: User;
@@ -78,7 +87,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       if (response.ok) {
         const userData = await response.json();
-        setUser(userData.user);
+        setUser(normalizeUser(userData.user));
       } else {
         // Token invalid, remove it
         localStorage.removeItem('token');
@@ -105,7 +114,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (response.ok) {
         const data = await response.json();
         localStorage.setItem('token', data.token);
-        setUser(data.user);
+        setUser(normalizeUser(data.user));
         return true;
       } else {
         const error = await response.json();
@@ -125,15 +134,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ name, email, password, role }),
+        body: JSON.stringify({ username: name, email, password, role }),
         credentials: 'include',
       });
 
       if (response.ok) {
         const data = await response.json();
         localStorage.setItem('token', data.token);
-        setUser(data.user);
-        return { success: true, user: data.user };
+        const normalizedUser = normalizeUser(data.user);
+        setUser(normalizedUser);
+        return { success: true, user: normalizedUser };
       } else {
         const error = await response.json();
         console.error('Registration failed:', error.message);

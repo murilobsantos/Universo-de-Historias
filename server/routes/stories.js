@@ -40,7 +40,7 @@ router.get('/', optionalAuth, async (req, res) => {
       .sort(sortOptions[sort] || sortOptions.popularity)
       .limit(limit * 1)
       .skip((page - 1) * limit)
-      .select('title description image author genres tags ratings popularity chapterCount createdAt');
+      .select('title description image author genres tags ratings popularity chapters createdAt updatedAt');
 
     const total = await Story.countDocuments(query);
 
@@ -83,11 +83,37 @@ router.get('/:id', optionalAuth, async (req, res) => {
   }
 });
 
+router.get('/:id/chapters/:chapterId', optionalAuth, async (req, res) => {
+  try {
+    const story = await Story.findById(req.params.id).select('author status chapters');
+    if (!story || (story.status !== 'published' && (!req.user || story.author.toString() !== req.user._id.toString()))) {
+      return res.status(404).json({ message: 'História não encontrada' });
+    }
+
+    const chapter = story.chapters.find((item) => item.id === Number(req.params.chapterId));
+    if (!chapter) return res.status(404).json({ message: 'Capítulo não encontrado' });
+    return res.json(chapter);
+  } catch (error) {
+    return res.status(400).json({ message: 'Identificador de história inválido' });
+  }
+});
+
 // Criar nova história (apenas autores)
 router.post('/', auth, requireRole(['author', 'admin']), async (req, res) => {
   try {
+    const { title, description, chapters = [], genres = [], tags = [], image, status = 'draft' } = req.body;
+    if (typeof title !== 'string' || !title.trim() || typeof description !== 'string' || !description.trim() || !Array.isArray(chapters) || chapters.length === 0) {
+      return res.status(400).json({ message: 'Título, descrição e ao menos um capítulo são obrigatórios' });
+    }
+
     const story = new Story({
-      ...req.body,
+      title: title.trim(),
+      description: description.trim(),
+      chapters,
+      genres,
+      tags,
+      image,
+      status: status === 'published' ? 'published' : 'draft',
       author: req.user._id
     });
 

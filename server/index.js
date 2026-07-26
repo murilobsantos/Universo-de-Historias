@@ -10,13 +10,31 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const requiredEnvironment = ['MONGODB_URI', 'JWT_SECRET'];
+const missingEnvironment = requiredEnvironment.filter((name) => !process.env[name]);
+
+if (missingEnvironment.length > 0) {
+  throw new Error(`Variáveis obrigatórias ausentes: ${missingEnvironment.join(', ')}`);
+}
 
 // Middleware
-app.use(cors());
-app.use(express.json());
+const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error('Origem não permitida pelo CORS'));
+  },
+  methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+app.use(express.json({ limit: '5mb' }));
 
 // Conexão MongoDB
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/universo-historias', {
+mongoose.connect(process.env.MONGODB_URI, {
   useNewUrlParser: true,
   useUnifiedTopology: true,
 })
@@ -27,6 +45,10 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/universo-
 app.use('/api/auth', authRoutes);
 app.use('/api/stories', storyRoutes);
 app.use('/api/users', userRoutes);
+
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', database: mongoose.connection.readyState === 1 ? 'connected' : 'connecting' });
+});
 
 // Rota de teste
 app.get('/', (req, res) => {

@@ -75,6 +75,8 @@ userSchema.methods.getPublicProfile = function() {
   return {
     _id: this._id,
     username: this.username,
+    email: this.email,
+    role: this.role,
     profile: this.profile,
     stats: this.stats,
     createdAt: this.createdAt

@@ -2,13 +2,15 @@ services:
   - type: web
     name: universo-historias-backend
     runtime: node
-    rootDir: backend
-    buildCommand: npm install
-    startCommand: node server.js
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
     envVars:
       - key: NODE_ENV
         value: production
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET
+        sync: false
+      - key: CLIENT_ORIGIN
         sync: false

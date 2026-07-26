@@ -108,9 +108,6 @@ function NewStory() {
         return;
       }
 
-      // Combinar todos os capítulos em um único conteúdo
-      const fullContent = chapters.map(chapter => `${chapter.title}\n\n${chapter.content}`).join('\n\n---\n\n');
-
       // Se há arquivo de imagem, converter para base64
       let finalImage = image;
       if (imageFile) {
@@ -119,8 +116,9 @@ function NewStory() {
 
       const storyData = {
         title: title.trim(),
-        synopsis: description.trim(),
-        content: fullContent,
+        description: description.trim(),
+        chapters,
+        status: 'published',
         genres: selectedGenres,
         tags: tags,
         image: finalImage || "https://via.placeholder.com/400x200?text=Capa"

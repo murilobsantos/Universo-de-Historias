@@ -9,10 +9,20 @@ const router = express.Router();
 router.post('/register', async (req, res) => {
   try {
     const { username, email, password, role = 'reader' } = req.body;
+    const normalizedUsername = typeof username === 'string' ? username.trim() : '';
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+
+    if (!normalizedUsername || !/^\S+@\S+\.\S+$/.test(normalizedEmail) || typeof password !== 'string' || password.length < 8) {
+      return res.status(400).json({ message: 'Informe nome de usuário, e-mail válido e senha com ao menos 8 caracteres' });
+    }
+
+    if (!['reader', 'author'].includes(role)) {
+      return res.status(400).json({ message: 'Papel de usuário inválido' });
+    }
 
     // Verificar se usuário já existe
     const existingUser = await User.findOne({
-      $or: [{ email }, { username }]
+      $or: [{ email: normalizedEmail }, { username: normalizedUsername }]
     });
 
     if (existingUser) {
@@ -23,8 +33,8 @@ router.post('/register', async (req, res) => {
 
     // Criar novo usuário
     const user = new User({
-      username,
-      email,
+      username: normalizedUsername,
+      email: normalizedEmail,
       password,
       role
     });
@@ -53,9 +63,12 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
+    if (typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({ message: 'E-mail e senha são obrigatórios' });
+    }
 
     // Encontrar usuário
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: email.trim().toLowerCase() });
     if (!user) {
       return res.status(401).json({ message: 'Credenciais inválidas' });
     }

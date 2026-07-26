@@ -138,8 +138,12 @@ storySchema.methods.getPreview = function() {
     genres: this.genres,
     tags: this.tags,
     ratings: this.ratings,
-    popularity: this.popularity,
-    chapterCount: this.chapters.length,
+      popularity: this.popularity,
+      chapterCount: this.chapters.length,
+      chapters: this.chapters.map((chapter) => ({
+        id: chapter.id,
+        title: chapter.title
+      })),
     createdAt: this.createdAt,
     updatedAt: this.updatedAt
   };

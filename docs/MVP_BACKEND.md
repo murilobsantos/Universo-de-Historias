@@ -42,8 +42,16 @@ primeiro lançamento.
 - Antes de publicar, escolher um único banco gerenciado e registrar as variáveis
   necessárias no provedor, não no repositório.
 
+## Sprint de integração — concluída
+
+- O frontend passou a enviar `username`, `description` e capítulos no contrato
+  usado por `server/`.
+- A API valida cadastro e criação de história, possui health-check e CORS por
+  origem configurada.
+- O blueprint do Render aponta para `server/`; falta somente configurar o
+  banco e as variáveis no provedor.
+
 ## Próxima sprint
 
-Remover o código duplicado não utilizado após mapear quais rotas do frontend
-realmente consomem a API de `server/`, e então implementar registro/login e
-leitura de histórias com testes básicos.
+Configurar o serviço gerenciado, registrar `MONGODB_URI`, `JWT_SECRET` e
+`CLIENT_ORIGIN`, e executar testes reais de cadastro, publicação e leitura.
