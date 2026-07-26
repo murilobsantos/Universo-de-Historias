@@ -50,6 +50,8 @@ primeiro lançamento.
   origem configurada.
 - O blueprint do Render aponta para `server/`; falta somente configurar o
   banco e as variáveis no provedor.
+- A API foi validada localmente contra o cluster Atlas em `/api/health`, com
+  resposta `database: connected`; nenhuma URI ou segredo foi versionado.
 
 ## Próxima sprint
 
