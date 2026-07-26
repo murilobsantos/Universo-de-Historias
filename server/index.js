@@ -22,16 +22,19 @@ const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
+const isVercelProjectOrigin = (origin) => /^https:\/\/universohistorias(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(origin);
 
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    if (!origin || allowedOrigins.includes(origin) || isVercelProjectOrigin(origin)) return callback(null, true);
     return callback(new Error('Origem não permitida pelo CORS'));
   },
   methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true,
+  maxAge: 86400,
 }));
+app.use((_req, res, next) => { res.vary('Origin'); next(); });
 app.use(express.json({ limit: '5mb' }));
 
 // Conexão MongoDB
