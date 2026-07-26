@@ -10,6 +10,19 @@ Personalização pessoal e itens de inventário não disputam a mesma propriedad
 4. **Vitrine equipada:** define os blocos que o perfil privilegia.
 5. **Conteúdo social:** obras, leituras, citações e badges.
 
+### Implementação da sprint — Perfil Comunidade Literária
+
+- A foto e o banner permanecem estritamente pessoais; ambos são armazenados
+  separadamente dos itens da loja.
+- O tema ocupa o cenário externo e pode aparecer como fallback visual do
+  cabeçalho, mas não substitui um banner pessoal.
+- A moldura é renderizada em volta do avatar, portanto a foto continua visível.
+- O perfil ganhou estrutura de comunidade: cabeçalho com nível, atividade,
+  vitrine de obras/estante, citação, conquistas, resumo e painel de camadas.
+- **Observatório Celeste** é o primeiro tema com arte original local da
+  plataforma. Esse padrão evita dependência de imagens externas e permite que
+  futuros autores liberem artes próprias como recompensas verificadas.
+
 ## Progressão
 
 - Capítulo lido pela primeira vez: +5 moedas de leitura.
@@ -31,6 +44,10 @@ Personalização pessoal e itens de inventário não disputam a mesma propriedad
 Nível é calculado por XP de leitura, avaliações e publicação. Badges são
 conquistas verificáveis por gênero, escrita, eventos e comunidade; títulos são
 itens cosméticos equipáveis e não privilégios de moderação.
+
+Nesta versão, o nível é uma apresentação transparente baseada em capítulos
+lidos e obras criadas. A próxima evolução é persistir XP e regras de badge no
+backend, em vez de transformar o número exibido em uma recompensa financeira.
 
 ## Loja
 

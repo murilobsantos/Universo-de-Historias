@@ -107,8 +107,11 @@ router.post('/:id/chapters/:chapterId/read', auth, async (req, res) => {
     economy.coins += 5;
     req.user.economy = economy;
     req.user.stats.storiesRead += 1;
-    await req.user.save();
   }
+  const existingRead = economy.recentReads?.filter((item) => item.storyId !== String(req.params.id) || item.chapterId !== String(req.params.chapterId)) || [];
+  economy.recentReads = [{ storyId: String(req.params.id), chapterId: String(req.params.chapterId), readAt: new Date() }, ...existingRead].slice(0, 6);
+  req.user.economy = economy;
+  await req.user.save();
   return res.json({ coins: economy.coins, awarded });
 });
 

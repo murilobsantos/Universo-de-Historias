@@ -1,22 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import { Award, BookOpen, Edit3, Eye, Feather, Heart, Library, Loader2, Palette, Save, Sparkles, UserRound, X } from "lucide-react";
+import { Award, BookOpen, Check, ChevronRight, Edit3, Eye, Feather, Library, Loader2, Palette, Quote, Save, Sparkles, Star, Trophy, X } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import observatoryTheme from "../assets/profile-themes/observatorio-celeste.png";
 import { API_ENDPOINTS } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
 
-type ProfileData = {
-  _id: string;
-  username: string;
-  email?: string;
-  role: "author" | "reader";
-  profile?: { avatar?: string; bio?: string; background?: string; backgroundImage?: string; selectedBadges?: string[]; equipped?: { theme?: string; frame?: string; showcase?: string } };
-  stats?: { storiesRead?: number; storiesCreated?: number; totalReads?: number };
-  createdAt?: string;
-};
+type ProfileData = { _id: string; username: string; email?: string; role: "author" | "reader"; profile?: { avatar?: string; bio?: string; backgroundImage?: string; title?: string; favoriteQuote?: { text?: string; source?: string }; selectedBadges?: string[]; showcases?: string[]; equipped?: { theme?: string; frame?: string; showcase?: string } }; stats?: { storiesRead?: number; storiesCreated?: number; totalReads?: number }; economy?: { coins?: number; recentReads?: { storyId: string; chapterId: string; readAt: string }[] }; createdAt?: string };
+type StoryPreview = { _id: string; title: string; description: string; image?: string; chapters?: { id: number }[]; views?: number };
 
-type StoryPreview = { _id: string; title: string; description: string; image?: string; genres?: string[]; chapters?: { id: number }[]; views?: number };
-
-const defaultBackground = "linear-gradient(120deg, #17104b 0%, #172554 47%, #0f766e 100%)";
+const safeDataUrl = (value?: string) => value?.startsWith("data:") ? value : "";
+const defaultTheme = "linear-gradient(116deg, #111b35 0%, #0d1831 45%, #12102d 100%)";
 
 export default function Profile() {
   const { id } = useParams<{ id: string }>();
@@ -27,93 +20,71 @@ export default function Profile() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState("");
-  const [draft, setDraft] = useState({ bio: "", avatar: "", backgroundImage: "" });
+  const [draft, setDraft] = useState({ bio: "", avatar: "", backgroundImage: "", title: "", quote: "", quoteSource: "" });
 
-  const toDataUrl = (file: File) => new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(file); });
-
-  useEffect(() => {
-    if (!id) return;
-    const load = async () => {
-      setLoading(true);
-      try {
-        const [profileResponse, storiesResponse] = await Promise.all([
-          fetch(API_ENDPOINTS.USER_BY_ID(id)),
-          fetch(`${API_ENDPOINTS.USERS}/${id}/stories?limit=6`),
-        ]);
-        if (!profileResponse.ok) throw new Error("Perfil não encontrado");
-        const loadedProfile: ProfileData = await profileResponse.json();
-        setProfile(loadedProfile);
-        setDraft({ bio: loadedProfile.profile?.bio || "", avatar: loadedProfile.profile?.avatar?.startsWith("data:") ? loadedProfile.profile.avatar : "", backgroundImage: loadedProfile.profile?.backgroundImage?.startsWith("data:") ? loadedProfile.profile.backgroundImage : "" });
-        if (storiesResponse.ok) {
-          const data = await storiesResponse.json();
-          setStories(data.stories || []);
-        }
-      } catch {
-        setFeedback("Não foi possível carregar este perfil.");
-      } finally {
-        setLoading(false);
-      }
-    };
-    load();
-  }, [id]);
-
-  const isOwner = Boolean(user && profile && (String(user.id) === String(profile._id) || Boolean(user.email && profile.email && user.email === profile.email)));
-  const badges = useMemo(() => profile?.profile?.selectedBadges?.slice(0, 4) || [], [profile]);
+  useEffect(() => { if (!id) return; void loadProfile(); }, [id]);
+  const loadProfile = async () => {
+    setLoading(true);
+    try {
+      const [profileResponse, storiesResponse] = await Promise.all([fetch(API_ENDPOINTS.USER_BY_ID(id!)), fetch(`${API_ENDPOINTS.USERS}/${id}/stories?limit=5`)]);
+      if (!profileResponse.ok) throw new Error();
+      const loaded: ProfileData = await profileResponse.json();
+      setProfile(loaded);
+      setDraft({ bio: loaded.profile?.bio || "", avatar: safeDataUrl(loaded.profile?.avatar), backgroundImage: safeDataUrl(loaded.profile?.backgroundImage), title: loaded.profile?.title || "", quote: loaded.profile?.favoriteQuote?.text || "", quoteSource: loaded.profile?.favoriteQuote?.source || "" });
+      if (storiesResponse.ok) setStories((await storiesResponse.json()).stories || []);
+    } catch { setFeedback("Não foi possível carregar esta vitrine."); }
+    finally { setLoading(false); }
+  };
+  const isOwner = Boolean(user && profile && (String(user.id) === String(profile._id) || user.email === profile.email));
+  const theme = profile?.profile?.equipped?.theme || "theme:cosmic";
+  const frame = profile?.profile?.equipped?.frame || "frame:aurora";
+  const showcase = profile?.profile?.equipped?.showcase || "showcase:library";
+  const badges = profile?.profile?.selectedBadges?.slice(0, 4) || [];
   const isAuthor = profile?.role === "author";
+  const level = Math.max(1, Math.floor(((profile?.stats?.storiesRead || 0) + (profile?.stats?.storiesCreated || 0) * 5) / 5) + 1);
+  const xp = ((profile?.stats?.storiesRead || 0) + (profile?.stats?.storiesCreated || 0) * 5) % 5;
+  const avatar = safeDataUrl(profile?.profile?.avatar);
+  const banner = safeDataUrl(profile?.profile?.backgroundImage);
+  const name = profile?.username || "Viajante";
+  const initials = name.slice(0, 2).toUpperCase();
+  const artTheme = theme === "theme:nebula";
+  const outerStyle = artTheme ? { backgroundImage: `linear-gradient(90deg, rgba(6,9,23,.82), rgba(6,9,23,.46), rgba(6,9,23,.84)), url(${observatoryTheme})`, backgroundSize: "cover", backgroundAttachment: "fixed", backgroundPosition: "center" } : { background: defaultTheme };
+  const portraitStyle = banner ? { backgroundImage: `linear-gradient(90deg, rgba(9,14,31,.82), rgba(9,14,31,.18)), url(${banner})`, backgroundSize: "cover", backgroundPosition: "center" } : artTheme ? { backgroundImage: `linear-gradient(90deg, rgba(9,14,31,.82), rgba(9,14,31,.2)), url(${observatoryTheme})`, backgroundSize: "cover", backgroundPosition: "center 38%" } : { background: "linear-gradient(100deg,#172554,#15264b,#0f5d68)" };
+  const frameStyle = frame === "frame:gold" ? "bg-gradient-to-br from-[#fff2ad] via-amber-400 to-[#9d4d12]" : "bg-gradient-to-br from-violet-500 via-cyan-300 to-emerald-400";
 
-  const saveProfile = async () => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
+  const save = async () => {
+    const token = localStorage.getItem("token"); if (!token) return;
     setSaving(true); setFeedback("");
     try {
-      const response = await fetch(API_ENDPOINTS.UPDATE_PROFILE, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ profile: draft }) });
+      const response = await fetch(API_ENDPOINTS.UPDATE_PROFILE, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ profile: { bio: draft.bio, avatar: draft.avatar, backgroundImage: draft.backgroundImage, title: draft.title, favoriteQuote: { text: draft.quote, source: draft.quoteSource } } }) });
       if (!response.ok) throw new Error();
-      setProfile((current) => current ? { ...current, profile: { ...current.profile, ...draft } } : current);
-      setEditing(false);
-    } catch { setFeedback("Não foi possível salvar suas alterações."); }
-    finally { setSaving(false); }
+      const updated = await response.json(); setProfile(updated); setEditing(false);
+    } catch { setFeedback("Não foi possível salvar as alterações."); } finally { setSaving(false); }
   };
-
-  if (loading) return <div className="grid min-h-screen place-items-center bg-[#080b1c] text-slate-300"><Loader2 className="animate-spin" size={28} /></div>;
+  const readFile = (file: File, field: "avatar" | "backgroundImage") => { const reader = new FileReader(); reader.onload = () => setDraft(current => ({ ...current, [field]: String(reader.result) })); reader.readAsDataURL(file); };
+  if (loading) return <div className="grid min-h-screen place-items-center bg-[#080b1c] text-slate-300"><Loader2 className="animate-spin" /></div>;
   if (!profile) return <div className="grid min-h-screen place-items-center bg-[#080b1c] text-slate-200">{feedback || "Perfil não encontrado."}</div>;
 
-  const safeBanner = profile.profile?.backgroundImage?.startsWith("data:") ? profile.profile.backgroundImage : "";
-  const safeAvatar = profile.profile?.avatar?.startsWith("data:") ? profile.profile.avatar : "";
-  const theme = profile.profile?.equipped?.theme || "theme:cosmic";
-  const frame = profile.profile?.equipped?.frame || "frame:aurora";
-  const themeBackground = theme === "theme:nebula" ? "linear-gradient(120deg, #4c1d95 0%, #831843 48%, #172554 100%)" : defaultBackground;
-  const bannerStyle = safeBanner ? { backgroundImage: `linear-gradient(90deg, rgba(8,11,28,.88), rgba(8,11,28,.24)), url(${safeBanner})`, backgroundSize: "cover", backgroundPosition: "center" } : { background: themeBackground };
-  const frameClass = frame === "frame:gold" ? "bg-gradient-to-br from-amber-200 via-yellow-500 to-orange-700" : "bg-gradient-to-br from-violet-500 via-cyan-400 to-emerald-400";
-  const displayName = profile.username || "Viajante";
-  const initials = displayName.slice(0, 2).toUpperCase();
-
-  return <main className="min-h-screen bg-[#080b1c] pb-16 text-slate-100" style={{ background: `radial-gradient(circle at 82% 15%, ${theme === "theme:nebula" ? "rgba(236,72,153,.18)" : "rgba(34,211,238,.12)"}, transparent 25%), #080b1c` }}>
-    <section className="relative h-64 overflow-hidden sm:h-80" style={bannerStyle}>
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_20%,rgba(34,211,238,.24),transparent_24%)]" />
-      <div className="absolute bottom-5 left-4 right-4 mx-auto flex max-w-6xl items-end justify-between gap-4 sm:bottom-8 sm:px-4">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/50 px-3 py-1.5 text-xs font-bold uppercase tracking-[.18em] text-cyan-200 backdrop-blur"><Sparkles size={14}/>{isAuthor ? "Perfil de autor" : "Perfil de leitor"}</span>
-        {isOwner && <button onClick={() => setEditing(true)} className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold backdrop-blur transition hover:bg-white/20"><Edit3 size={16}/>Editar vitrine</button>}
+  return <main className="min-h-screen bg-[#060917] pb-16 text-slate-100" style={outerStyle}>
+    <div className="min-h-screen bg-[#060917]/55 py-8 sm:py-12"><div className="mx-auto max-w-5xl px-4">
+      <section className="overflow-hidden border border-white/10 bg-[#10182a]/90 shadow-2xl shadow-black/40" style={portraitStyle}>
+        <div className="flex min-h-56 flex-col justify-end bg-gradient-to-t from-[#090d1b] via-[#090d1b]/42 to-transparent p-5 sm:p-7">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div className="flex items-end gap-4"><div className={`h-28 w-28 shrink-0 p-1.5 ${frameStyle}`}><div className="grid h-full w-full place-items-center overflow-hidden border-4 border-[#10182a] bg-slate-800 text-3xl font-black">{avatar ? <img src={avatar} alt="Avatar" className="h-full w-full object-cover" /> : initials}</div></div><div><p className="text-xs font-bold uppercase tracking-[.2em] text-cyan-200">{isAuthor ? "Autor" : "Leitor"} · nível {level}</p><h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">{name}</h1><p className="mt-1 text-sm text-slate-300">{profile.profile?.title || (isAuthor ? "Cronista em ascensão" : "Explorador de histórias")}</p></div></div>{isOwner && <button onClick={() => setEditing(true)} className="inline-flex items-center justify-center gap-2 border border-white/20 bg-slate-950/50 px-4 py-2 text-sm font-bold backdrop-blur transition hover:bg-violet-500"><Edit3 size={16}/>Editar perfil</button>}</div>
+        </div>
+      </section>
+      <div className="grid gap-5 bg-[#0a1020]/90 p-4 sm:p-6 lg:grid-cols-[1fr_210px]">
+        <section className="space-y-5">
+          <div className="border border-white/10 bg-[#121c30]/90 p-5"><div className="flex items-center justify-between"><h2 className="font-bold">Atividade literária recente</h2><span className="text-xs text-slate-400">Progresso do nível</span></div><div className="mt-4 h-2 overflow-hidden bg-black/35"><div className="h-full bg-gradient-to-r from-cyan-400 to-violet-500" style={{ width: `${Math.max(8, xp * 20)}%` }} /></div><p className="mt-3 text-sm text-slate-400">Leia capítulos inéditos, publique e participe da comunidade para evoluir. Cada capítulo novo rende <b className="text-amber-200">5 moedas</b>.</p></div>
+          <Showcase title={showcase === "showcase:featured" ? "Vitrine em destaque" : isAuthor ? "Obras em destaque" : "Estante de leitura"} icon={<BookOpen size={17}/>}><div className="space-y-3">{stories.length ? stories.map((story) => <Link key={story._id} to={`/story/${story._id}`} className="group flex gap-4 border border-white/10 bg-[#0b1324]/80 p-3 transition hover:border-cyan-300/50"><div className="grid h-16 w-12 shrink-0 place-items-center overflow-hidden bg-gradient-to-br from-violet-700 to-cyan-700 text-xs font-black">{story.image ? <img className="h-full w-full object-cover" src={story.image} alt="" /> : "UH"}</div><div className="min-w-0"><h3 className="truncate font-bold group-hover:text-cyan-200">{story.title}</h3><p className="mt-1 line-clamp-2 text-sm text-slate-400">{story.description}</p></div><ChevronRight className="ml-auto self-center text-slate-600" size={18}/></Link>) : <Empty owner={isOwner} author={isAuthor} />}</div></Showcase>
+          <div className="grid gap-5 md:grid-cols-2"><Showcase title="Citação favorita" icon={<Quote size={17}/>}><blockquote className="min-h-28 border-l-2 border-violet-400 bg-[#0b1324]/80 p-4 text-sm leading-6 text-slate-300">{profile.profile?.favoriteQuote?.text ? <>“{profile.profile.favoriteQuote.text}”<footer className="mt-3 text-xs font-bold text-cyan-200">— {profile.profile.favoriteQuote.source || "Vitrine pessoal"}</footer></> : <span className="text-slate-500">Uma frase marcante pode ficar guardada aqui.</span>}</blockquote></Showcase><Showcase title="Conquistas" icon={<Trophy size={17}/>}><div className="grid grid-cols-4 gap-3">{(badges.length ? badges : ["Primeiras páginas", "Colecionador", "Cronista", "Comunidade"]).map((badge, index) => <div key={badge} className="grid aspect-square place-items-center border border-amber-200/20 bg-amber-300/10 p-2 text-center text-[10px] font-bold text-amber-100"><Award size={20} className={index >= badges.length && badges.length ? "text-slate-600" : "text-amber-300"}/><span>{badge}</span></div>)}</div></Showcase></div>
+        </section>
+        <aside className="space-y-4"><div className="border border-white/10 bg-[#121c30]/90 p-4"><p className="text-xs font-bold uppercase tracking-widest text-cyan-200">Resumo</p><p className="mt-3 text-sm leading-6 text-slate-400">{profile.profile?.bio || "Esta vitrine ainda está recebendo suas primeiras páginas."}</p><div className="mt-5 space-y-3 text-sm"><Stat label="Capítulos lidos" value={profile.stats?.storiesRead || 0} icon={<Library size={16}/>}/><Stat label="Obras" value={profile.stats?.storiesCreated || stories.length} icon={<Feather size={16}/>}/><Stat label="Leituras recebidas" value={profile.stats?.totalReads || 0} icon={<Eye size={16}/>}/></div></div><div className="border border-violet-300/20 bg-violet-500/10 p-4"><div className="flex items-center gap-2 font-bold text-violet-100"><Palette size={16}/>Camadas equipadas</div><p className="mt-2 text-xs leading-5 text-slate-400">Sua foto e banner continuam pessoais. Tema, moldura e vitrines atuam por cima sem apagar sua identidade.</p><ul className="mt-3 space-y-1 text-xs text-violet-100"><li><Check size={12} className="mr-1 inline"/>Tema: {theme.replace("theme:", "")}</li><li><Check size={12} className="mr-1 inline"/>Moldura: {frame.replace("frame:", "")}</li><li><Check size={12} className="mr-1 inline"/>Vitrine: {showcase.replace("showcase:", "")}</li></ul>{isOwner && <Link to="/customization" className="mt-4 inline-flex w-full items-center justify-center gap-2 border border-white/15 px-3 py-2 text-sm font-bold transition hover:bg-violet-500"><Sparkles size={15}/>Loja de pontos</Link>}</div></aside>
       </div>
-    </section>
-
-    <div className="relative mx-auto max-w-6xl px-4 sm:px-8">
-      <section className="-mt-14 grid gap-6 rounded-3xl border border-white/10 bg-slate-950/85 p-5 shadow-2xl shadow-black/30 backdrop-blur sm:-mt-16 sm:p-8 lg:grid-cols-[auto_1fr_auto] lg:items-center">
-        <div className={`grid h-28 w-28 place-items-center rounded-[1.7rem] p-1 shadow-xl ${frameClass}`}><div className="grid h-full w-full place-items-center overflow-hidden rounded-[1.45rem] border-4 border-slate-950 bg-slate-900 text-3xl font-black">{safeAvatar ? <img src={safeAvatar} alt="Avatar" className="h-full w-full object-cover" /> : initials}</div></div>
-        <div><h1 className="text-3xl font-black tracking-tight sm:text-4xl">{displayName}</h1><p className="mt-2 max-w-2xl leading-7 text-slate-400">{profile.profile?.bio || (isAuthor ? "Este autor ainda está preparando sua apresentação." : "Este leitor ainda está montando sua vitrine.")}</p><div className="mt-4 flex flex-wrap gap-2">{badges.length ? badges.map((badge) => <span key={badge} className="inline-flex items-center gap-1 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-xs font-semibold text-amber-100"><Award size={13}/>{badge}</span>) : <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-400">Conquistas aparecerão aqui</span>}</div></div>
-        <div className="grid grid-cols-3 gap-3 text-center lg:min-w-64">{isAuthor ? <><Metric icon={<BookOpen/>} value={profile.stats?.storiesCreated || stories.length} label="Histórias"/><Metric icon={<Eye/>} value={profile.stats?.totalReads || 0} label="Leituras"/><Metric icon={<Award/>} value={badges.length} label="Badges"/></> : <><Metric icon={<Library/>} value={profile.stats?.storiesRead || 0} label="Lidas"/><Metric icon={<Heart/>} value={0} label="Favoritas"/><Metric icon={<Award/>} value={badges.length} label="Badges"/></>}</div>
-      </section>
-
-      <section className="mt-8 grid gap-8 lg:grid-cols-[1fr_18rem]">
-        <div><div className="mb-5 flex items-end justify-between"><div><p className="text-sm font-semibold text-cyan-300">VITRINE</p><h2 className="mt-1 text-2xl font-bold">{isAuthor ? "Obras publicadas" : "Biblioteca em construção"}</h2></div>{isOwner && isAuthor && <Link to="/nova" className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-4 py-2.5 text-sm font-bold transition hover:bg-violet-400"><Feather size={16}/>Nova história</Link>}</div>
-        {isAuthor && stories.length ? <div className="grid gap-4 sm:grid-cols-2">{stories.map((story) => <Link key={story._id} to={`/story/${story._id}`} className="group overflow-hidden rounded-2xl border border-white/10 bg-slate-900/70 transition hover:border-cyan-300/40"><div className="h-32 bg-gradient-to-br from-violet-950 to-cyan-950">{story.image && <img src={story.image} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105"/>}</div><div className="p-5"><h3 className="font-bold">{story.title}</h3><p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">{story.description}</p><span className="mt-4 inline-block text-xs font-semibold text-cyan-300">{story.chapters?.length || 0} capítulos</span></div></Link>)}</div> : <EmptyShowcase author={isAuthor} owner={isOwner}/>}</div>
-        <aside className="rounded-2xl border border-white/10 bg-white/[.035] p-5"><div className="flex items-center gap-2 text-sm font-bold text-violet-200"><Palette size={17}/>Camadas da vitrine</div><p className="mt-3 text-sm leading-6 text-slate-400">Avatar e banner são pessoais; tema, moldura e vitrines são cosméticos equipados. As camadas se combinam sem se substituir.</p><div className="mt-4 space-y-1 text-xs text-slate-500"><p>• Tema: {theme.replace("theme:", "")}</p><p>• Moldura: {frame.replace("frame:", "")}</p><p>• Banner: {safeBanner ? "pessoal" : "tema equipado"}</p></div>{isOwner ? <div className="mt-5 space-y-2"><button onClick={() => setEditing(true)} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-4 py-3 text-sm font-bold transition hover:bg-violet-500"><Edit3 size={16}/>Editar vitrine</button><Link to="/customization" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-bold transition hover:border-cyan-300/50"><Palette size={16}/>Abrir inventário</Link></div> : <div className="mt-5 rounded-xl border border-dashed border-white/15 p-4 text-xs leading-5 text-slate-500">A personalização pertence a quem criou esta vitrine.</div>}</aside>
-      </section>
-    </div>
-
-    {editing && <div className="fixed inset-0 z-[70] grid place-items-center bg-slate-950/80 p-4 backdrop-blur-sm"><div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#111633] p-6 shadow-2xl"><div className="flex items-center justify-between"><div><p className="text-sm font-bold text-cyan-300">PERSONALIZAR</p><h2 className="mt-1 text-2xl font-bold">Sua vitrine</h2></div><button onClick={() => setEditing(false)} className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white"><X/></button></div><div className="mt-6 space-y-4"><Field label="Bio"><textarea value={draft.bio} onChange={(e) => setDraft({...draft,bio:e.target.value})} rows={3} className="input"/></Field><Field label="Avatar pessoal"><input type="file" accept="image/png,image/jpeg,image/webp" className="input" onChange={async (e) => { const file = e.target.files?.[0]; if (file) setDraft({...draft, avatar: await toDataUrl(file)}); }}/><p className="mt-1 text-xs text-slate-500">A moldura equipada permanece por cima do seu avatar.</p></Field><Field label="Banner pessoal"><input type="file" accept="image/png,image/jpeg,image/webp" className="input" onChange={async (e) => { const file = e.target.files?.[0]; if (file) setDraft({...draft, backgroundImage: await toDataUrl(file)}); }}/><p className="mt-1 text-xs text-slate-500">O tema equipado continua nas laterais e nos blocos internos.</p></Field>{feedback && <p className="text-sm text-rose-300">{feedback}</p>}<button onClick={saveProfile} disabled={saving} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 px-4 py-3 font-bold hover:bg-violet-400 disabled:opacity-60"><Save size={17}/>{saving ? "Salvando..." : "Salvar vitrine"}</button></div></div></div>}
+    </div></div>
+    {editing && <div className="fixed inset-0 z-[70] grid place-items-center overflow-y-auto bg-[#050815]/85 p-4 backdrop-blur"><div className="my-6 w-full max-w-xl border border-white/10 bg-[#121a2d] p-6 shadow-2xl"><div className="flex items-center justify-between"><div><p className="text-xs font-bold tracking-widest text-cyan-200">IDENTIDADE PESSOAL</p><h2 className="mt-1 text-2xl font-black">Editar vitrine</h2></div><button onClick={() => setEditing(false)} className="p-2 text-slate-400 hover:text-white"><X/></button></div><p className="mt-3 text-sm text-slate-400">Estes dados nunca substituem os cosméticos equipados: a moldura segue sobre o avatar e o tema continua ao redor dos painéis.</p><div className="mt-5 space-y-4"><Field label="Título de perfil"><input className="input" maxLength={48} value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} placeholder="Ex.: Poeta da madrugada" /></Field><Field label="Bio"><textarea className="input" rows={3} value={draft.bio} onChange={e => setDraft({ ...draft, bio: e.target.value })}/></Field><Field label="Avatar pessoal"><input className="input" type="file" accept="image/png,image/jpeg,image/webp" onChange={e => e.target.files?.[0] && readFile(e.target.files[0], "avatar")} /></Field><Field label="Banner pessoal"><input className="input" type="file" accept="image/png,image/jpeg,image/webp" onChange={e => e.target.files?.[0] && readFile(e.target.files[0], "backgroundImage")} /></Field><Field label="Citação favorita"><textarea className="input" rows={2} maxLength={280} value={draft.quote} onChange={e => setDraft({ ...draft, quote: e.target.value })} placeholder="Uma frase de uma obra da plataforma" /></Field><Field label="Origem da citação"><input className="input" maxLength={100} value={draft.quoteSource} onChange={e => setDraft({ ...draft, quoteSource: e.target.value })} placeholder="Título da história" /></Field>{feedback && <p className="text-sm text-rose-300">{feedback}</p>}<button onClick={save} disabled={saving} className="inline-flex w-full items-center justify-center gap-2 bg-violet-500 px-4 py-3 font-bold transition hover:bg-violet-400 disabled:opacity-50"><Save size={16}/>{saving ? "Salvando..." : "Salvar perfil"}</button></div></div></div>}
   </main>;
 }
-
-function Metric({ icon, value, label }: { icon: React.ReactNode; value: number; label: string }) { return <div className="rounded-xl bg-white/5 p-3"><span className="mx-auto block w-fit text-cyan-300">{icon}</span><strong className="mt-1 block text-lg">{value}</strong><span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{label}</span></div>; }
-function EmptyShowcase({ author, owner }: { author: boolean; owner: boolean }) { return <div className="rounded-2xl border border-dashed border-white/15 bg-white/[.025] px-6 py-12 text-center"><BookOpen className="mx-auto text-slate-600" size={30}/><h3 className="mt-4 font-bold">{author ? "Nenhuma história publicada ainda" : "Sua estante está vazia por enquanto"}</h3><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">{author ? "Quando uma obra for publicada, ela aparecerá nesta vitrine." : "As próximas leituras e coleções aparecerão aqui."}</p>{owner && author && <Link to="/nova" className="mt-5 inline-flex rounded-xl bg-white/10 px-4 py-2 text-sm font-bold hover:bg-white/15">Começar a escrever</Link>}</div>; }
-function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block text-sm font-semibold text-slate-300">{label}<div className="mt-2">{children}</div></label>; }
+function Showcase({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) { return <section className="border border-white/10 bg-[#121c30]/90 p-5"><h2 className="mb-4 flex items-center gap-2 font-bold text-cyan-100">{icon}{title}</h2>{children}</section>; }
+function Stat({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) { return <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 text-slate-400">{icon}{label}</span><b>{value}</b></div>; }
+function Empty({ owner, author }: { owner: boolean; author: boolean }) { return <div className="border border-dashed border-white/15 p-7 text-center text-sm text-slate-500">{author ? "Suas obras publicadas aparecerão nesta vitrine." : "As leituras recentes aparecerão conforme você explorar a comunidade."}{owner && author && <Link to="/nova" className="mx-auto mt-4 flex w-fit items-center gap-2 text-cyan-200"><Feather size={15}/>Criar história</Link>}</div>; }
+function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block text-sm font-bold text-slate-200">{label}<div className="mt-2">{children}</div></label>; }

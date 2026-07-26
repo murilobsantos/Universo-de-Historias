@@ -32,6 +32,12 @@ const userSchema = new mongoose.Schema({
     bio: String,
     background: String,
     backgroundImage: String,
+    title: { type: String, maxlength: 48 },
+    favoriteQuote: {
+      text: { type: String, maxlength: 280 },
+      source: { type: String, maxlength: 100 }
+    },
+    showcases: { type: [String], default: ['works', 'quote', 'badges'] },
     selectedBadges: [String],
     inventory: { type: [String], default: ['theme:cosmic', 'frame:aurora', 'showcase:library'] },
     equipped: {
@@ -55,7 +61,11 @@ const userSchema = new mongoose.Schema({
   },
   economy: {
     coins: { type: Number, default: 100 },
-    readChapters: { type: [String], default: [] }
+    readChapters: { type: [String], default: [] },
+    recentReads: {
+      type: [{ storyId: String, chapterId: String, readAt: Date }],
+      default: []
+    }
   },
   isActive: {
     type: Boolean,

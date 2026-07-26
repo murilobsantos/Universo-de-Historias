@@ -4,7 +4,7 @@ const Story = require('../models/Story');
 const { auth, requireRole } = require('../middleware/auth');
 
 const catalog = {
-  'theme:nebula': { cost: 35 },
+  'theme:nebula': { cost: 35, name: 'Observatório celeste' },
   'frame:gold': { cost: 60 },
   'showcase:featured': { cost: 90 }
 };
@@ -28,7 +28,7 @@ router.get('/profile', auth, async (req, res) => {
 // Atualizar perfil
 router.put('/profile', auth, async (req, res) => {
   try {
-    const allowedFields = ['bio', 'theme', 'avatar', 'background', 'backgroundImage', 'selectedBadges'];
+    const allowedFields = ['bio', 'theme', 'avatar', 'background', 'backgroundImage', 'selectedBadges', 'title', 'favoriteQuote', 'showcases'];
     const updates = {};
 
     Object.entries(req.body.profile || {}).forEach(([key, value]) => {
