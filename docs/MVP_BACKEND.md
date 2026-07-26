@@ -53,7 +53,14 @@ primeiro lançamento.
 - A API foi validada localmente contra o cluster Atlas em `/api/health`, com
   resposta `database: connected`; nenhuma URI ou segredo foi versionado.
 
+## Validação de produção — concluída
+
+O serviço `universo-backend` foi publicado no Render com health-check em
+`/api/health`. Foram validados em produção: cadastro, login, criação de uma
+história publicada, leitura pública e capítulos. Os registros temporários de
+validação foram removidos ao fim do teste.
+
 ## Próxima sprint
 
-Configurar o serviço gerenciado, registrar `MONGODB_URI`, `JWT_SECRET` e
-`CLIENT_ORIGIN`, e executar testes reais de cadastro, publicação e leitura.
+Conectar a leitura detalhada de histórias e capítulos no frontend, adicionar
+testes automatizados e revisar dependências vulneráveis com regressão.
