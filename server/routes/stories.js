@@ -1,6 +1,7 @@
 const express = require('express');
 const Story = require('../models/Story');
 const { auth, optionalAuth, requireRole } = require('../middleware/auth');
+const { validateStoryPayload } = require('../validation/storyPayload');
 
 const router = express.Router();
 
@@ -119,9 +120,8 @@ router.post('/:id/chapters/:chapterId/read', auth, async (req, res) => {
 router.post('/', auth, requireRole(['author', 'admin']), async (req, res) => {
   try {
     const { title, description, chapters = [], genres = [], tags = [], image, status = 'draft' } = req.body;
-    if (typeof title !== 'string' || !title.trim() || typeof description !== 'string' || !description.trim() || !Array.isArray(chapters) || chapters.length === 0) {
-      return res.status(400).json({ message: 'Título, descrição e ao menos um capítulo são obrigatórios' });
-    }
+    const validationError = validateStoryPayload(req.body);
+    if (validationError) return res.status(400).json({ message: validationError });
 
     const story = new Story({
       title: title.trim(),
@@ -143,6 +143,10 @@ router.post('/', auth, requireRole(['author', 'admin']), async (req, res) => {
     res.status(201).json(story);
   } catch (error) {
     console.error('Erro ao criar história:', error);
+    if (error.name === 'ValidationError') {
+      const message = Object.values(error.errors).map((item) => item.message).join(', ');
+      return res.status(400).json({ message });
+    }
     res.status(500).json({ message: 'Erro interno do servidor' });
   }
 });
