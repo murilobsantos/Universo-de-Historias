@@ -20,7 +20,8 @@ const StoryCard: React.FC<StoryCardProps> = ({ title, description, image, storyI
       transition={{ duration: 0.3 }}
     >
       <motion.img
-        src={image}
+        src={image || 'https://picsum.photos/seed/default/800/600'}
+        onError={(event) => { event.currentTarget.src = 'https://picsum.photos/seed/default/800/600'; }}
         alt={title}
         className="h-52 w-full object-cover transition duration-500 group-hover:scale-105"
         loading="lazy"
