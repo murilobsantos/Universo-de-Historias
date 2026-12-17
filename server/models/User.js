@@ -44,7 +44,8 @@ const userSchema = new mongoose.Schema({
     equipped: {
       theme: { type: String, default: 'theme:cosmic' },
       frame: { type: String, default: 'frame:aurora' },
-      showcase: { type: String, default: 'showcase:library' }
+      showcase: { type: String, default: 'showcase:library' },
+      banner: { type: String, default: '' }
     },
     theme: {
       type: String,

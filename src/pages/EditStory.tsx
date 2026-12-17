@@ -129,7 +129,7 @@ export default function EditStory() {
           <p>{loadError || "Abrindo editor..."}</p>
           {loadError && (
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Link to="/nova" className="rounded-xl bg-violet-500 px-5 py-3 text-sm font-bold text-white hover:bg-violet-400">Ir para meus rascunhos</Link>
+              <Link to="/nova" className="rounded-xl bg-amber-600 px-5 py-3 text-sm font-bold text-white hover:bg-amber-500">Ir para meus rascunhos</Link>
               <Link to="/" className="rounded-xl bg-white/10 px-5 py-3 text-sm font-bold text-white hover:bg-white/15">Voltar ao início</Link>
             </div>
           )}
@@ -152,17 +152,17 @@ export default function EditStory() {
   return (
     <main className="min-h-screen bg-universo-fundo px-4 py-10 text-slate-100 sm:px-8">
       <div className="mx-auto max-w-4xl">
-        <Link to="/nova" className="inline-flex items-center gap-1.5 text-sm font-bold text-cyan-300 hover:text-cyan-200">
+        <Link to="/nova" className="inline-flex items-center gap-1.5 text-sm font-bold text-teal-300 hover:text-teal-200">
           <ArrowLeft size={16} /> Meus rascunhos e nova história
         </Link>
-        <p className="mt-6 text-xs font-bold tracking-[.22em] text-cyan-300">OFICINA DO AUTOR</p>
+        <p className="mt-6 text-xs font-bold tracking-[.22em] text-teal-300">OFICINA DO AUTOR</p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h1 className="text-4xl font-black">Editar história</h1>
           <span className={`rounded-full border px-3 py-1 text-xs font-bold ${savedStatus === "published" ? "border-emerald-300/40 bg-emerald-300/10 text-emerald-200" : "border-amber-300/40 bg-amber-300/10 text-amber-200"}`}>
             {STATUS_LABEL[savedStatus]}
           </span>
           {savedStatus === "published" && (
-            <Link to={`/story/${id}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-cyan-300 hover:text-cyan-200">
+            <Link to={`/story/${id}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-teal-300 hover:text-teal-200">
               <Eye size={15} /> Ver página pública
             </Link>
           )}
@@ -184,7 +184,7 @@ export default function EditStory() {
                   type="button"
                   aria-pressed={draft.genres.includes(genre)}
                   onClick={() => setDraft({ ...draft, genres: draft.genres.includes(genre) ? draft.genres.filter((item) => item !== genre) : [...draft.genres, genre] })}
-                  className={`rounded-full border px-3 py-1.5 text-sm ${draft.genres.includes(genre) ? "border-cyan-300/50 bg-cyan-300/10 text-cyan-100" : "border-white/10 text-slate-400"}`}
+                  className={`rounded-full border px-3 py-1.5 text-sm ${draft.genres.includes(genre) ? "border-teal-300/50 bg-teal-300/10 text-teal-100" : "border-white/10 text-slate-400"}`}
                 >
                   {genre}
                 </button>
@@ -213,7 +213,7 @@ export default function EditStory() {
                   role="radio"
                   aria-checked={draft.status === option.value}
                   onClick={() => setDraft({ ...draft, status: option.value })}
-                  className={`rounded-2xl border p-4 text-left transition ${draft.status === option.value ? "border-cyan-300/60 bg-cyan-300/10" : "border-white/10 hover:border-white/30"}`}
+                  className={`rounded-2xl border p-4 text-left transition ${draft.status === option.value ? "border-teal-300/60 bg-teal-300/10" : "border-white/10 hover:border-white/30"}`}
                 >
                   <span className="font-bold">{option.title}</span>
                   <span className="mt-1 block text-sm text-slate-400">{option.hint}</span>
@@ -254,7 +254,7 @@ export default function EditStory() {
           <button
             type="button"
             onClick={() => setDraft({ ...draft, chapters: [...draft.chapters, { id: Math.max(0, ...draft.chapters.map((chapter) => chapter.id)) + 1, title: `Capítulo ${draft.chapters.length + 1}`, content: "" }] })}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-bold hover:border-cyan-300/50"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-bold hover:border-teal-300/50"
           >
             <Plus size={16} /> Adicionar capítulo
           </button>
@@ -262,7 +262,7 @@ export default function EditStory() {
         </section>
 
         {message && <p className={`mt-5 text-sm ${messageKind === "success" ? "text-emerald-300" : "text-rose-300"}`}>{message}</p>}
-        <button onClick={save} disabled={saving || deleting} className="mt-7 inline-flex items-center gap-2 rounded-xl bg-violet-500 px-5 py-3 text-sm font-bold hover:bg-violet-400 disabled:opacity-60">
+        <button onClick={save} disabled={saving || deleting} className="mt-7 inline-flex items-center gap-2 rounded-xl bg-amber-600 px-5 py-3 text-sm font-bold hover:bg-amber-500 disabled:opacity-60">
           <Save size={17} /> {saveLabel}
         </button>
 

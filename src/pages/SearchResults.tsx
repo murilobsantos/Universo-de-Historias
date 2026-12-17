@@ -48,16 +48,16 @@ function SearchResults() {
     setSearchParams(term.trim() ? { q: term.trim() } : {});
   };
 
-  const selectClass = 'rounded-xl border border-white/10 bg-slate-900/70 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-cyan-300/60';
+  const selectClass = 'rounded-xl border border-white/10 bg-slate-900/70 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-teal-300/60';
 
   return (
     <div className="min-h-screen bg-universo-fundo p-4 text-slate-100 sm:p-8">
       <div className="mx-auto max-w-6xl">
-        <p className="text-xs font-bold tracking-[.2em] text-cyan-300">DESCOBERTA</p>
+        <p className="text-xs font-bold tracking-[.2em] text-teal-300">DESCOBERTA</p>
         <h1 className="mt-2 text-3xl font-black">{query ? `Resultados para “${query}”` : 'Buscar histórias'}</h1>
 
         <form onSubmit={submit} className="mt-6 flex flex-wrap gap-3">
-          <div className="flex min-w-56 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-slate-900/70 px-3 py-2.5 focus-within:border-cyan-300/60">
+          <div className="flex min-w-56 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-slate-900/70 px-3 py-2.5 focus-within:border-teal-300/60">
             <Search size={16} className="shrink-0 text-slate-500" />
             <input
               value={term}
@@ -81,7 +81,7 @@ function SearchResults() {
             <option value="populares">Mais lidas</option>
             <option value="titulo">Título (A–Z)</option>
           </select>
-          <button className="rounded-xl bg-violet-500 px-5 py-2.5 text-sm font-bold hover:bg-violet-400">Buscar</button>
+          <button className="rounded-xl bg-amber-600 px-5 py-2.5 text-sm font-bold hover:bg-amber-500">Buscar</button>
         </form>
 
         {loading ? (
@@ -92,7 +92,7 @@ function SearchResults() {
           <div className="mt-8 rounded-3xl border border-rose-400/25 bg-rose-400/5 px-6 py-14 text-center">
             <h2 className="text-lg font-bold">A busca não carregou</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">{error instanceof Error ? error.message : 'Tente novamente em alguns minutos.'}</p>
-            <button onClick={refreshStories} className="mt-5 rounded-xl bg-violet-500 px-4 py-2.5 text-sm font-bold hover:bg-violet-400">Tentar de novo</button>
+            <button onClick={refreshStories} className="mt-5 rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold hover:bg-amber-500">Tentar de novo</button>
           </div>
         ) : (
           <>

@@ -8,7 +8,8 @@ const gamification = require('../gamification');
 const catalog = {
   'theme:nebula': { cost: 35, name: 'Observatório celeste' },
   'frame:gold': { cost: 60 },
-  'showcase:featured': { cost: 90 }
+  'showcase:featured': { cost: 90 },
+  'banner:biblioteca-noturna': { cost: 75, name: 'Biblioteca noturna' }
 };
 
 const router = express.Router();
@@ -128,7 +129,7 @@ router.put('/profile', auth, async (req, res) => {
 router.post('/profile/customization/equip', auth, async (req, res) => {
   try {
     const { itemId } = req.body;
-    if (typeof itemId !== 'string' || !/^(theme|frame|showcase):[a-z-]+$/.test(itemId)) {
+    if (typeof itemId !== 'string' || !/^(theme|frame|showcase|banner):[a-z-]+$/.test(itemId)) {
       return res.status(400).json({ message: 'Item de personalização inválido' });
     }
     const [category] = itemId.split(':');

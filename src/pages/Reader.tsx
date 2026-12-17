@@ -140,7 +140,7 @@ function Reader() {
 
       {/* Settings Panel */}
       {showSettings && (
-        <div className="relative z-10 bg-cosmic-dark/90 backdrop-blur-xs p-6 mx-6 rounded-lg border border-cosmic-purple">
+        <div className="relative z-10 bg-cosmic-dark/90 backdrop-blur-xs p-6 mx-6 rounded-lg border border-cosmic-ouro">
           <h3 className="text-lg font-semibold mb-4">Configurações de Leitura</h3>
           <div className="space-y-4">
             <div>
@@ -175,7 +175,7 @@ function Reader() {
         <button
           onClick={handlePrevChapter}
           disabled={currentIndex <= 0}
-          className="flex items-center space-x-2 bg-cosmic-dark/50 backdrop-blur-xs px-4 py-2 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-cosmic-purple/30 transition"
+          className="flex items-center space-x-2 bg-cosmic-dark/50 backdrop-blur-xs px-4 py-2 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-cosmic-ouro/30 transition"
         >
           <ChevronLeft size={20} />
           <span>Anterior</span>
@@ -187,7 +187,7 @@ function Reader() {
         <button
           onClick={handleNextChapter}
           disabled={currentIndex >= story.chapters.length - 1}
-          className="flex items-center space-x-2 bg-cosmic-dark/50 backdrop-blur-xs px-4 py-2 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-cosmic-purple/30 transition"
+          className="flex items-center space-x-2 bg-cosmic-dark/50 backdrop-blur-xs px-4 py-2 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-cosmic-ouro/30 transition"
         >
           <span>Próximo</span>
           <ChevronRight size={20} />
@@ -198,7 +198,7 @@ function Reader() {
       <div className="relative z-10 max-w-4xl mx-auto px-6 pb-12">
         <div
           ref={contentRef}
-          className="bg-cosmic-dark/30 backdrop-blur-xs p-8 rounded-lg border border-cosmic-purple/30 leading-relaxed"
+          className="bg-cosmic-dark/30 backdrop-blur-xs p-8 rounded-lg border border-cosmic-ouro/30 leading-relaxed"
           style={{ fontSize: `${fontSize}px`, lineHeight: `${lineHeight}` }}
         >
           {chapter.content.split('\n\n').filter(p => p.trim()).map((paragraph, index) => (

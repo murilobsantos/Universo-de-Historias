@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 
 const About: React.FC = () => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cosmic-purple via-cosmic-electric to-cosmic-soft dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 text-white">
+    <div className="min-h-screen bg-gradient-to-br from-cosmic-ouro via-cosmic-electric to-cosmic-soft dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 text-white">
       <div className="container mx-auto px-4 py-16">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -11,7 +11,7 @@ const About: React.FC = () => {
           transition={{ duration: 0.6 }}
           className="max-w-4xl mx-auto text-center"
         >
-          <h1 className="text-4xl md:text-6xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">
+          <h1 className="text-4xl md:text-6xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-amber-500">
             Sobre o Universo de Histórias
           </h1>
           <motion.p

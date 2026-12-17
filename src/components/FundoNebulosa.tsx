@@ -30,11 +30,11 @@ uniform vec2 uResolucao;
 in vec2 vPos;
 out vec4 corSaida;
 
-// Paleta do Universo (DESIGN.md): fundo, violeta primário, ciano de acento.
-const vec3 FUNDO = vec3(0.031, 0.043, 0.110);   // #080b1c
-const vec3 VIOLETA = vec3(0.545, 0.361, 0.965); // #8b5cf6
-const vec3 CIANO = vec3(0.133, 0.827, 0.933);   // #22d3ee
-const vec3 INDIGO = vec3(0.120, 0.090, 0.320);
+// Paleta do Universo (DESIGN.md): céu de tinta, ouro antigo, teal.
+const vec3 FUNDO = vec3(0.039, 0.086, 0.133);   // #0a1622
+const vec3 OURO = vec3(0.788, 0.592, 0.247);    // #c9973f
+const vec3 TEAL = vec3(0.208, 0.710, 0.647);    // #35b5a5
+const vec3 TINTA = vec3(0.063, 0.141, 0.220);   // #102436
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -84,19 +84,19 @@ void main() {
   vec2 p = vec2(uv.x * aspecto, uv.y) * 2.4 + vec2(2.7, 1.1);
   float t = uTempo * 0.016;
 
-  // Nebulosa com deformação de domínio: nuvens lentas violeta -> ciano.
+  // Céu de tinta com deformação de domínio: nuvens lentas ouro -> teal.
   vec2 desvio = vec2(fbm(p + t), fbm(p + vec2(5.2, 1.3) - t * 0.7));
   float nuvem = fbm(p + desvio * 1.6 + vec2(t * 0.6, 0.0));
   float densidade = smoothstep(0.24, 0.88, nuvem);
 
   vec3 cor = FUNDO;
-  cor = mix(cor, INDIGO, densidade * 0.9);
-  cor = mix(cor, VIOLETA, pow(densidade, 2.0) * 0.72);
-  cor = mix(cor, CIANO, pow(max(nuvem - 0.48, 0.0), 2.0) * 1.4);
+  cor = mix(cor, TINTA, densidade * 0.9);
+  cor = mix(cor, OURO, pow(densidade, 2.0) * 0.55);
+  cor = mix(cor, TEAL, pow(max(nuvem - 0.48, 0.0), 2.0) * 1.1);
 
   // Dois planos de estrelas, o distante mais fraco e lento.
-  cor += vec3(0.85, 0.92, 1.0) * estrelas(vec2(uv.x * aspecto, uv.y), 42.0, uTempo) * 0.55;
-  cor += vec3(0.75, 0.95, 1.0) * estrelas(vec2(uv.x * aspecto, uv.y) + 13.7, 24.0, uTempo * 0.7) * 0.8;
+  cor += vec3(1.0, 0.88, 0.62) * estrelas(vec2(uv.x * aspecto, uv.y), 42.0, uTempo) * 0.55;
+  cor += vec3(0.98, 0.80, 0.45) * estrelas(vec2(uv.x * aspecto, uv.y) + 13.7, 24.0, uTempo * 0.7) * 0.8;
 
   // Vinheta e escurecimento inferior para o texto manter contraste.
   float vinheta = smoothstep(1.25, 0.35, length(uv - vec2(0.5, 0.55)));

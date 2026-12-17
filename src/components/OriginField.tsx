@@ -46,8 +46,8 @@ export default function OriginField({
             className={`rounded-2xl border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${
               value === option.value
                 ? option.value === "ai"
-                  ? "border-fuchsia-300/60 bg-fuchsia-500/10"
-                  : "border-cyan-300/60 bg-cyan-300/10"
+                  ? "border-orange-300/60 bg-orange-500/10"
+                  : "border-teal-300/60 bg-teal-300/10"
                 : "border-white/10 hover:border-white/30"
             }`}
           >

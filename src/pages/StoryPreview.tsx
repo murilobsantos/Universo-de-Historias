@@ -72,7 +72,7 @@ export default function StoryPreview() {
       <main className="grid min-h-screen place-items-center bg-[#080b1c] px-4 text-slate-200">
         <div className="text-center">
           <p>{feedback}</p>
-          <Link className="mt-4 inline-block text-cyan-300" to="/home">Explorar histórias</Link>
+          <Link className="mt-4 inline-block text-teal-300" to="/home">Explorar histórias</Link>
         </div>
       </main>
     );
@@ -84,11 +84,11 @@ export default function StoryPreview() {
   return (
     <main className="min-h-screen bg-[#080b1c] px-4 py-10 text-slate-100 sm:px-8">
       <article className="mx-auto max-w-3xl">
-        <p className="text-xs font-bold uppercase tracking-[.22em] text-cyan-300">Prévia · Universo de Histórias</p>
+        <p className="text-xs font-bold uppercase tracking-[.22em] text-teal-300">Prévia · Universo de Histórias</p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <OriginBadge origin={story.origin} />
           {story.genres?.map((genre) => (
-            <span key={genre} className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1 text-xs font-bold text-cyan-100">
+            <span key={genre} className="rounded-full border border-teal-300/20 bg-teal-300/10 px-3 py-1 text-xs font-bold text-teal-100">
               {genre}
             </span>
           ))}
@@ -102,7 +102,7 @@ export default function StoryPreview() {
 
         {paragraphs.length > 0 && (
           <section className="relative mt-9 rounded-3xl border border-white/10 bg-[#111a2d] p-6 sm:p-9">
-            {firstChapter && <h2 className="text-sm font-bold uppercase tracking-[.18em] text-violet-300">{firstChapter.title}</h2>}
+            {firstChapter && <h2 className="text-sm font-bold uppercase tracking-[.18em] text-amber-300">{firstChapter.title}</h2>}
             <div className="mt-5 space-y-5 text-[17px] leading-8 text-slate-200">
               {paragraphs.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
@@ -116,7 +116,7 @@ export default function StoryPreview() {
         <div className="mt-8 flex flex-col items-center gap-3">
           <Link
             to={`/story/${story._id}`}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-500 px-6 py-4 text-base font-black transition hover:bg-violet-400 sm:w-auto sm:min-w-96"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-600 px-6 py-4 text-base font-black transition hover:bg-amber-500 sm:w-auto sm:min-w-96"
           >
             <BookOpen size={19} />
             Continue lendo no Universo de Histórias
@@ -124,12 +124,12 @@ export default function StoryPreview() {
           </Link>
           <button
             onClick={share}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-bold hover:border-cyan-300/60"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-bold hover:border-teal-300/60"
           >
             <Share2 size={16} />
             Copiar link da prévia
           </button>
-          {feedback && <p className="text-sm text-cyan-200">{feedback}</p>}
+          {feedback && <p className="text-sm text-teal-200">{feedback}</p>}
         </div>
       </article>
     </main>

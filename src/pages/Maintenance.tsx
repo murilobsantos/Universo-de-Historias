@@ -33,8 +33,8 @@ function Maintenance() {
   return (
     <div className={`min-h-screen flex items-center justify-center px-4 ${
       isDarkMode
-        ? 'bg-gradient-to-br from-cosmic-dark via-cosmic-deep to-cosmic-purple'
-        : 'bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50'
+        ? 'bg-gradient-to-br from-cosmic-dark via-cosmic-deep to-cosmic-ouro'
+        : 'bg-gradient-to-br from-blue-50 via-amber-50 to-orange-50'
     }`}>
       <div className="max-w-2xl mx-auto text-center">
         {/* Animated Logo/Icon */}
@@ -46,7 +46,7 @@ function Maintenance() {
         >
           <div className="relative">
             <motion.div
-              className="w-24 h-24 mx-auto rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center"
+              className="w-24 h-24 mx-auto rounded-full bg-gradient-to-r from-amber-600 to-orange-500 flex items-center justify-center"
               animate={{
                 rotate: 360,
                 scale: [1, 1.1, 1]
@@ -80,7 +80,7 @@ function Maintenance() {
 
             {/* Floating particles */}
             <motion.div
-              className="absolute top-0 left-0 w-2 h-2 bg-cyan-400 rounded-full"
+              className="absolute top-0 left-0 w-2 h-2 bg-teal-400 rounded-full"
               animate={{
                 y: [-10, 10, -10],
                 opacity: [0.5, 1, 0.5]
@@ -88,7 +88,7 @@ function Maintenance() {
               transition={{ duration: 3, repeat: Infinity }}
             />
             <motion.div
-              className="absolute top-0 right-0 w-1.5 h-1.5 bg-purple-400 rounded-full"
+              className="absolute top-0 right-0 w-1.5 h-1.5 bg-amber-500 rounded-full"
               animate={{
                 y: [-8, 8, -8],
                 opacity: [0.7, 1, 0.7]
@@ -96,7 +96,7 @@ function Maintenance() {
               transition={{ duration: 2.5, repeat: Infinity, delay: 0.5 }}
             />
             <motion.div
-              className="absolute bottom-0 left-1/4 w-1 h-1 bg-pink-400 rounded-full"
+              className="absolute bottom-0 left-1/4 w-1 h-1 bg-orange-400 rounded-full"
               animate={{
                 y: [-6, 6, -6],
                 opacity: [0.6, 1, 0.6]
@@ -164,7 +164,7 @@ function Maintenance() {
             isDarkMode ? 'bg-white/20' : 'bg-gray-200'
           } overflow-hidden`}>
             <motion.div
-              className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"
+              className="h-full bg-gradient-to-r from-amber-600 to-orange-500 rounded-full"
               initial={{ width: "0%" }}
               animate={{ width: "75%" }}
               transition={{ duration: 2, delay: 1, ease: "easeInOut" }}
@@ -201,7 +201,7 @@ function Maintenance() {
                 transition={{ duration: 0.4, delay: 1.2 + index * 0.1 }}
               >
                 <motion.div
-                  className="w-2 h-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"
+                  className="w-2 h-2 bg-gradient-to-r from-amber-600 to-orange-500 rounded-full"
                   animate={{ scale: [1, 1.2, 1] }}
                   transition={{ duration: 2, repeat: Infinity, delay: index * 0.2 }}
                 />
@@ -235,7 +235,7 @@ function Maintenance() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a
               href="mailto:suporte@universodehistorias.com"
-              className="px-4 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300"
+              className="px-4 py-2 bg-gradient-to-r from-blue-500 to-teal-500 text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300"
             >
               📧 Email de Suporte
             </a>
@@ -243,7 +243,7 @@ function Maintenance() {
               href="https://discord.gg/universodehistorias"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300"
+              className="px-4 py-2 bg-gradient-to-r from-teal-500 to-amber-600 text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300"
             >
               💬 Discord Community
             </a>

@@ -2,7 +2,7 @@
 // As regras de concessão vivem no servidor; aqui só apresentação.
 import catalogJson from "../shared/gamification.json";
 
-export type Badge = { id: string; name: string; description: string; icon: string; rule: string };
+export type Badge = { id: string; name: string; description: string; icon: string; image?: string; rule: string };
 export type Gamification = {
   xp: number;
   level: number;

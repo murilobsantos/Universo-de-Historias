@@ -1,1 +1,86 @@
-{"badges":[{"description":"Publique a sua primeira história na plataforma.","icon":"📚","id":"primeira-historia","name":"Primeira história","rule":"Primeira obra com status publicado."},{"description":"Publique o seu primeiro capítulo com conteúdo.","icon":"✍️","id":"primeiro-capitulo","name":"Primeiro capítulo","rule":"Primeiro capítulo de uma obra publicada."},{"description":"Leia 10 capítulos diferentes.","icon":"📖","id":"leitor-assiduo","name":"Leitor assíduo","rule":"10 capítulos lidos pela primeira vez (economy.readChapters)."},{"description":"Deixe o seu primeiro comentário em uma obra ou capítulo.","icon":"💬","id":"primeiro-comentario","name":"Primeiro comentário","rule":"Primeiro comentário enviado."},{"description":"Conquiste o seu primeiro seguidor.","icon":"👥","id":"primeiro-seguidor","name":"Primeiro seguidor","rule":"Primeiro seguidor recebido (não é revogado ao perder o seguidor)."},{"description":"Acumule 100 moedas ganhas na plataforma.","icon":"🪙","id":"cofre-cheio","name":"Cofre cheio","rule":"100 moedas ganhas acumuladas (gamification.lifetimeCoinsEarned), sem contar as 100 moedas iniciais do cadastro e sem descontar compras na loja."}],"levelCurve":{"base":100,"description":"XP total para alcançar o nível L = 100 × (L − 1)². Nível 2 = 100 XP, nível 3 = 400 XP, nível 4 = 900 XP, nível 5 = 1600 XP."},"maxSelectedBadges":4,"rewards":{"comment":{"coins":0,"xp":5},"publishChapter":{"coins":10,"dailyCoinCap":50,"xp":25},"publishStory":{"coins":0,"xp":20},"readChapter":{"coins":5,"xp":10},"receiveComment":{"coins":3,"dailyCoinCap":30,"xp":0},"receiveRating":{"coins":2,"dailyCoinCap":30,"xp":0}}}
+{
+  "badges": [
+    {
+      "description": "Publique a sua primeira história na plataforma.",
+      "icon": "📚",
+      "id": "primeira-historia",
+      "name": "Primeira história",
+      "rule": "Primeira obra com status publicado.",
+      "image": "/assets/badges/primeira-historia.png"
+    },
+    {
+      "description": "Publique o seu primeiro capítulo com conteúdo.",
+      "icon": "✍️",
+      "id": "primeiro-capitulo",
+      "name": "Primeiro capítulo",
+      "rule": "Primeiro capítulo de uma obra publicada.",
+      "image": "/assets/badges/primeiro-capitulo.png"
+    },
+    {
+      "description": "Leia 10 capítulos diferentes.",
+      "icon": "📖",
+      "id": "leitor-assiduo",
+      "name": "Leitor assíduo",
+      "rule": "10 capítulos lidos pela primeira vez (economy.readChapters).",
+      "image": "/assets/badges/leitor-assiduo.png"
+    },
+    {
+      "description": "Deixe o seu primeiro comentário em uma obra ou capítulo.",
+      "icon": "💬",
+      "id": "primeiro-comentario",
+      "name": "Primeiro comentário",
+      "rule": "Primeiro comentário enviado.",
+      "image": "/assets/badges/primeiro-comentario.png"
+    },
+    {
+      "description": "Conquiste o seu primeiro seguidor.",
+      "icon": "👥",
+      "id": "primeiro-seguidor",
+      "name": "Primeiro seguidor",
+      "rule": "Primeiro seguidor recebido (não é revogado ao perder o seguidor).",
+      "image": "/assets/badges/primeiro-seguidor.png"
+    },
+    {
+      "description": "Acumule 100 moedas ganhas na plataforma.",
+      "icon": "🪙",
+      "id": "cofre-cheio",
+      "name": "Cofre cheio",
+      "rule": "100 moedas ganhas acumuladas (gamification.lifetimeCoinsEarned), sem contar as 100 moedas iniciais do cadastro e sem descontar compras na loja.",
+      "image": "/assets/badges/cofre-cheio.png"
+    }
+  ],
+  "levelCurve": {
+    "base": 100,
+    "description": "XP total para alcançar o nível L = 100 × (L − 1)². Nível 2 = 100 XP, nível 3 = 400 XP, nível 4 = 900 XP, nível 5 = 1600 XP."
+  },
+  "maxSelectedBadges": 4,
+  "rewards": {
+    "comment": {
+      "coins": 0,
+      "xp": 5
+    },
+    "publishChapter": {
+      "coins": 10,
+      "dailyCoinCap": 50,
+      "xp": 25
+    },
+    "publishStory": {
+      "coins": 0,
+      "xp": 20
+    },
+    "readChapter": {
+      "coins": 5,
+      "xp": 10
+    },
+    "receiveComment": {
+      "coins": 3,
+      "dailyCoinCap": 30,
+      "xp": 0
+    },
+    "receiveRating": {
+      "coins": 2,
+      "dailyCoinCap": 30,
+      "xp": 0
+    }
+  }
+}

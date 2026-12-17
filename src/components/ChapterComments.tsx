@@ -141,7 +141,7 @@ export default function ChapterComments({ storyId, chapterId, initialComments }:
   return (
     <section aria-label="Comentários do capítulo" className="border-t border-white/10 py-10">
       <h2 className="inline-flex items-center gap-2 text-xl font-black text-slate-100">
-        <MessageCircle size={20} className="text-cyan-300" />
+        <MessageCircle size={20} className="text-teal-300" />
         Comentários do capítulo
         <span className="text-sm font-bold text-slate-500">({comments.length})</span>
       </h2>
@@ -168,7 +168,7 @@ export default function ChapterComments({ storyId, chapterId, initialComments }:
             maxLength={MAX_LENGTH}
             rows={3}
             placeholder="Escreva seu comentário para o autor…"
-            className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-universo-fundo px-3 py-2 text-sm leading-6 text-slate-100 placeholder:text-slate-500 focus:border-cyan-300/50 focus:outline-none"
+            className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-universo-fundo px-3 py-2 text-sm leading-6 text-slate-100 placeholder:text-slate-500 focus:border-teal-300/50 focus:outline-none"
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex items-center gap-1" role="group" aria-label="Avaliação em estrelas (opcional)">
@@ -192,7 +192,7 @@ export default function ChapterComments({ storyId, chapterId, initialComments }:
               <button
                 type="submit"
                 disabled={submitting || !text.trim()}
-                className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting && <Loader2 size={15} className="animate-spin" />}
                 {submitting ? "Enviando…" : "Comentar"}
@@ -202,7 +202,7 @@ export default function ChapterComments({ storyId, chapterId, initialComments }:
         </form>
       ) : (
         <p className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-4 text-sm text-slate-300">
-          <Link to="/login" className="font-bold text-cyan-200 hover:text-cyan-100">Entre na sua conta</Link>{" "}
+          <Link to="/login" className="font-bold text-teal-200 hover:text-teal-100">Entre na sua conta</Link>{" "}
           para comentar e avaliar este capítulo.
         </p>
       )}
@@ -222,7 +222,7 @@ export default function ChapterComments({ storyId, chapterId, initialComments }:
                   {author.avatar ? (
                     <img src={author.avatar} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
                   ) : (
-                    <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-violet-500/20 text-sm font-black text-violet-200">
+                    <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-600/20 text-sm font-black text-amber-200">
                       {author.name.charAt(0).toUpperCase()}
                     </span>
                   )}

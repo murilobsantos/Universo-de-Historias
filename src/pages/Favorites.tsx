@@ -87,9 +87,9 @@ function Favorites() {
   return (
     <main className="min-h-screen bg-universo-fundo p-4 text-slate-100 sm:p-8">
       <div className="mx-auto max-w-6xl">
-        <p className="text-center text-xs font-bold tracking-[.2em] text-pink-300">SUA BIBLIOTECA</p>
+        <p className="text-center text-xs font-bold tracking-[.2em] text-orange-300">SUA BIBLIOTECA</p>
         <h1 className="mt-2 text-center text-3xl font-black sm:text-4xl">Histórias favoritas</h1>
-        {feedback && <p className="mt-4 text-center text-sm text-cyan-200">{feedback}</p>}
+        {feedback && <p className="mt-4 text-center text-sm text-teal-200">{feedback}</p>}
 
         {authLoading || loading ? (
           <div className="grid place-items-center gap-3 py-20 text-slate-400">
@@ -98,11 +98,11 @@ function Favorites() {
           </div>
         ) : !user ? (
           <div className="mt-8 border border-dashed border-white/15 py-14 text-center">
-            <Heart className="mx-auto mb-3 text-pink-300" />
+            <Heart className="mx-auto mb-3 text-orange-300" />
             <p className="mb-4 text-lg">Entre na sua conta para ver suas histórias favoritas.</p>
             <Link
               to="/login"
-              className="inline-block rounded-lg bg-violet-500 px-6 py-2 font-bold text-white transition-colors hover:bg-violet-400"
+              className="inline-block rounded-lg bg-amber-600 px-6 py-2 font-bold text-white transition-colors hover:bg-amber-500"
             >
               Entrar
             </Link>
@@ -113,18 +113,18 @@ function Favorites() {
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">{error}</p>
             <button
               onClick={() => void loadFavorites()}
-              className="mt-5 rounded-xl bg-violet-500 px-4 py-2.5 text-sm font-bold hover:bg-violet-400"
+              className="mt-5 rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold hover:bg-amber-500"
             >
               Tentar de novo
             </button>
           </div>
         ) : stories.length === 0 ? (
           <div className="mt-8 border border-dashed border-white/15 py-14 text-center">
-            <Heart className="mx-auto mb-3 text-pink-300" />
+            <Heart className="mx-auto mb-3 text-orange-300" />
             <p className="mb-4 text-lg">Você ainda não favoritou nenhuma história.</p>
             <button
               onClick={() => navigate('/home')}
-              className="rounded-lg bg-violet-500 px-6 py-2 font-bold text-white transition-colors hover:bg-violet-400"
+              className="rounded-lg bg-amber-600 px-6 py-2 font-bold text-white transition-colors hover:bg-amber-500"
             >
               Explorar histórias
             </button>
@@ -152,7 +152,7 @@ function Favorites() {
                 <button
                   onClick={() => void removeFavorite(story)}
                   disabled={removingId === story._id}
-                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-bold text-slate-300 transition hover:border-pink-300/60 hover:text-pink-100 disabled:opacity-50"
+                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-bold text-slate-300 transition hover:border-orange-300/60 hover:text-orange-100 disabled:opacity-50"
                 >
                   <HeartOff size={16} />
                   {removingId === story._id ? 'Removendo...' : 'Remover dos favoritos'}

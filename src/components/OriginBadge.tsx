@@ -10,7 +10,7 @@ export default function OriginBadge({ origin, className = "" }: { origin?: strin
   return (
     <span
       title="Esta obra foi gerada com inteligência artificial e está rotulada para você saber a origem antes de ler."
-      className={`inline-flex items-center gap-1.5 rounded-full border border-fuchsia-300/50 bg-fuchsia-500/20 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-fuchsia-100 ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border border-orange-300/50 bg-orange-500/20 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-orange-100 ${className}`}
     >
       <Bot size={13} />
       História de IA

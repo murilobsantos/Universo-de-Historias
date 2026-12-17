@@ -49,7 +49,7 @@ export default function CoverField({ value, onChange, emptyHint }: CoverFieldPro
           )}
         </div>
         <div
-          className="grid aspect-[3/4] w-28 shrink-0 place-items-center overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-violet-700 to-cyan-700 text-center"
+          className="grid aspect-[3/4] w-28 shrink-0 place-items-center overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-amber-700 to-teal-700 text-center"
           aria-label="Prévia da capa"
         >
           {url && !broken ? (

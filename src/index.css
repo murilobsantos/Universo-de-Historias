@@ -10,14 +10,14 @@
  */
 :root {
   /* Cores — superfícies (do fundo mais profundo ao painel elevado) */
-  --uh-profundo-rgb: 6 9 23;          /* #060917 */
-  --uh-fundo-rgb: 8 11 28;            /* #080b1c — fundo padrão das páginas */
-  --uh-veu-rgb: 9 13 27;              /* #090d1b — véu sobre banner do perfil */
-  --uh-superficie-baixa-rgb: 11 19 36; /* #0b1324 */
-  --uh-painel-rgb: 16 24 42;          /* #10182a */
-  --uh-superficie-rgb: 17 26 45;      /* #111a2d — cartão/painel padrão */
-  --uh-superficie-alta-rgb: 18 28 48; /* #121c30 — painel elevado do perfil */
-  --uh-sobreposicao-rgb: 5 8 21;      /* #050815 — fundo de modal */
+  --uh-profundo-rgb: 5 13 22;          /* #050d16 tinta profunda */
+  --uh-fundo-rgb: 10 22 34;           /* #0a1622 — fundo padrão */
+  --uh-veu-rgb: 11 26 41;             /* #0b1a29 — véu sobre banner */
+  --uh-superficie-baixa-rgb: 14 30 46; /* #0e1e2e */
+  --uh-painel-rgb: 18 38 54;          /* #122636 */
+  --uh-superficie-rgb: 19 38 54;      /* #132636 — cartão padrão */
+  --uh-superficie-alta-rgb: 24 49 68; /* #183144 — painel elevado */
+  --uh-sobreposicao-rgb: 4 11 19;     /* #040b13 — fundo de modal */
 
   --uh-profundo: rgb(var(--uh-profundo-rgb));
   --uh-fundo: rgb(var(--uh-fundo-rgb));
@@ -29,22 +29,23 @@
   --uh-sobreposicao: rgb(var(--uh-sobreposicao-rgb));
 
   /* Cores — marca e texto */
-  --uh-primaria: #8b5cf6;        /* violeta das ações principais */
-  --uh-primaria-hover: #a78bfa;
-  --uh-acento: #22d3ee;          /* ciano de destaque/foco */
-  --uh-acento-suave: #67e8f9;    /* ciano de títulos e ícones */
-  --uh-texto: #e5e7eb;
-  --uh-texto-forte: #f8fafc;
-  --uh-borda: rgb(255 255 255 / 0.1);
-  --uh-borda-forte: rgb(255 255 255 / 0.15);
+  --uh-primaria: #c9973f;        /* ouro antigo das ações principais */
+  --uh-primaria-hover: #e0b45c;
+  --uh-acento: #35b5a5;          /* teal de destaque/foco */
+  --uh-acento-suave: #7fd1c0;    /* teal suave de títulos e ícones */
+  --uh-texto: #ede4d3;           /* pergaminho */
+  --uh-texto-forte: #fbf6ea;
+  --uh-borda: rgb(237 228 211 / 0.12);
+  --uh-borda-forte: rgb(237 228 211 / 0.2);
 
   /* Aliases legados (não usar em código novo) */
-  --bg-color: #0a0f1f;
-  --accent-color: #6b5cff;
+  --bg-color: #0a1622;
+  --accent-color: #c9973f;
 
   /* Tipografia */
   --uh-fonte: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --uh-fonte-leitura: Georgia, "Times New Roman", serif;
+  --uh-fonte-display: Fraunces, Georgia, "Times New Roman", serif;
+  --uh-fonte-leitura: Fraunces, Georgia, "Times New Roman", serif;
 
   /* Espaçamento (escala de 4px) */
   --uh-espaco-1: 0.25rem;
@@ -65,7 +66,7 @@
 
   /* Sombras */
   --uh-sombra-painel: 0 25px 50px -12px rgb(0 0 0 / 0.4);
-  --uh-sombra-foco: 0 0 0 3px rgb(34 211 238 / 0.12);
+  --uh-sombra-foco: 0 0 0 3px rgb(53 181 165 / 0.18);
 
   /* Movimento */
   --uh-duracao-rapida: 160ms;
@@ -87,8 +88,10 @@ body {
 }
 
 button, input, textarea, select { font: inherit; }
-input.input, textarea.input { width: 100%; border-radius: var(--uh-raio-md); border: 1px solid var(--uh-borda); background: rgb(15 23 42 / 0.8); padding: var(--uh-espaco-3) var(--uh-espaco-4); color: var(--uh-texto-forte); outline: none; }
-input.input:focus, textarea.input:focus { border-color: rgb(34 211 238 / 0.7); box-shadow: var(--uh-sombra-foco); }
+/* Títulos editoriais literários (Fraunces); interface segue Inter. */
+h1, h2 { font-family: var(--uh-fonte-display); letter-spacing: -0.01em; }
+input.input, textarea.input { width: 100%; border-radius: var(--uh-raio-md); border: 1px solid var(--uh-borda); background: rgb(13 27 40 / 0.85); padding: var(--uh-espaco-3) var(--uh-espaco-4); color: var(--uh-texto-forte); outline: none; }
+input.input:focus, textarea.input:focus { border-color: rgb(53 181 165 / 0.7); box-shadow: var(--uh-sombra-foco); }
 
 #root {
   min-height: 100vh;
@@ -101,8 +104,8 @@ input.input:focus, textarea.input:focus { border-color: rgb(34 211 238 / 0.7); b
  */
 .uh-hero-fundo {
   background:
-    radial-gradient(circle at 18% 25%, rgb(139 92 246 / 0.27), transparent 27%),
-    radial-gradient(circle at 80% 70%, rgb(34 211 238 / 0.17), transparent 30%),
+    radial-gradient(circle at 18% 25%, rgb(201 151 63 / 0.22), transparent 27%),
+    radial-gradient(circle at 80% 70%, rgb(53 181 165 / 0.16), transparent 30%),
     var(--uh-fundo);
 }
 
