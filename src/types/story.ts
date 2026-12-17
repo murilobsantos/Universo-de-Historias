@@ -29,6 +29,8 @@ export interface Story {
   ratings: Rating;
   comments: Comment[];
   popularity: number;
+  // 'ai' exibe o selo "História de IA"; ausente/'human' é autor humano.
+  origin?: 'human' | 'ai';
 }
 
 export interface Author {

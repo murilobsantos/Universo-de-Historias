@@ -31,7 +31,8 @@ const fetchStories = async (): Promise<Story[]> => {
     tags: Array.isArray(story.tags) ? story.tags : [],
     ratings: typeof story.ratings === 'object' && story.ratings !== null ? story.ratings : { average: 0, count: 0 },
     comments: Array.isArray(story.comments) ? story.comments : [],
-    popularity: typeof story.views === 'number' ? story.views : 0
+    popularity: typeof story.views === 'number' ? story.views : 0,
+    origin: story.origin === 'ai' ? 'ai' : 'human'
   }));
 
   return mappedStories;

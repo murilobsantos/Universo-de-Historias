@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Eye, Plus, Save, Trash2 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import CoverField from "../components/CoverField";
+import OriginField from "../components/OriginField";
+import type { StoryOrigin } from "../components/OriginBadge";
 import { API_ENDPOINTS } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -14,6 +16,7 @@ type Draft = {
   tags: string[];
   chapters: { id: number; title: string; content: string }[];
   status: StoryStatus;
+  origin: StoryOrigin;
 };
 
 const genres = ["Fantasia", "Aventura", "Ficção Científica", "Suspense", "Mistério", "Romance", "Terror", "Drama"];
@@ -25,6 +28,8 @@ export default function EditStory() {
   const { user } = useAuth();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [savedStatus, setSavedStatus] = useState<StoryStatus>("draft");
+  // Origem como está salva: se já é IA, o selo está travado (catraca).
+  const [savedOrigin, setSavedOrigin] = useState<StoryOrigin>("human");
   const [message, setMessage] = useState("");
   const [messageKind, setMessageKind] = useState<"error" | "success">("error");
   const [loadError, setLoadError] = useState("");
@@ -47,8 +52,10 @@ export default function EditStory() {
           tags: data.tags || [],
           chapters: data.chapters || [],
           status,
+          origin: data.origin === "ai" ? "ai" : "human",
         });
         setSavedStatus(status);
+        setSavedOrigin(data.origin === "ai" ? "ai" : "human");
       })
       .catch(() => setLoadError("Não foi possível abrir esta obra para edição. Confira se você entrou como o autor dela e se a história ainda existe."));
   }, [id]);
@@ -80,6 +87,7 @@ export default function EditStory() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.message || "Não foi possível salvar. Verifique se você é o autor da obra.");
       setSavedStatus(draft.status);
+      setSavedOrigin(draft.origin);
       if (draft.status === "published") {
         navigate(`/story/${id}`);
       } else {
@@ -183,6 +191,7 @@ export default function EditStory() {
               ))}
             </div>
           </Field>
+          <OriginField value={draft.origin} locked={savedOrigin === "ai"} onChange={(origin) => setDraft({ ...draft, origin })} />
           <Field label="Tags (separadas por vírgula)">
             <input
               className="input"

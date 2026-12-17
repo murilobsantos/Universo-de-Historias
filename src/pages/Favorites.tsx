@@ -12,6 +12,7 @@ type FavoriteStory = {
   description: string;
   image?: string;
   author?: { _id: string; username: string } | string;
+  origin?: string;
 };
 
 const FALLBACK_COVER = 'https://via.placeholder.com/400x200?text=Capa';
@@ -145,6 +146,7 @@ function Favorites() {
                   description={story.description}
                   image={story.image || FALLBACK_COVER}
                   storyId={story._id}
+                  origin={story.origin}
                   onClick={() => navigate(`/story/${story._id}`)}
                 />
                 <button

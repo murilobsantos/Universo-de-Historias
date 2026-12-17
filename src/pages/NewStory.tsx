@@ -2,6 +2,8 @@ import { BookOpen, FilePen, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import CoverField from "../components/CoverField";
+import OriginField from "../components/OriginField";
+import type { StoryOrigin } from "../components/OriginBadge";
 import { API_ENDPOINTS } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -17,6 +19,7 @@ export default function NewStory() {
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
   const [genres, setGenres] = useState<string[]>([]);
+  const [origin, setOrigin] = useState<StoryOrigin>("human");
   const [chapters, setChapters] = useState<Chapter[]>([{ id: 1, title: "Capítulo 1", content: "" }]);
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState<StoryStatus | null>(null);
@@ -55,7 +58,7 @@ export default function NewStory() {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         // image vazia é omitida: o backend aplica a capa padrão do modelo.
-        body: JSON.stringify({ title, description, chapters, genres, tags: [], status, ...(image.trim() ? { image: image.trim() } : {}) })
+        body: JSON.stringify({ title, description, chapters, genres, tags: [], status, origin, ...(image.trim() ? { image: image.trim() } : {}) })
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.message || "Não foi possível salvar.");
@@ -74,6 +77,7 @@ export default function NewStory() {
     <label className="block font-semibold">Sinopse<textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className="input mt-2" placeholder="O que espera o leitor?"/></label>
     <CoverField value={image} onChange={setImage} emptyHint="Se deixar vazio, usamos uma capa padrão por enquanto." />
     <fieldset><legend className="font-semibold">Gêneros <span className="font-normal text-slate-500">(opcional)</span></legend><div className="mt-3 flex flex-wrap gap-2">{AVAILABLE_GENRES.map((genre) => <button key={genre} type="button" aria-pressed={genres.includes(genre)} onClick={() => toggleGenre(genre)} className={`rounded-full border px-3 py-2 text-sm transition ${genres.includes(genre) ? "border-cyan-300 bg-cyan-300/10 text-cyan-200" : "border-white/10 text-slate-400 hover:border-white/30"}`}>{genre}</button>)}</div></fieldset>
+    <OriginField value={origin} onChange={setOrigin} />
     <div><div className="flex items-center justify-between"><h2 className="font-bold">Capítulos</h2><button type="button" onClick={addChapter} className="inline-flex items-center gap-1 text-sm font-bold text-cyan-300"><Plus size={16}/>Adicionar</button></div><div className="mt-4 space-y-4">{chapters.map((chapter, index) => <div key={chapter.id} className="rounded-2xl border border-white/10 bg-black/20 p-4"><div className="flex gap-3"><input required value={chapter.title} onChange={(e) => change(index, "title", e.target.value)} className="input" aria-label={`Título do capítulo ${index + 1}`}/><button type="button" disabled={chapters.length === 1} onClick={() => removeChapter(index)} aria-label={`Excluir capítulo ${index + 1}`} title={chapters.length === 1 ? "A história precisa de ao menos um capítulo" : "Excluir capítulo"} className="rounded-xl p-3 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300 disabled:opacity-30"><Trash2 size={17}/></button></div><textarea value={chapter.content} onChange={(e) => change(index, "content", e.target.value)} rows={8} className="input mt-3" placeholder="Escreva o capítulo..."/></div>)}</div></div>
     {message && <p className="text-sm text-rose-300">{message}</p>}
     <div className="flex flex-col gap-3 sm:flex-row">
