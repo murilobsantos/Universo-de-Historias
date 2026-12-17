@@ -116,7 +116,7 @@ export default function EditStory() {
 
   if (!draft) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#080b1c] p-6 text-center text-slate-300">
+      <main className="grid min-h-screen place-items-center bg-universo-fundo p-6 text-center text-slate-300">
         <div>
           <p>{loadError || "Abrindo editor..."}</p>
           {loadError && (
@@ -142,7 +142,7 @@ export default function EditStory() {
         : "Salvar alterações";
 
   return (
-    <main className="min-h-screen bg-[#080b1c] px-4 py-10 text-slate-100 sm:px-8">
+    <main className="min-h-screen bg-universo-fundo px-4 py-10 text-slate-100 sm:px-8">
       <div className="mx-auto max-w-4xl">
         <Link to="/nova" className="inline-flex items-center gap-1.5 text-sm font-bold text-cyan-300 hover:text-cyan-200">
           <ArrowLeft size={16} /> Meus rascunhos e nova história
@@ -160,7 +160,7 @@ export default function EditStory() {
           )}
         </div>
 
-        <div className="mt-8 space-y-5 rounded-3xl border border-white/10 bg-[#111a2d] p-5 sm:p-7">
+        <div className="mt-8 space-y-5 rounded-3xl border border-white/10 bg-universo-superficie p-5 sm:p-7">
           <Field label="Título">
             <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
           </Field>
@@ -225,7 +225,7 @@ export default function EditStory() {
         <section className="mt-6 space-y-4">
           <h2 className="text-2xl font-black">Capítulos</h2>
           {draft.chapters.map((chapter, index) => (
-            <article key={chapter.id} className="rounded-2xl border border-white/10 bg-[#111a2d] p-5">
+            <article key={chapter.id} className="rounded-2xl border border-white/10 bg-universo-superficie p-5">
               <div className="flex justify-between gap-4">
                 <input className="input font-bold" value={chapter.title} aria-label={`Título do capítulo ${index + 1}`} onChange={(e) => updateChapter(index, "title", e.target.value)} />
                 <button

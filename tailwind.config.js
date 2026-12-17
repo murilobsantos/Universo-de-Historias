@@ -8,6 +8,18 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Tokens do Universo (valores em src/index.css, ver DESIGN.md).
+        // Tripletos RGB permitem opacidade: bg-universo-fundo/55.
+        universo: {
+          profundo: 'rgb(var(--uh-profundo-rgb) / <alpha-value>)',
+          fundo: 'rgb(var(--uh-fundo-rgb) / <alpha-value>)',
+          veu: 'rgb(var(--uh-veu-rgb) / <alpha-value>)',
+          'superficie-baixa': 'rgb(var(--uh-superficie-baixa-rgb) / <alpha-value>)',
+          painel: 'rgb(var(--uh-painel-rgb) / <alpha-value>)',
+          superficie: 'rgb(var(--uh-superficie-rgb) / <alpha-value>)',
+          'superficie-alta': 'rgb(var(--uh-superficie-alta-rgb) / <alpha-value>)',
+          sobreposicao: 'rgb(var(--uh-sobreposicao-rgb) / <alpha-value>)',
+        },
         cosmic: {
           dark: '#0F172A',
           deep: '#1E1B4B',
