@@ -4,6 +4,7 @@ const User = require('../models/User');
 const { auth, optionalAuth, requireRole } = require('../middleware/auth');
 const { validateStoryPayload } = require('../validation/storyPayload');
 const gamification = require('../gamification');
+const { resolveOriginForCreate, resolveOriginForUpdate, originFilter } = require('../validation/storyOrigin');
 
 const router = express.Router();
 
@@ -17,10 +18,16 @@ router.get('/', optionalAuth, async (req, res) => {
       tag,
       author,
       sort = 'popularity',
-      search
+      search,
+      origin
     } = req.query;
 
     const query = { status: 'published' };
+
+    // Separação humano × IA (?origin=human|ai); sem o parâmetro, tudo junto.
+    const byOrigin = originFilter(origin);
+    if (byOrigin.error) return res.status(byOrigin.status).json({ message: byOrigin.error });
+    Object.assign(query, byOrigin);
 
     // Filtros
     if (genre) query.genres = genre;
@@ -43,7 +50,7 @@ router.get('/', optionalAuth, async (req, res) => {
       .sort(sortOptions[sort] || sortOptions.popularity)
       .limit(limit * 1)
       .skip((page - 1) * limit)
-      .select('title description image author genres tags ratings popularity chapters createdAt updatedAt');
+      .select('title description image author genres tags ratings popularity chapters origin createdAt updatedAt');
 
     const total = await Story.countDocuments(query);
 
@@ -80,7 +87,10 @@ router.get('/:id', optionalAuth, async (req, res) => {
       await story.save();
     }
 
-    res.json(story);
+    // Obra antiga sem o campo é humana; normaliza só na resposta.
+    const payload = story.toObject();
+    if (payload.origin !== 'ai') payload.origin = 'human';
+    res.json(payload);
   } catch (error) {
     console.error('Erro ao buscar história:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
@@ -149,6 +159,10 @@ router.post('/', auth, requireRole(['author', 'admin']), async (req, res) => {
     const { title, description, chapters = [], genres = [], tags = [], image, status = 'draft' } = req.body;
     const validationError = validateStoryPayload(req.body);
     if (validationError) return res.status(400).json({ message: validationError });
+    // Origem: omitida = humana; 'ai' é autodeclaração do autor
+    // (regras completas em validation/storyOrigin.js).
+    const { origin, error: originError, status: originStatus } = resolveOriginForCreate(req.body.origin);
+    if (originError) return res.status(originStatus).json({ message: originError });
 
     const story = new Story({
       title: title.trim(),
@@ -158,6 +172,7 @@ router.post('/', auth, requireRole(['author', 'admin']), async (req, res) => {
       tags,
       image,
       status: status === 'published' ? 'published' : 'draft',
+      origin,
       author: req.user._id
     });
 
@@ -201,6 +216,13 @@ router.put('/:id', auth, async (req, res) => {
     }
     if (updates.status !== undefined && !['draft', 'published', 'archived'].includes(updates.status)) {
       return res.status(400).json({ message: 'Status inválido' });
+    }
+    // Origem fora da allowlist genérica: humano -> IA é livre para o
+    // dono, IA -> humano só admin (catraca em validation/storyOrigin.js).
+    if (req.body.origin !== undefined) {
+      const resolved = resolveOriginForUpdate(story.origin, req.body.origin, req.user.role);
+      if (resolved.error) return res.status(resolved.status).json({ message: resolved.error });
+      updates.origin = resolved.origin;
     }
     if (typeof updates.image === 'string' && !updates.image.trim()) delete updates.image;
     const merged = { ...story.toObject(), ...updates };

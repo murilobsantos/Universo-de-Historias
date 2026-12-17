@@ -5,6 +5,7 @@ import useStories from '../hooks/useStories';
 import StoryCard from '../components/StoryCard';
 
 type Sort = 'recentes' | 'populares' | 'titulo';
+type OriginFilter = '' | 'human' | 'ai';
 
 function SearchResults() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -14,6 +15,7 @@ function SearchResults() {
   const [term, setTerm] = useState(query);
   const [genre, setGenre] = useState('');
   const [sort, setSort] = useState<Sort>('recentes');
+  const [origin, setOrigin] = useState<OriginFilter>('');
 
   useEffect(() => { setTerm(query); }, [query]);
 
@@ -30,14 +32,16 @@ function SearchResults() {
         story.author.toLowerCase().includes(needle) ||
         story.genres.some((g) => g.toLowerCase().includes(needle)) ||
         story.tags.some((tag) => tag.toLowerCase().includes(needle))) &&
-      (!genre || story.genres.includes(genre)),
+      (!genre || story.genres.includes(genre)) &&
+      // Separação humano × IA: obra sem campo é humana.
+      (!origin || (origin === 'ai' ? story.origin === 'ai' : story.origin !== 'ai')),
     );
     return [...matches].sort((a, b) =>
       sort === 'populares' ? b.popularity - a.popularity
         : sort === 'titulo' ? a.title.localeCompare(b.title, 'pt-BR')
         : new Date(b.date).getTime() - new Date(a.date).getTime(),
     );
-  }, [stories, query, genre, sort]);
+  }, [stories, query, genre, sort, origin]);
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -66,6 +70,11 @@ function SearchResults() {
           <select value={genre} onChange={(event) => setGenre(event.target.value)} aria-label="Filtrar por gênero" className={selectClass}>
             <option value="">Todos os gêneros</option>
             {genres.map((g) => <option key={g} value={g}>{g}</option>)}
+          </select>
+          <select value={origin} onChange={(event) => setOrigin(event.target.value as OriginFilter)} aria-label="Filtrar por origem" className={selectClass}>
+            <option value="">Humanos e IA</option>
+            <option value="human">Só autores humanos</option>
+            <option value="ai">Só Histórias de IA</option>
           </select>
           <select value={sort} onChange={(event) => setSort(event.target.value as Sort)} aria-label="Ordenar resultados" className={selectClass}>
             <option value="recentes">Mais recentes</option>
@@ -96,12 +105,13 @@ function SearchResults() {
                   description={story.description}
                   image={story.image}
                   storyId={story.id}
+                  origin={story.origin}
                   onClick={() => navigate(`/story/${story.id}`)}
                 />
               )) : (
                 <div className="col-span-full rounded-3xl border border-dashed border-white/15 py-14 text-center text-slate-400">
                   <SearchX className="mx-auto mb-3" />
-                  {query || genre ? 'Nenhuma história encontrada com esses critérios.' : 'Digite algo para buscar histórias.'}
+                  {query || genre || origin ? 'Nenhuma história encontrada com esses critérios.' : 'Digite algo para buscar histórias.'}
                 </div>
               )}
             </div>

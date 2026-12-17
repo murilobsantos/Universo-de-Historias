@@ -34,7 +34,7 @@ router.get('/me/favorites', auth, async (req, res) => {
     const stories = await Story.find({ favorites: req.user._id, status: 'published' })
       .populate('author', 'username profile.avatar')
       .sort({ createdAt: -1 })
-      .select('title description image author genres tags ratings popularity chapters createdAt updatedAt');
+      .select('title description image author genres tags ratings popularity chapters origin createdAt updatedAt');
 
     res.json({ stories: stories.map(story => story.getPreview()) });
   } catch (error) {
@@ -195,7 +195,7 @@ router.get('/:id/stories', optionalAuth, async (req, res) => {
       .sort({ createdAt: -1 })
       .limit(limit * 1)
       .skip((page - 1) * limit)
-      .select('title description image genres tags ratings popularity chapters createdAt updatedAt status');
+      .select('title description image genres tags ratings popularity chapters origin createdAt updatedAt status');
 
     const total = await Story.countDocuments(query);
 

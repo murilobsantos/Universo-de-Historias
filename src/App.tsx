@@ -10,6 +10,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import Home from './pages/Home';
 import Category from './pages/Category';
 import StoryDetail from './pages/StoryDetail';
+import StoryPreview from './pages/StoryPreview';
 import ChapterReader from './pages/ChapterReader';
 import NewStory from './pages/NewStory';
 import EditStory from './pages/EditStory';
@@ -51,7 +52,8 @@ function App() {
   useEffect(() => {
     window.scrollTo({ top: 0 });
     document.title = PAGE_TITLES[location.pathname]
-      || (location.pathname.startsWith('/story/') ? 'História · Universo de Histórias'
+      || (location.pathname.startsWith('/previa/') ? 'Prévia · Universo de Histórias'
+        : location.pathname.startsWith('/story/') ? 'História · Universo de Histórias'
         : location.pathname.startsWith('/profile/') ? 'Perfil · Universo de Histórias'
         : location.pathname.startsWith('/category/') ? 'Categoria · Universo de Histórias'
         : 'Universo de Histórias');
@@ -74,6 +76,7 @@ function App() {
             <Route path="/home" element={<Home />} />
             <Route path="/category/:category" element={<Category />} />
             <Route path="/story/:id" element={<StoryDetail />} />
+            <Route path="/previa/:id" element={<StoryPreview />} />
             <Route path="/story/:id/chapter/:chapterId" element={<ChapterReader />} />
             <Route path="/reader/:id" element={<Reader />} />
             <Route path="/login" element={<Login />} />
