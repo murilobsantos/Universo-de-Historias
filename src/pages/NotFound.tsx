@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 export default function NotFound() {
   return (
-    <main className="grid min-h-[70vh] place-items-center bg-[#080b1c] px-6 py-16 text-center text-slate-100">
+    <main className="grid min-h-[70vh] place-items-center bg-universo-fundo px-6 py-16 text-center text-slate-100">
       <div>
         <Compass className="mx-auto text-cyan-300" size={40} />
         <p className="mt-5 text-sm font-bold tracking-[.25em] text-cyan-300">404</p>

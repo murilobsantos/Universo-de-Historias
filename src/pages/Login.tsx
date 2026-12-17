@@ -89,8 +89,8 @@ export default function Login() {
   const isAuthor = role === "author";
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden bg-[#080b1c] px-4 py-8 text-slate-100 sm:px-8">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_15%,rgba(139,92,246,.26),transparent_28%),radial-gradient(circle_at_80%_75%,rgba(34,211,238,.16),transparent_30%),linear-gradient(135deg,#080b1c,#11173a_55%,#080b1c)]" />
+    <main className="relative isolate min-h-screen overflow-hidden bg-universo-fundo px-4 py-8 text-slate-100 sm:px-8">
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_15%,rgba(139,92,246,.26),transparent_28%),radial-gradient(circle_at_80%_75%,rgba(34,211,238,.16),transparent_30%),linear-gradient(135deg,var(--uh-fundo),#11173a_55%,var(--uh-fundo))]" />
       <div className="absolute left-[12%] top-20 -z-10 h-56 w-56 rounded-full bg-fuchsia-500/15 blur-3xl" />
       <div className="absolute bottom-8 right-[8%] -z-10 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl" />
 

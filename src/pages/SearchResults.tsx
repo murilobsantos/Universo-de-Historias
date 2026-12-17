@@ -51,7 +51,7 @@ function SearchResults() {
   const selectClass = 'rounded-xl border border-white/10 bg-slate-900/70 px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-cyan-300/60';
 
   return (
-    <div className="min-h-screen bg-[#080b1c] p-4 text-slate-100 sm:p-8">
+    <div className="min-h-screen bg-universo-fundo p-4 text-slate-100 sm:p-8">
       <div className="mx-auto max-w-6xl">
         <p className="text-xs font-bold tracking-[.2em] text-cyan-300">DESCOBERTA</p>
         <h1 className="mt-2 text-3xl font-black">{query ? `Resultados para “${query}”` : 'Buscar histórias'}</h1>

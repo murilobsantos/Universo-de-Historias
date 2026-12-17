@@ -168,7 +168,7 @@ export default function ChapterComments({ storyId, chapterId, initialComments }:
             maxLength={MAX_LENGTH}
             rows={3}
             placeholder="Escreva seu comentário para o autor…"
-            className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-[#080b1c] px-3 py-2 text-sm leading-6 text-slate-100 placeholder:text-slate-500 focus:border-cyan-300/50 focus:outline-none"
+            className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-universo-fundo px-3 py-2 text-sm leading-6 text-slate-100 placeholder:text-slate-500 focus:border-cyan-300/50 focus:outline-none"
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex items-center gap-1" role="group" aria-label="Avaliação em estrelas (opcional)">

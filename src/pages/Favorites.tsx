@@ -85,7 +85,7 @@ function Favorites() {
   };
 
   return (
-    <main className="min-h-screen bg-[#080b1c] p-4 text-slate-100 sm:p-8">
+    <main className="min-h-screen bg-universo-fundo p-4 text-slate-100 sm:p-8">
       <div className="mx-auto max-w-6xl">
         <p className="text-center text-xs font-bold tracking-[.2em] text-pink-300">SUA BIBLIOTECA</p>
         <h1 className="mt-2 text-center text-3xl font-black sm:text-4xl">Histórias favoritas</h1>
