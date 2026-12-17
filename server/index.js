@@ -37,13 +37,20 @@ app.use(cors({
 app.use((_req, res, next) => { res.vary('Origin'); next(); });
 app.use(express.json({ limit: '5mb' }));
 
-// Conexão MongoDB
-mongoose.connect(process.env.MONGODB_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
+// Conexão MongoDB (mesmos timeouts curtos da função serverless)
+const { sanitizeMongoError } = require('./utils/dbDiagnostics');
+mongoose.connect(process.env.MONGODB_URI.trim(), {
+  serverSelectionTimeoutMS: 4000,
+  connectTimeoutMS: 4000,
+  socketTimeoutMS: 10000,
+  maxPoolSize: 5,
+  minPoolSize: 0,
 })
 .then(() => console.log('Conectado ao MongoDB'))
-.catch(err => console.error('Erro ao conectar ao MongoDB:', err));
+.catch(err => console.error(
+  'Erro ao conectar ao MongoDB:',
+  JSON.stringify(sanitizeMongoError(err, process.env.MONGODB_URI)),
+));
 
 // Rotas
 app.use('/api/auth', authRoutes);
