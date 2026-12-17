@@ -48,7 +48,7 @@
 
 ### String de Conexão Exemplo:
 ```
-mongodb+srv://universo_admin:Universo123!@universo-historias-cluster.xxxxx.mongodb.net/?retryWrites=true&w=majority
+mongodb+srv://<usuario>:<senha>@universo-historias-cluster.xxxxx.mongodb.net/?retryWrites=true&w=majority
 ```
 
 ## Passo 6: Atualizar Arquivo .env
@@ -56,7 +56,7 @@ mongodb+srv://universo_admin:Universo123!@universo-historias-cluster.xxxxx.mongo
 Edite o arquivo `backend/.env` e substitua a linha MONGODB_URI:
 
 ```env
-MONGODB_URI=mongodb+srv://universo_admin:Universo123!@universo-historias-cluster.xxxxx.mongodb.net/universo-historias?retryWrites=true&w=majority
+MONGODB_URI=mongodb+srv://<usuario>:<senha>@universo-historias-cluster.xxxxx.mongodb.net/universo-historias?retryWrites=true&w=majority
 ```
 
 **IMPORTANTE:** Substitua `xxxxx` pela parte real da sua string de conexão.
@@ -121,4 +121,4 @@ Após configurar o MongoDB Atlas, você pode:
 
 **String de conexão pronta para uso:**
 ```
-mongodb+srv://universo_admin:Universo123!@universo-historias-cluster.xxxxx.mongodb.net/universo-historias?retryWrites=true&w=majority
+mongodb+srv://<usuario>:<senha>@universo-historias-cluster.xxxxx.mongodb.net/universo-historias?retryWrites=true&w=majority

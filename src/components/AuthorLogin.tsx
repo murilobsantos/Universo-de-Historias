@@ -16,10 +16,11 @@ function AuthorLogin() {
     setMessage("");
 
     try {
-      const success = await login(email.trim(), password.trim());
+      const result = await login(email.trim(), password);
 
-      if (success && user) {
-        setMessage("Login successful!");
+      if (result.success && result.user) {
+        const user = result.user;
+        setMessage("Login realizado!");
         setEmail("");
         setPassword("");
         // Redirect based on user role
@@ -29,11 +30,11 @@ function AuthorLogin() {
           navigate(`/profile/reader/${user.id}`);
         }
       } else {
-        setMessage("Invalid email or password.");
+        setMessage(result.message || "E-mail ou senha não conferem.");
       }
     } catch (error) {
       console.error("Login error:", error);
-      setMessage("An error occurred during login.");
+      setMessage("Não foi possível entrar agora. Tente novamente.");
     } finally {
       setLoading(false);
     }

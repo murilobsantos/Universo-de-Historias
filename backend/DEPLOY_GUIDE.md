@@ -14,11 +14,11 @@
 
 ### 3. Obter connection string
 - Clusters > Connect > Connect your application
-- Copie a string: `mongodb+srv://user:pass@cluster.mongodb.net/dbname`
+- Copie a string: `mongodb+srv://<usuario>:<senha>@cluster.mongodb.net/dbname`
 
 ### 4. Atualizar .env
 ```env
-MONGODB_URI=mongodb+srv://usuario:senha@cluster0.xxxxx.mongodb.net/universo-historias?retryWrites=true&w=majority
+MONGODB_URI=mongodb+srv://<usuario>:<senha>@cluster0.xxxxx.mongodb.net/universo-historias?retryWrites=true&w=majority
 FRONTEND_URL=https://thunderous-fenglisu-5d72ea.netlify.app
 ```
 

@@ -25,8 +25,8 @@
 No dashboard do Render, aba **Environment**:
 
 ```
-MONGODB_URI=mongodb+srv://murilobsantos12_db_user:f9HUsgZqmIqyPMrG@galaxiahistorias.ng2kdle.mongodb.net/
-JWT_SECRET=universo-historias-jwt-secret-2024-super-secreto
+MONGODB_URI=mongodb+srv://<usuario>:<senha>@galaxiahistorias.ng2kdle.mongodb.net/
+JWT_SECRET=<defina-um-segredo-longo-e-aleatorio>
 NODE_ENV=production
 ```
 

@@ -26,7 +26,7 @@
 Edite o arquivo `backend/.env` e substitua a linha MONGODB_URI:
 
 ```
-MONGODB_URI=mongodb+srv://SEU_USUARIO:SUA_SENHA@cluster0.xxxxx.mongodb.net/universo-historias?retryWrites=true&w=majority
+MONGODB_URI=mongodb+srv://<usuario>:<senha>@cluster0.xxxxx.mongodb.net/universo-historias?retryWrites=true&w=majority
 ```
 
 ### 6. Reiniciar o servidor
@@ -37,7 +37,7 @@ node server.js
 
 ## Exemplo de string de conexão:
 ```
-mongodb+srv://admin:password123@cluster0.abcde.mongodb.net/universo-historias?retryWrites=true&w=majority
+mongodb+srv://<usuario>:<senha>@cluster0.abcde.mongodb.net/universo-historias?retryWrites=true&w=majority
 ```
 
 ## Testando a conexão:

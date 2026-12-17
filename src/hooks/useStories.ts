@@ -3,9 +3,18 @@ import { Story, Chapter, Author } from "../types/story";
 import { API_ENDPOINTS } from "../services/api";
 
 const fetchStories = async (): Promise<Story[]> => {
-  const response = await fetch(API_ENDPOINTS.STORIES);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  let response: Response;
+  try {
+    response = await fetch(API_ENDPOINTS.STORIES, { signal: controller.signal });
+  } catch {
+    throw new Error('A biblioteca demorou demais para responder. Confira sua conexão e tente de novo.');
+  } finally {
+    clearTimeout(timeout);
+  }
   if (!response.ok) {
-    throw new Error('Failed to fetch stories');
+    throw new Error('Não foi possível carregar a biblioteca agora. Tente novamente em alguns minutos.');
   }
   const data = await response.json();
 
@@ -59,7 +68,7 @@ const useStories = () => {
   };
 
   const getTopStories = (): Story[] => {
-    return stories
+    return [...stories]
       .sort((a, b) => b.popularity - a.popularity)
       .slice(0, 4);
   };

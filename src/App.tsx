@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Routes,
   Route,
@@ -25,17 +25,42 @@ import Contact from './pages/Contact';
 import Support from './pages/Support';
 import Founders from './pages/Founders';
 import Maintenance from './pages/Maintenance';
+import NotFound from './pages/NotFound';
 import Header from './components/Header';
 import Footer from './components/Footer';
 
+const PAGE_TITLES: Record<string, string> = {
+  '/welcome': 'Universo de Histórias — Toda história merece um lugar',
+  '/home': 'Explorar histórias · Universo de Histórias',
+  '/login': 'Entrar · Universo de Histórias',
+  '/nova': 'Escrever história · Universo de Histórias',
+  '/upload-story': 'Escrever história · Universo de Histórias',
+  '/search': 'Busca · Universo de Histórias',
+  '/favorites': 'Favoritos · Universo de Histórias',
+  '/about': 'Sobre · Universo de Histórias',
+  '/terms': 'Termos e privacidade · Universo de Histórias',
+  '/contact': 'Contato · Universo de Histórias',
+  '/support': 'Apoiar o projeto · Universo de Histórias',
+  '/founders': 'Fundadores · Universo de Histórias',
+  '/customization': 'Personalização · Universo de Histórias',
+};
+
 function App() {
   const location = useLocation();
-  console.log("App component rendering");
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+    document.title = PAGE_TITLES[location.pathname]
+      || (location.pathname.startsWith('/story/') ? 'História · Universo de Histórias'
+        : location.pathname.startsWith('/profile/') ? 'Perfil · Universo de Histórias'
+        : location.pathname.startsWith('/category/') ? 'Categoria · Universo de Histórias'
+        : 'Universo de Histórias');
+  }, [location.pathname]);
   return (
     <>
       <Header />
-      <AnimatePresence>
-        <motion.main
+      <AnimatePresence mode="wait">
+        <motion.div
           key={location.pathname}
           className="min-h-screen pt-16"
           initial={{ opacity: 0, x: -100 }}
@@ -68,8 +93,9 @@ function App() {
           )}
             <Route path="/profile/author/:id" element={<Profile />} />
             <Route path="/profile/reader/:id" element={<Profile />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
-        </motion.main>
+        </motion.div>
       </AnimatePresence>
       <Footer />
     </>

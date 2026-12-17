@@ -6,14 +6,8 @@ interface User {
   name: string;
   email: string;
   role: 'reader' | 'author';
-  profile: {
-    avatar: string;
-    bio: string;
-  };
-  stats: {
-    storiesRead: number;
-    storiesCreated: number;
-  };
+  profile: { avatar: string; bio: string };
+  stats: { storiesRead: number; storiesCreated: number };
 }
 
 const normalizeUser = (rawUser: any): User => ({
@@ -25,7 +19,7 @@ const normalizeUser = (rawUser: any): User => ({
   stats: rawUser.stats || { storiesRead: 0, storiesCreated: 0 },
 });
 
-interface RegisterResult {
+export interface AuthResult {
   success: boolean;
   user?: User;
   message?: string;
@@ -33,8 +27,10 @@ interface RegisterResult {
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string) => Promise<boolean>;
-  register: (name: string, email: string, password: string, role: 'reader' | 'author') => Promise<RegisterResult>;
+  login: (email: string, password: string) => Promise<AuthResult>;
+  register: (name: string, email: string, password: string, role: 'reader' | 'author') => Promise<AuthResult>;
+  requestPasswordReset: (email: string) => Promise<AuthResult>;
+  resetPassword: (token: string, password: string) => Promise<AuthResult>;
   logout: () => void;
   loading: boolean;
 }
@@ -43,112 +39,104 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (context === undefined) throw new Error('useAuth must be used within an AuthProvider');
   return context;
 };
 
-interface AuthProviderProps {
-  children: ReactNode;
+// fetch com timeout e parse seguro: erro de rede/servidor vira mensagem
+// clara em pt-BR em vez de ser confundido com credencial errada.
+async function postJson(url: string, body: unknown): Promise<{ ok: boolean; status: number; data: any }> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    const data = await response.json().catch(() => ({}));
+    return { ok: response.ok, status: response.status, data };
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
-export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+function failureMessage(status: number, data: any, fallback: string): string {
+  if (data?.message) return data.message;
+  if (status >= 500) return 'O serviço está temporariamente indisponível. Tente novamente em alguns minutos.';
+  return fallback;
+}
+
+export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user is logged in on app start
     const token = localStorage.getItem('token');
-    if (token) {
-      // Verify token with backend
-      verifyToken();
-    } else {
-      setLoading(false);
-    }
+    if (!token) { setLoading(false); return; }
+    (async () => {
+      try {
+        const response = await fetch(API_ENDPOINTS.VERIFY, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setUser(normalizeUser(data.user));
+        } else if (response.status === 401) {
+          localStorage.removeItem('token');
+        }
+        // Em erro de servidor/rede, mantém o token: a sessão pode voltar.
+      } catch {
+        /* offline: mantém token */
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
-  const verifyToken = async () => {
+  const acceptSession = (data: any): AuthResult => {
+    localStorage.setItem('token', data.token);
+    const normalized = normalizeUser(data.user);
+    setUser(normalized);
+    return { success: true, user: normalized, message: data.message };
+  };
+
+  const login = async (email: string, password: string): Promise<AuthResult> => {
     try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-
-      const response = await fetch(API_ENDPOINTS.VERIFY, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (response.ok) {
-        const userData = await response.json();
-        setUser(normalizeUser(userData.user));
-      } else {
-        // Token invalid, remove it
-        localStorage.removeItem('token');
-      }
-    } catch (error) {
-      console.error('Token verification failed:', error);
-      localStorage.removeItem('token');
-    } finally {
-      setLoading(false);
+      const { ok, status, data } = await postJson(API_ENDPOINTS.LOGIN, { email, password });
+      if (ok) return acceptSession(data);
+      return { success: false, message: failureMessage(status, data, 'E-mail ou senha não conferem.') };
+    } catch {
+      return { success: false, message: 'Não foi possível falar com o servidor. Confira sua conexão e tente de novo.' };
     }
   };
 
-  const login = async (email: string, password: string): Promise<boolean> => {
+  const register = async (name: string, email: string, password: string, role: 'reader' | 'author'): Promise<AuthResult> => {
     try {
-      const response = await fetch(API_ENDPOINTS.LOGIN, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem('token', data.token);
-        setUser(normalizeUser(data.user));
-        return true;
-      } else {
-        const error = await response.json();
-        console.error('Login failed:', error.message);
-        return false;
-      }
-    } catch (error) {
-      console.error('Login error:', error);
-      return false;
+      const { ok, status, data } = await postJson(API_ENDPOINTS.REGISTER, { username: name, email, password, role });
+      if (ok) return acceptSession(data);
+      return { success: false, message: failureMessage(status, data, 'Não foi possível criar sua conta.') };
+    } catch {
+      return { success: false, message: 'Não foi possível falar com o servidor. Confira sua conexão e tente de novo.' };
     }
   };
 
-  const register = async (name: string, email: string, password: string, role: 'reader' | 'author'): Promise<RegisterResult> => {
+  const requestPasswordReset = async (email: string): Promise<AuthResult> => {
     try {
-      const response = await fetch(API_ENDPOINTS.REGISTER, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ username: name, email, password, role }),
-      });
+      const { ok, status, data } = await postJson(API_ENDPOINTS.FORGOT_PASSWORD, { email });
+      return { success: ok, message: failureMessage(status, data, 'Não foi possível enviar o link agora.') };
+    } catch {
+      return { success: false, message: 'Não foi possível falar com o servidor. Confira sua conexão e tente de novo.' };
+    }
+  };
 
-      if (response.ok) {
-        const data = await response.json();
-        localStorage.setItem('token', data.token);
-        const normalizedUser = normalizeUser(data.user);
-        setUser(normalizedUser);
-        return { success: true, user: normalizedUser };
-      } else {
-        const error = await response.json();
-        console.error('Registration failed:', error.message);
-        return { success: false, message: error.message || 'Registration failed' };
-      }
-    } catch (error) {
-      console.error('Registration error:', error);
-      return { success: false, message: 'An error occurred during registration' };
+  const resetPassword = async (token: string, password: string): Promise<AuthResult> => {
+    try {
+      const { ok, status, data } = await postJson(API_ENDPOINTS.RESET_PASSWORD, { token, password });
+      return { success: ok, message: failureMessage(status, data, 'Não foi possível redefinir a senha.') };
+    } catch {
+      return { success: false, message: 'Não foi possível falar com o servidor. Confira sua conexão e tente de novo.' };
     }
   };
 
@@ -157,16 +145,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setUser(null);
   };
 
-  const value: AuthContextType = {
-    user,
-    login,
-    register,
-    logout,
-    loading,
-  };
-
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider value={{ user, login, register, requestPasswordReset, resetPassword, logout, loading }}>
       {children}
     </AuthContext.Provider>
   );

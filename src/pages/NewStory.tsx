@@ -1,6 +1,6 @@
 import { BookOpen, Plus, Save, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { API_ENDPOINTS } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -42,7 +42,7 @@ export default function NewStory() {
     } finally { setSaving(false); }
   };
 
-  if (user?.role !== "author") return <main className="grid min-h-screen place-items-center bg-[#080b1c] p-6 text-center text-slate-100"><div><BookOpen className="mx-auto text-cyan-300"/><h1 className="mt-4 text-2xl font-bold">A escrita é uma ferramenta de autor</h1><p className="mt-2 text-slate-400">Crie uma conta de autor para publicar no Universo.</p></div></main>;
+  if (user?.role !== "author") return <main className="grid min-h-screen place-items-center bg-[#080b1c] p-6 text-center text-slate-100"><div><BookOpen className="mx-auto text-cyan-300"/><h1 className="mt-4 text-2xl font-bold">A escrita é uma ferramenta de autor</h1><p className="mt-2 text-slate-400">{user ? "Sua conta é de leitor. Crie uma conta de autor para publicar no Universo." : "Entre com uma conta de autor para publicar no Universo."}</p><div className="mt-6 flex flex-wrap justify-center gap-3">{!user && <Link to="/login" className="rounded-xl bg-white/10 px-5 py-3 text-sm font-bold hover:bg-white/15">Entrar</Link>}<Link to="/login?mode=register&role=author" className="rounded-xl bg-violet-500 px-5 py-3 text-sm font-bold hover:bg-violet-400">Criar conta de autor</Link></div></div></main>;
 
   return <main className="min-h-screen bg-[#080b1c] px-4 py-12 text-slate-100 sm:px-8"><form onSubmit={submit} className="mx-auto max-w-4xl"><p className="text-sm font-bold text-cyan-300">NOVA HISTÓRIA</p><h1 className="mt-2 text-4xl font-black">Construa um novo mundo.</h1><p className="mt-3 text-slate-400">Comece com o essencial. Você poderá expandir sua obra depois.</p><div className="mt-9 space-y-6 rounded-3xl border border-white/10 bg-slate-900/60 p-6 sm:p-8">
     <label className="block font-semibold">Título<input required value={title} onChange={(e) => setTitle(e.target.value)} className="input mt-2" placeholder="O nome da sua história"/></label>
