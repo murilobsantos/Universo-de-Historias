@@ -98,6 +98,15 @@ const storySchema = new mongoose.Schema({
     enum: ['draft', 'published', 'archived'],
     default: 'draft'
   },
+  // Origem da obra: 'human' (autor humano) ou 'ai' (gerada com IA,
+  // exibida com o selo "História de IA"). Default 'human' mantém as
+  // obras antigas, gravadas sem o campo, como humanas. Quem pode
+  // mudar o valor está em server/validation/storyOrigin.js.
+  origin: {
+    type: String,
+    enum: ['human', 'ai'],
+    default: 'human'
+  },
   views: {
     type: Number,
     default: 0
@@ -120,6 +129,7 @@ storySchema.index({ genres: 1 });
 storySchema.index({ popularity: -1 });
 storySchema.index({ 'ratings.average': -1 });
 storySchema.index({ createdAt: -1 });
+storySchema.index({ origin: 1 });
 
 // Método para calcular rating médio
 storySchema.methods.updateAverageRating = function() {
@@ -153,6 +163,8 @@ storySchema.methods.getPreview = function() {
         title: chapter.title
       })),
     status: this.status,
+    // Obra antiga sem o campo é humana (ver default do schema).
+    origin: this.origin === 'ai' ? 'ai' : 'human',
     createdAt: this.createdAt,
     updatedAt: this.updatedAt
   };
