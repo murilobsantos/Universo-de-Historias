@@ -23,6 +23,11 @@ const MONGO_OPTIONS = {
   socketTimeoutMS: 10000,
   maxPoolSize: 5,
   minPoolSize: 0,
+  // Banco fixo no código: URI sem nome cairia no banco padrao 'test'.
+  // authSource admin: o Database User do Atlas vive no banco admin;
+  // sem isso, nomear o banco na URI gera 'bad auth'.
+  dbName: 'universo-historias',
+  authSource: 'admin',
 };
 
 // Cache da conexão entre invocações quentes da função serverless.

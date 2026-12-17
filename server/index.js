@@ -45,6 +45,8 @@ mongoose.connect(process.env.MONGODB_URI.trim(), {
   socketTimeoutMS: 10000,
   maxPoolSize: 5,
   minPoolSize: 0,
+  dbName: 'universo-historias',
+  authSource: 'admin',
 })
 .then(() => console.log('Conectado ao MongoDB'))
 .catch(err => console.error(
