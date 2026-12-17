@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const User = require('../models/User');
 const Story = require('../models/Story');
 const { auth, optionalAuth, requireRole } = require('../middleware/auth');
+const gamification = require('../gamification');
 
 const catalog = {
   'theme:nebula': { cost: 35, name: 'Observatório celeste' },
@@ -79,11 +80,31 @@ router.get('/me/recent-reads', auth, async (req, res) => {
   }
 });
 
+// Catálogo público de badges/recompensas (mesma fonte do front:
+// shared/gamification.json). Antes de /:id para não ser capturado como id.
+router.get('/gamification/catalog', (_req, res) => {
+  res.json(gamification.catalog);
+});
+
 // Atualizar perfil
 router.put('/profile', auth, async (req, res) => {
   try {
     const allowedFields = ['bio', 'theme', 'avatar', 'background', 'backgroundImage', 'selectedBadges', 'title', 'favoriteQuote', 'showcases'];
     const updates = {};
+
+    // Badges exibidos: só os já conquistados, sem repetição, até o limite.
+    if (req.body.profile?.selectedBadges !== undefined) {
+      const selected = req.body.profile.selectedBadges;
+      const earned = req.user.profile.badges || [];
+      const max = gamification.catalog.maxSelectedBadges;
+      if (!Array.isArray(selected) || selected.some((id) => typeof id !== 'string')
+          || new Set(selected).size !== selected.length || selected.length > max
+          || selected.some((id) => !earned.includes(id))) {
+        return res.status(400).json({
+          message: `Escolha até ${max} conquistas que você já tenha desbloqueado.`,
+        });
+      }
+    }
 
     Object.entries(req.body.profile || {}).forEach(([key, value]) => {
       if (allowedFields.includes(key)) {
@@ -206,15 +227,19 @@ router.post('/:id/follow', auth, async (req, res) => {
     }
 
     const isFollowing = req.user.profile.following.includes(req.params.id);
+    const targetNewBadges = [];
 
     if (isFollowing) {
-      // Deixar de seguir
+      // Deixar de seguir (badge já concedido não é revogado)
       req.user.profile.following.pull(req.params.id);
       targetUser.profile.followers.pull(req.user._id);
     } else {
       // Seguir
       req.user.profile.following.push(req.params.id);
       targetUser.profile.followers.push(req.user._id);
+      if (targetUser.profile.followers.length >= 1) {
+        gamification.grantBadge(targetUser, 'primeiro-seguidor', targetNewBadges);
+      }
     }
 
     await req.user.save();
@@ -222,7 +247,8 @@ router.post('/:id/follow', auth, async (req, res) => {
 
     res.json({
       following: !isFollowing,
-      followersCount: targetUser.profile.followers.length
+      followersCount: targetUser.profile.followers.length,
+      targetNewBadges
     });
   } catch (error) {
     console.error('Erro ao seguir usuário:', error);

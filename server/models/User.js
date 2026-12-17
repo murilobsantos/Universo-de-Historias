@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const { publicGamification } = require('../gamification');
 
 const userSchema = new mongoose.Schema({
   username: {
@@ -67,6 +68,17 @@ const userSchema = new mongoose.Schema({
       default: []
     }
   },
+  // Gamificação persistida (docs/GAMIFICACAO.md). awardedEvents é o livro
+  // de chaves idempotentes; dailyCoinGrants sustenta os tetos anti-farm.
+  gamification: {
+    xp: { type: Number, default: 0 },
+    lifetimeCoinsEarned: { type: Number, default: 0 },
+    awardedEvents: { type: [String], default: [] },
+    dailyCoinGrants: {
+      type: [{ day: String, source: String, coins: Number, _id: false }],
+      default: []
+    }
+  },
   resetPasswordTokenHash: { type: String, select: false },
   resetPasswordExpires: { type: Date, select: false },
   isActive: {
@@ -105,6 +117,9 @@ userSchema.methods.getPublicProfile = function(includePrivate = true) {
     role: this.role,
     profile: this.profile,
     stats: this.stats,
+    // XP/nível/badges são parte da vitrine pública; o livro de eventos
+    // (awardedEvents) e os tetos diários nunca saem do servidor.
+    gamification: publicGamification(this),
     createdAt: this.createdAt
   };
   if (includePrivate) {

@@ -3,6 +3,7 @@ const Story = require('../models/Story');
 const User = require('../models/User');
 const { auth, optionalAuth, requireRole } = require('../middleware/auth');
 const { validateStoryPayload } = require('../validation/storyPayload');
+const gamification = require('../gamification');
 
 const router = express.Router();
 
@@ -102,20 +103,44 @@ router.get('/:id/chapters/:chapterId', optionalAuth, async (req, res) => {
 });
 
 router.post('/:id/chapters/:chapterId/read', auth, async (req, res) => {
+  // A obra/capítulo precisa existir e estar publicada: sem isso, ids
+  // inventados viravam moedas/XP infinitos.
+  const story = await Story.findById(req.params.id).select('author status chapters').catch(() => null);
+  const chapterExists = story?.chapters.some((chapter) => chapter.id === Number(req.params.chapterId));
+  if (!story || !chapterExists || (story.status !== 'published' && story.author.toString() !== req.user._id.toString())) {
+    return res.status(404).json({ message: 'Capítulo não encontrado' });
+  }
   const key = `${req.params.id}:${req.params.chapterId}`;
-  const economy = req.user.economy || { coins: 100, readChapters: [] };
-  const awarded = !economy.readChapters.includes(key);
-  if (awarded) {
-    economy.readChapters.push(key);
-    economy.coins += 5;
-    req.user.economy = economy;
-    req.user.stats.storiesRead += 1;
+  gamification.ensure(req.user);
+  const economy = req.user.economy;
+  const newBadges = [];
+  let result = { awarded: false, xpGained: 0, coinsGained: 0 };
+  // Ler a própria obra não rende recompensa (anti-farm); reler capítulo já
+  // lido também não — readChapters cobre leituras anteriores à gamificação.
+  const isOwnStory = story.author.toString() === req.user._id.toString();
+  if (!isOwnStory && !economy.readChapters.includes(key)) {
+    const reward = gamification.catalog.rewards.readChapter;
+    result = gamification.award(req.user, {
+      key: `read:${key}`, xp: reward.xp, coins: reward.coins,
+    }, newBadges);
+    if (result.awarded) {
+      economy.readChapters.push(key);
+      req.user.stats.storiesRead += 1;
+      if (economy.readChapters.length >= 10) gamification.grantBadge(req.user, 'leitor-assiduo', newBadges);
+    }
   }
   const existingRead = economy.recentReads?.filter((item) => item.storyId !== String(req.params.id) || item.chapterId !== String(req.params.chapterId)) || [];
   economy.recentReads = [{ storyId: String(req.params.id), chapterId: String(req.params.chapterId), readAt: new Date() }, ...existingRead].slice(0, 6);
   req.user.economy = economy;
   await req.user.save();
-  return res.json({ coins: economy.coins, awarded });
+  return res.json({
+    coins: economy.coins,
+    awarded: result.awarded,
+    xpGained: result.xpGained,
+    coinsGained: result.coinsGained,
+    newBadges,
+    gamification: gamification.publicGamification(req.user),
+  });
 });
 
 // Criar nova história (apenas autores)
@@ -138,11 +163,12 @@ router.post('/', auth, requireRole(['author', 'admin']), async (req, res) => {
 
     await story.save();
 
-    // Atualizar estatísticas do autor
+    // Atualizar estatísticas do autor + recompensas de publicação
     req.user.stats.storiesCreated += 1;
+    const gains = gamification.awardPublication(req.user, story);
     await req.user.save();
 
-    res.status(201).json(story);
+    res.status(201).json({ ...story.toObject(), gamification: gains });
   } catch (error) {
     console.error('Erro ao criar história:', error);
     if (error.name === 'ValidationError') {
@@ -183,7 +209,21 @@ router.put('/:id', auth, async (req, res) => {
     Object.assign(story, updates);
     await story.save();
 
-    res.json(story);
+    // Publicar (ou adicionar capítulo a obra já publicada) recompensa o
+    // autor da obra — não quem editou, se for admin. Chaves idempotentes
+    // impedem pagamento repetido em edições/republicações.
+    let gains = { xpGained: 0, coinsGained: 0, newBadges: [] };
+    if (story.status === 'published') {
+      const author = story.author.toString() === req.user._id.toString()
+        ? req.user
+        : await User.findById(story.author);
+      if (author) {
+        gains = gamification.awardPublication(author, story);
+        await author.save();
+      }
+    }
+
+    res.json({ ...story.toObject(), gamification: gains });
   } catch (error) {
     console.error('Erro ao atualizar história:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
@@ -284,12 +324,52 @@ router.post('/:id/comments', auth, async (req, res) => {
 
     await story.save();
 
+    // Gamificação: comentar rende XP uma vez por capítulo (ou pela obra);
+    // o autor recebe moedas uma vez por comentarista/obra (+ extra se
+    // houver avaliação), com teto diário. Comentar na própria obra não
+    // rende nada para nenhum dos lados (anti-farm).
+    const gains = { xpGained: 0, authorCoinsGained: 0, newBadges: [] };
+    const isOwnStory = story.author.toString() === req.user._id.toString();
+    if (!isOwnStory) {
+      const commentReward = gamification.catalog.rewards.comment;
+      const commentAward = gamification.award(req.user, {
+        key: `comment:${story._id}:${parsedChapterId ?? 'obra'}`,
+        xp: commentReward.xp,
+        coins: commentReward.coins,
+      }, gains.newBadges);
+      gains.xpGained = commentAward.xpGained;
+      gamification.grantBadge(req.user, 'primeiro-comentario', gains.newBadges);
+      await req.user.save();
+
+      const author = await User.findById(story.author);
+      if (author) {
+        const receiveComment = gamification.catalog.rewards.receiveComment;
+        const authorBadges = [];
+        gains.authorCoinsGained += gamification.award(author, {
+          key: `receive-comment:${story._id}:${req.user._id}`,
+          coins: receiveComment.coins,
+          source: 'receiveEngagement',
+          dailyCoinCap: receiveComment.dailyCoinCap,
+        }, authorBadges).coinsGained;
+        if (parsedParagraphIndex === -1 && parsedRating) {
+          const receiveRating = gamification.catalog.rewards.receiveRating;
+          gains.authorCoinsGained += gamification.award(author, {
+            key: `receive-rating:${story._id}:${req.user._id}`,
+            coins: receiveRating.coins,
+            source: 'receiveEngagement',
+            dailyCoinCap: receiveRating.dailyCoinCap,
+          }, authorBadges).coinsGained;
+        }
+        await author.save();
+      }
+    }
+
     // Popular comentário para resposta
     await story.populate('comments.user', 'username profile.avatar');
 
     const newComment = story.comments[story.comments.length - 1];
 
-    res.status(201).json(newComment);
+    res.status(201).json({ ...newComment.toObject(), gamification: gains });
   } catch (error) {
     console.error('Erro ao adicionar comentário:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
