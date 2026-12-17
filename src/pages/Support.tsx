@@ -1,7 +1,52 @@
-import { BookHeart, Compass, Heart, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function Support() {
-  return <main className="min-h-screen bg-universo-fundo px-4 py-12 text-slate-100 sm:px-8"><div className="mx-auto max-w-5xl"><section className="rounded-3xl border border-amber-300/15 bg-[radial-gradient(circle_at_top_right,rgba(139,92,246,.28),transparent_38%),#171913] p-8 text-center sm:p-14"><Heart className="mx-auto text-orange-300" size={42}/><p className="mt-5 text-xs font-bold uppercase tracking-[.22em] text-teal-200">COMUNIDADE</p><h1 className="mt-3 text-4xl font-black sm:text-5xl">O Universo está em construção</h1><p className="mx-auto mt-5 max-w-2xl leading-7 text-slate-300">Nesta fase, não há cobrança, pacotes pagos ou benefícios prometidos. A prioridade é criar uma experiência de leitura e escrita sólida para a comunidade.</p></section><section className="mt-8 grid gap-5 md:grid-cols-3"><Card icon={<BookHeart/>} title="Leia e compartilhe" text="Ler capítulos, favoritar obras e divulgar autores já ajuda a formar uma biblioteca viva."/><Card icon={<Sparkles/>} title="Participe da evolução" text="As moedas de leitura e cosméticos são internos; servem para testar a gamificação sem dinheiro real."/><Card icon={<ShieldCheck/>} title="Operação responsável" text="Qualquer pagamento futuro só será considerado com termos, suporte, privacidade e entrega definidos."/></section><section className="mt-8 grid gap-5 rounded-3xl border border-white/10 bg-universo-superficie p-7 md:grid-cols-[1fr_auto] md:items-center"><div><h2 className="flex items-center gap-2 text-2xl font-black"><Users className="text-teal-300"/>Como colaborar agora</h2><p className="mt-3 max-w-2xl leading-7 text-slate-400">Use o produto, publique uma história, reporte comportamentos estranhos e envie sugestões. Esse é o tipo de apoio que mais vale nesta etapa.</p></div><Link to="/contact" className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-3 text-sm font-bold hover:bg-amber-500"><Compass size={17}/>Enviar sugestão</Link></section></div></main>;
+  return (
+    <main className="min-h-screen overflow-hidden bg-universo-fundo text-slate-100">
+      <section className="relative px-[7%] pb-20 pt-28">
+        <span className="uh-ideograma right-[2%] top-8 text-[14rem] sm:text-[20rem]" aria-hidden="true">支</span>
+        <div className="relative max-w-3xl">
+          <p className="uh-eyebrow flex items-center gap-4 text-slate-300">
+            <span className="inline-block h-px w-10 bg-[#e8422e]" aria-hidden="true" />
+            Apoiar — a fase da comunidade
+          </p>
+          <h1 className="mt-6 text-5xl font-black leading-[0.95] sm:text-7xl">
+            Ainda não pedimos <span className="uh-mito">dinheiro.</span>
+          </h1>
+          <p className="mt-8 max-w-xl text-lg leading-8 text-slate-300">
+            Não há doação, assinatura ou pacote pago no Universo de Histórias —
+            nenhum botão aqui cobra nada. As moedas do site são internas, ganhas
+            lendo e publicando. Se um dia houver apoio financeiro, será com
+            termos, suporte e entrega definidos antes, nunca depois.
+          </p>
+        </div>
+      </section>
+      <section className="uh-faixa-papel relative overflow-hidden px-[7%] py-24">
+        <span className="uh-ideograma right-[2%] top-6 text-[12rem]" aria-hidden="true">読</span>
+        <p className="uh-eyebrow relative flex items-center gap-4 text-slate-400">
+          <span className="inline-block h-px w-10 bg-[#e8422e]" aria-hidden="true" />
+          Como apoiar hoje
+        </p>
+        <div className="relative mt-12 grid gap-12 md:grid-cols-3">
+          {[
+            ["01", "Leia e comente", "Comentário à margem do capítulo é o salário emocional do artesão — e o sinal que faz a história continuar."],
+            ["02", "Publique", "Uma história aberta vale mais que qualquer doação nesta fase: arquivo vivo atrai leitor, leitor atrai artesão."],
+            ["03", "Divulgue e relate", "Compartilhe uma obra que amou e avise quando algo quebrar. Os dois gestos constroem a plataforma."],
+          ].map(([n, titulo, texto]) => (
+            <article key={n} className="border-t border-[#12140f]/25 pt-6">
+              <span className="uh-numeral text-2xl text-[#e8422e]">{n}</span>
+              <h2 className="mt-3 text-3xl font-black">{titulo}</h2>
+              <p className="mt-3 leading-7 text-slate-400">{texto}</p>
+            </article>
+          ))}
+        </div>
+        <div className="relative mt-14 flex flex-wrap items-center gap-6">
+          <Link to="/home" className="uh-enso" aria-label="Explorar o arquivo"><span aria-hidden="true">↗</span></Link>
+          <Link to="/contact" className="font-bold underline decoration-[#e8422e] decoration-2 underline-offset-4">
+            Enviar uma sugestão ↗
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
 }
-function Card({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) { return <article className="border border-white/10 bg-universo-superficie p-6"><span className="text-teal-300">{icon}</span><h2 className="mt-4 text-lg font-bold">{title}</h2><p className="mt-2 text-sm leading-6 text-slate-400">{text}</p></article>; }

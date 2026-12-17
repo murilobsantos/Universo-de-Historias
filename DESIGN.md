@@ -87,3 +87,11 @@ Vermelhão sobre tinta é acento grande (título/CTA), nunca texto
 pequeno; sobre papel, texto pequeno em vermelhão usa o tom escuro
 `#B02E1E`. Cinza-tinta sobre papel só em rótulos grandes/eyebrows;
 corpo de texto usa `#3A3C33`/`#575B45`.
+
+## Telas secundárias (2026-12-17)
+Sobre 源, Contato 信, Apoiar 支, Fundadores 匠, Termos 律, 404 迷,
+Manutenção 修 e Prévia seguem o mesmo sistema: faixa tinta com
+eyebrow/título-mito/ideograma, faixa papel/taupe com itens numerados
+sobre fio. Apoiar não pede dinheiro (sem meio de pagamento real);
+Fundadores nomeia só o artesão real. Manutenção sem contagem
+regressiva nem links externos não verificados.

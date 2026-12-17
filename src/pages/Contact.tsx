@@ -1,6 +1,58 @@
-import { Mail, MessageCircle, ShieldAlert } from "lucide-react";
+import { Link } from "react-router-dom";
+
+const EMAIL = "contato@universodehistorias.com";
 
 export default function Contact() {
-  const openMail = () => { window.location.href = "mailto:contato@universodehistorias.com?subject=Universo%20de%20Hist%C3%B3rias%20-%20Contato"; };
-  return <main className="min-h-screen bg-universo-fundo px-4 py-12 text-slate-100 sm:px-8"><div className="mx-auto max-w-3xl"><p className="text-center text-xs font-bold tracking-[.22em] text-teal-300">CONTATO</p><h1 className="mt-3 text-center text-4xl font-black">Vamos melhorar o Universo juntos</h1><p className="mx-auto mt-4 max-w-xl text-center leading-7 text-slate-400">Enquanto a central de suporte ainda não possui backend próprio, o contato é aberto no seu aplicativo de e-mail. Assim nenhuma mensagem é fingidamente recebida ou perdida.</p><section className="mt-10 grid gap-5 sm:grid-cols-2"><button onClick={openMail} className="border border-teal-300/20 bg-universo-superficie p-7 text-left transition hover:border-teal-300/60"><Mail className="text-teal-300"/><h2 className="mt-4 font-bold">Enviar e-mail</h2><p className="mt-2 text-sm leading-6 text-slate-400">Sugestões, dúvidas e relatos técnicos para contato@universodehistorias.com.</p></button><div className="border border-amber-300/20 bg-amber-300/5 p-7"><ShieldAlert className="text-amber-300"/><h2 className="mt-4 font-bold">Relate com contexto</h2><p className="mt-2 text-sm leading-6 text-slate-400">Inclua a página, o que esperava acontecer e uma captura de tela quando possível.</p></div></section><button onClick={openMail} className="mx-auto mt-8 flex items-center gap-2 rounded-xl bg-amber-600 px-5 py-3 text-sm font-bold hover:bg-amber-500"><MessageCircle size={17}/>Abrir contato</button></div></main>;
+  return (
+    <main className="min-h-screen overflow-hidden bg-universo-fundo text-slate-100">
+      <section className="relative px-[7%] pb-20 pt-28">
+        <span className="uh-ideograma right-[2%] top-8 text-[14rem] sm:text-[20rem]" aria-hidden="true">信</span>
+        <div className="relative max-w-3xl">
+          <p className="uh-eyebrow flex items-center gap-4 text-slate-300">
+            <span className="inline-block h-px w-10 bg-[#e8422e]" aria-hidden="true" />
+            Contato — a carta
+          </p>
+          <h1 className="mt-6 text-5xl font-black leading-[0.95] sm:text-7xl">
+            Escreva para o <span className="uh-mito">arquivo.</span>
+          </h1>
+          <p className="mt-8 max-w-xl text-lg leading-8 text-slate-300">
+            Ainda não há central de suporte dentro do site — e preferimos dizer
+            isso a fingir que uma mensagem foi recebida. O contato abre no seu
+            aplicativo de e-mail.
+          </p>
+          <a
+            href={`mailto:${EMAIL}?subject=${encodeURIComponent("Universo de Histórias — Contato")}`}
+            className="mt-10 inline-block border-b-2 border-[#e8422e] pb-1 text-xl font-black hover:text-white"
+          >
+            {EMAIL} ↗
+          </a>
+        </div>
+      </section>
+      <section className="uh-faixa-papel px-[7%] py-20">
+        <div className="grid gap-12 md:grid-cols-2">
+          <article className="border-t border-[#12140f]/25 pt-6">
+            <span className="uh-numeral text-2xl text-[#e8422e]">01</span>
+            <h2 className="mt-3 text-3xl font-black">Relate com contexto</h2>
+            <p className="mt-3 leading-7 text-slate-400">
+              Diga a página, o que esperava acontecer, o que aconteceu e, se
+              puder, anexe uma captura de tela. Relato com contexto é conserto
+              rápido.
+            </p>
+          </article>
+          <article className="border-t border-[#12140f]/25 pt-6">
+            <span className="uh-numeral text-2xl text-[#e8422e]">02</span>
+            <h2 className="mt-3 text-3xl font-black">Direitos e privacidade</h2>
+            <p className="mt-3 leading-7 text-slate-400">
+              Pedidos de remoção de conteúdo, direitos autorais e exclusão de
+              dados também vão por este e-mail. Veja os{" "}
+              <Link to="/terms" className="font-bold underline decoration-[#e8422e] decoration-2 underline-offset-4">
+                termos e a privacidade
+              </Link>
+              .
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+  );
 }

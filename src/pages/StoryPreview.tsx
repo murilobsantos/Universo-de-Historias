@@ -84,7 +84,7 @@ export default function StoryPreview() {
   return (
     <main className="min-h-screen bg-[#0d0f0b] px-4 py-10 text-slate-100 sm:px-8">
       <article className="mx-auto max-w-3xl">
-        <p className="text-xs font-bold uppercase tracking-[.22em] text-teal-300">Prévia · Universo de Histórias</p>
+        <p className="uh-eyebrow flex items-center gap-4 text-slate-300"><span className="inline-block h-px w-10 bg-[#e8422e]" aria-hidden="true" />Prévia — o limiar da obra</p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <OriginBadge origin={story.origin} />
           {story.genres?.map((genre) => (
@@ -93,7 +93,7 @@ export default function StoryPreview() {
             </span>
           ))}
         </div>
-        <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">{story.title}</h1>
+        <h1 className="mt-5 text-5xl font-black leading-[0.95] sm:text-6xl">{story.title}</h1>
         <p className="mt-3 text-sm text-slate-400">
           Por {story.author?.username || "Autor desconhecido"}
           {story.origin === "ai" && " · obra gerada com IA, rotulada como História de IA"}
@@ -101,14 +101,14 @@ export default function StoryPreview() {
         {story.description && <p className="mt-5 leading-7 text-slate-300">{story.description}</p>}
 
         {paragraphs.length > 0 && (
-          <section className="relative mt-9 rounded-3xl border border-white/10 bg-[#12140f] p-6 sm:p-9">
+          <section className="relative mt-9 border-t border-white/15 bg-[#12140f] px-1 py-8 sm:px-4">
             {firstChapter && <h2 className="text-sm font-bold uppercase tracking-[.18em] text-amber-300">{firstChapter.title}</h2>}
             <div className="mt-5 space-y-5 text-[17px] leading-8 text-slate-200">
               {paragraphs.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))}
             </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 rounded-b-3xl bg-gradient-to-t from-[#12140f] to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#12140f] to-transparent" />
             <p className="relative mt-2 text-center text-lg font-black text-slate-100">E então…</p>
           </section>
         )}

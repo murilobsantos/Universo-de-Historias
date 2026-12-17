@@ -157,7 +157,7 @@ export default function EditStory() {
         </Link>
         <p className="mt-6 text-xs font-bold tracking-[.22em] text-teal-300">OFICINA DO ARTESÃO</p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-4xl font-black">Editar história</h1>
+          <div><p className="uh-eyebrow flex items-center gap-4 text-slate-300"><span className="inline-block h-px w-10 bg-[#e8422e]" aria-hidden="true" />Oficina do artesão</p><h1 className="mt-3 text-5xl font-black leading-[0.95]">Editar <span className="uh-mito">história.</span></h1></div>
           <span className={`rounded-full border px-3 py-1 text-xs font-bold ${savedStatus === "published" ? "border-emerald-300/40 bg-emerald-300/10 text-emerald-200" : "border-amber-300/40 bg-amber-300/10 text-amber-200"}`}>
             {STATUS_LABEL[savedStatus]}
           </span>
@@ -168,7 +168,7 @@ export default function EditStory() {
           )}
         </div>
 
-        <div className="mt-8 space-y-5 rounded-3xl border border-white/10 bg-universo-superficie p-5 sm:p-7">
+        <div className="mt-8 space-y-5 border-t border-white/15 pt-8">
           <Field label="Título">
             <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
           </Field>
