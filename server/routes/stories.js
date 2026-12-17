@@ -1,5 +1,6 @@
 const express = require('express');
 const Story = require('../models/Story');
+const User = require('../models/User');
 const { auth, optionalAuth, requireRole } = require('../middleware/auth');
 const { validateStoryPayload } = require('../validation/storyPayload');
 
@@ -67,12 +68,13 @@ router.get('/:id', optionalAuth, async (req, res) => {
       .populate('author', 'username profile')
       .populate('comments.user', 'username profile.avatar');
 
-    if (!story || story.status !== 'published') {
+    const isOwner = req.user && story && story.author._id.toString() === req.user._id.toString();
+    if (!story || (story.status !== 'published' && !isOwner && req.user?.role !== 'admin')) {
       return res.status(404).json({ message: 'História não encontrada' });
     }
 
-    // Incrementar visualizações se não for o autor
-    if (!req.user || req.user._id.toString() !== story.author._id.toString()) {
+    // Incrementar visualizações só em obra publicada e se não for o autor
+    if (story.status === 'published' && !isOwner) {
       story.views += 1;
       await story.save();
     }
@@ -125,7 +127,7 @@ router.post('/', auth, requireRole(['author', 'admin']), async (req, res) => {
 
     const story = new Story({
       title: title.trim(),
-      description: description.trim(),
+      description: (description || '').trim(),
       chapters,
       genres,
       tags,
@@ -165,7 +167,20 @@ router.put('/:id', auth, async (req, res) => {
       return res.status(403).json({ message: 'Permissão insuficiente' });
     }
 
-    Object.assign(story, req.body);
+    // Allowlist: nunca aceitar author/views/likes/favorites/ratings do cliente.
+    const allowed = ['title', 'description', 'chapters', 'genres', 'tags', 'image', 'status'];
+    const updates = {};
+    for (const field of allowed) {
+      if (req.body[field] !== undefined) updates[field] = req.body[field];
+    }
+    if (updates.status !== undefined && !['draft', 'published', 'archived'].includes(updates.status)) {
+      return res.status(400).json({ message: 'Status inválido' });
+    }
+    if (typeof updates.image === 'string' && !updates.image.trim()) delete updates.image;
+    const merged = { ...story.toObject(), ...updates };
+    const validationError = validateStoryPayload(merged);
+    if (validationError) return res.status(400).json({ message: validationError });
+    Object.assign(story, updates);
     await story.save();
 
     res.json(story);
@@ -189,11 +204,15 @@ router.delete('/:id', auth, async (req, res) => {
       return res.status(403).json({ message: 'Permissão insuficiente' });
     }
 
-    await story.remove();
+    const authorId = story.author;
+    await story.deleteOne();
 
-    // Atualizar estatísticas do autor
-    req.user.stats.storiesCreated -= 1;
-    await req.user.save();
+    // Atualizar estatísticas do autor da obra (não de quem excluiu)
+    const author = await User.findById(authorId);
+    if (author) {
+      author.stats.storiesCreated = Math.max(0, (author.stats.storiesCreated || 0) - 1);
+      await author.save();
+    }
 
     res.json({ message: 'História deletada com sucesso' });
   } catch (error) {
@@ -203,26 +222,63 @@ router.delete('/:id', auth, async (req, res) => {
 });
 
 // Adicionar comentário
+// chapterId (opcional): id numérico do capítulo comentado; sem ele, o
+// comentário é da obra como um todo. paragraphIndex -1 = comentário do
+// capítulo; >= 0 = comentário de um parágrafo específico.
 router.post('/:id/comments', auth, async (req, res) => {
   try {
-    const { text, paragraphIndex = -1, rating } = req.body;
+    const { text, chapterId, paragraphIndex = -1, rating } = req.body;
+
+    if (typeof text !== 'string' || !text.trim()) {
+      return res.status(400).json({ message: 'Escreva um comentário antes de enviar.' });
+    }
+    if (text.trim().length > 2000) {
+      return res.status(400).json({ message: 'O comentário pode ter no máximo 2000 caracteres.' });
+    }
+
+    const parsedParagraphIndex = Number(paragraphIndex);
+    if (!Number.isInteger(parsedParagraphIndex) || parsedParagraphIndex < -1) {
+      return res.status(400).json({ message: 'Parágrafo inválido.' });
+    }
+
+    let parsedRating;
+    if (rating !== undefined && rating !== null && rating !== '') {
+      parsedRating = Number(rating);
+      if (!Number.isInteger(parsedRating) || parsedRating < 1 || parsedRating > 5) {
+        return res.status(400).json({ message: 'A avaliação deve ser de 1 a 5 estrelas.' });
+      }
+    }
+
+    let parsedChapterId = null;
+    if (chapterId !== undefined && chapterId !== null && chapterId !== '') {
+      parsedChapterId = Number(chapterId);
+      if (!Number.isInteger(parsedChapterId)) {
+        return res.status(400).json({ message: 'Capítulo inválido.' });
+      }
+    }
+
     const story = await Story.findById(req.params.id);
 
-    if (!story) {
+    if (!story || (story.status !== 'published' && story.author.toString() !== req.user._id.toString() && req.user.role !== 'admin')) {
       return res.status(404).json({ message: 'História não encontrada' });
+    }
+
+    if (parsedChapterId !== null && !story.chapters.some((chapter) => chapter.id === parsedChapterId)) {
+      return res.status(404).json({ message: 'Capítulo não encontrado' });
     }
 
     const comment = {
       user: req.user._id,
-      text,
-      paragraphIndex,
-      rating: rating ? parseInt(rating) : undefined
+      text: text.trim(),
+      chapterId: parsedChapterId,
+      paragraphIndex: parsedParagraphIndex,
+      rating: parsedRating
     };
 
     story.comments.push(comment);
 
-    // Atualizar rating médio se for comentário do capítulo
-    if (paragraphIndex === -1 && rating) {
+    // Avaliação de comentário de capítulo/obra entra na média da história
+    if (parsedParagraphIndex === -1 && parsedRating) {
       story.updateAverageRating();
     }
 
@@ -236,6 +292,35 @@ router.post('/:id/comments', auth, async (req, res) => {
     res.status(201).json(newComment);
   } catch (error) {
     console.error('Erro ao adicionar comentário:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Apagar comentário (apenas o dono do comentário ou admin)
+router.delete('/:id/comments/:commentId', auth, async (req, res) => {
+  try {
+    const story = await Story.findById(req.params.id);
+
+    if (!story) {
+      return res.status(404).json({ message: 'História não encontrada' });
+    }
+
+    const comment = story.comments.id(req.params.commentId);
+    if (!comment) {
+      return res.status(404).json({ message: 'Comentário não encontrado' });
+    }
+
+    if (comment.user.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Você só pode apagar os seus próprios comentários.' });
+    }
+
+    comment.deleteOne();
+    story.updateAverageRating();
+    await story.save();
+
+    res.json({ message: 'Comentário apagado com sucesso', ratings: story.ratings });
+  } catch (error) {
+    console.error('Erro ao apagar comentário:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
   }
 });

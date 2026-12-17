@@ -12,7 +12,7 @@ const chapterSchema = new mongoose.Schema({
   },
   content: {
     type: String,
-    required: true
+    default: ''
   }
 });
 
@@ -26,9 +26,17 @@ const commentSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  // Capítulo ao qual o comentário pertence (id numérico de chapters[].id).
+  // Opcional: comentários antigos, anteriores a este campo, não têm
+  // chapterId e são tratados como comentários da obra como um todo
+  // (não aparecem na lista de um capítulo específico).
+  chapterId: {
+    type: Number,
+    default: null
+  },
   paragraphIndex: {
     type: Number,
-    default: -1 // -1 para comentários do capítulo
+    default: -1 // -1 para comentários do capítulo (não de um parágrafo)
   },
   rating: {
     type: Number,
@@ -50,7 +58,7 @@ const storySchema = new mongoose.Schema({
   },
   description: {
     type: String,
-    required: true,
+    default: '',
     maxlength: 1000
   },
   image: {
@@ -139,11 +147,12 @@ storySchema.methods.getPreview = function() {
     tags: this.tags,
     ratings: this.ratings,
       popularity: this.popularity,
-      chapterCount: this.chapters.length,
-      chapters: this.chapters.map((chapter) => ({
+      chapterCount: (this.chapters || []).length,
+      chapters: (this.chapters || []).map((chapter) => ({
         id: chapter.id,
         title: chapter.title
       })),
+    status: this.status,
     createdAt: this.createdAt,
     updatedAt: this.updatedAt
   };
