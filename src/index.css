@@ -3,21 +3,27 @@
 @tailwind utilities;
 
 /*
- * Tokens de design do Universo de Histórias.
- * Fonte da verdade visual do projeto — ver DESIGN.md na raiz.
- * Cores em tripletos RGB para o Tailwind aplicar opacidade
- * (ex.: bg-universo-fundo/55) sem duplicar valores.
+ * Universo de Histórias — atmosfera wuxia (ver DESIGN.md).
+ * Papel, preto-tinta quente esverdeado e vermelhão em dose mínima.
+ * Faixas full-bleed de corte seco, cantos retos, fio 1px e vazio.
  */
 :root {
-  /* Cores — superfícies (do fundo mais profundo ao painel elevado) */
-  --uh-profundo-rgb: 5 13 22;          /* #050d16 tinta profunda */
-  --uh-fundo-rgb: 10 22 34;           /* #0a1622 — fundo padrão */
-  --uh-veu-rgb: 11 26 41;             /* #0b1a29 — véu sobre banner */
-  --uh-superficie-baixa-rgb: 14 30 46; /* #0e1e2e */
-  --uh-painel-rgb: 18 38 54;          /* #122636 */
-  --uh-superficie-rgb: 19 38 54;      /* #132636 — cartão padrão */
-  --uh-superficie-alta-rgb: 24 49 68; /* #183144 — painel elevado */
-  --uh-sobreposicao-rgb: 4 11 19;     /* #040b13 — fundo de modal */
+  --uh-papel: #efe9d8;
+  --uh-papel-claro: #f3efe2;
+  --uh-creme: #f4efe1;
+  --uh-taupe: #d9d2bf;
+  --uh-cinza-tinta: #6f6d64;
+  --uh-vermelhao: #e8422e;
+
+  /* Superfícies escuras (preto-tinta) */
+  --uh-profundo-rgb: 13 15 11;          /* #0d0f0b */
+  --uh-fundo-rgb: 18 20 15;             /* #12140f */
+  --uh-veu-rgb: 18 20 15;
+  --uh-superficie-baixa-rgb: 23 25 19;  /* #171913 */
+  --uh-painel-rgb: 23 25 19;
+  --uh-superficie-rgb: 23 25 19;
+  --uh-superficie-alta-rgb: 30 32 25;   /* #1e2019 */
+  --uh-sobreposicao-rgb: 10 11 8;
 
   --uh-profundo: rgb(var(--uh-profundo-rgb));
   --uh-fundo: rgb(var(--uh-fundo-rgb));
@@ -28,49 +34,35 @@
   --uh-superficie-alta: rgb(var(--uh-superficie-alta-rgb));
   --uh-sobreposicao: rgb(var(--uh-sobreposicao-rgb));
 
-  /* Cores — marca e texto */
-  --uh-primaria: #c9973f;        /* ouro antigo das ações principais */
-  --uh-primaria-hover: #e0b45c;
-  --uh-acento: #35b5a5;          /* teal de destaque/foco */
-  --uh-acento-suave: #7fd1c0;    /* teal suave de títulos e ícones */
-  --uh-texto: #ede4d3;           /* pergaminho */
-  --uh-texto-forte: #fbf6ea;
-  --uh-selo: #b23a2e;            /* vermelho de carimbo (hanko) — acento de marca, uso contido */
-  --uh-selo-suave: rgb(178 58 46 / 0.16);
-  --uh-borda: rgb(237 228 211 / 0.12);
-  --uh-borda-forte: rgb(237 228 211 / 0.2);
+  --uh-primaria: #e8422e;
+  --uh-primaria-hover: #d63a26;
+  --uh-acento: #d9d2bf;
+  --uh-acento-suave: #a9ad8f;
+  --uh-texto: #e7dfcb;
+  --uh-texto-forte: #f4efe1;
+  --uh-selo: #e8422e;
+  --uh-selo-suave: rgb(232 66 46 / 0.14);
+  --uh-borda: rgb(244 239 225 / 0.14);
+  --uh-borda-forte: rgb(244 239 225 / 0.28);
 
-  /* Aliases legados (não usar em código novo) */
-  --bg-color: #0a1622;
-  --accent-color: #c9973f;
+  --bg-color: #12140f;
+  --accent-color: #e8422e;
 
-  /* Tipografia */
   --uh-fonte: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --uh-fonte-display: Fraunces, Georgia, "Times New Roman", serif;
+  --uh-fonte-display: Inter, ui-sans-serif, system-ui, sans-serif;
+  --uh-fonte-serifada: Fraunces, Georgia, "Times New Roman", serif;
   --uh-fonte-leitura: Fraunces, Georgia, "Times New Roman", serif;
 
-  /* Espaçamento (escala de 4px) */
-  --uh-espaco-1: 0.25rem;
-  --uh-espaco-2: 0.5rem;
-  --uh-espaco-3: 0.75rem;
-  --uh-espaco-4: 1rem;
-  --uh-espaco-6: 1.5rem;
-  --uh-espaco-8: 2rem;
-  --uh-espaco-12: 3rem;
-  --uh-espaco-16: 4rem;
+  --uh-espaco-1: 0.25rem; --uh-espaco-2: 0.5rem; --uh-espaco-3: 0.75rem;
+  --uh-espaco-4: 1rem; --uh-espaco-6: 1.5rem; --uh-espaco-8: 2rem;
+  --uh-espaco-12: 3rem; --uh-espaco-16: 4rem;
 
-  /* Raios */
-  --uh-raio-sm: 0.5rem;
-  --uh-raio-md: 0.75rem;   /* botões e campos */
-  --uh-raio-lg: 1rem;      /* cartões */
-  --uh-raio-xl: 1.5rem;    /* painéis grandes */
-  --uh-raio-total: 999px;  /* selos */
+  --uh-raio-sm: 0; --uh-raio-md: 0; --uh-raio-lg: 0; --uh-raio-xl: 0;
+  --uh-raio-total: 999px;
 
-  /* Sombras */
-  --uh-sombra-painel: 0 25px 50px -12px rgb(0 0 0 / 0.4);
-  --uh-sombra-foco: 0 0 0 3px rgb(53 181 165 / 0.18);
+  --uh-sombra-painel: none;
+  --uh-sombra-foco: 0 0 0 2px rgb(232 66 46 / 0.45);
 
-  /* Movimento */
   --uh-duracao-rapida: 160ms;
   --uh-duracao-reveal: 700ms;
   --uh-curva-suave: cubic-bezier(0.22, 1, 0.36, 1);
@@ -90,66 +82,173 @@ body {
 }
 
 button, input, textarea, select { font: inherit; }
-/* Títulos editoriais literários (Fraunces); interface segue Inter. */
-h1, h2 { font-family: var(--uh-fonte-display); letter-spacing: -0.01em; }
-input.input, textarea.input { width: 100%; border-radius: var(--uh-raio-md); border: 1px solid var(--uh-borda); background: rgb(13 27 40 / 0.85); padding: var(--uh-espaco-3) var(--uh-espaco-4); color: var(--uh-texto-forte); outline: none; }
-input.input:focus, textarea.input:focus { border-color: rgb(53 181 165 / 0.7); box-shadow: var(--uh-sombra-foco); }
 
-#root {
-  min-height: 100vh;
+/* Assinatura tipográfica: sans grande, tracking negativo, entrelinha < 1.
+   A palavra-mito entra em serifada itálica vermelhão (.uh-mito). */
+h1, h2, h3 {
+  font-family: var(--uh-fonte-display);
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+.uh-mito {
+  font-family: var(--uh-fonte-serifada);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--uh-vermelhao);
+}
+.uh-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.uh-numeral {
+  font-family: var(--uh-fonte-serifada);
+  font-style: italic;
+  font-weight: 500;
+}
+/* Ideograma fantasma: marca-d'água enorme, significado no DESIGN.md. */
+.uh-ideograma {
+  position: absolute;
+  font-family: var(--uh-fonte-serifada);
+  line-height: 1;
+  color: rgb(244 239 225 / 0.05);
+  pointer-events: none;
+  user-select: none;
+}
+.uh-faixa-papel .uh-ideograma { color: rgb(18 20 15 / 0.06); }
+
+/* Faixas full-bleed de corte seco */
+.uh-faixa-papel {
+  background: var(--uh-papel);
+  color: #23251e;
+}
+.uh-faixa-papel h1, .uh-faixa-papel h2, .uh-faixa-papel h3 { color: #12140f; }
+.uh-faixa-taupe { background: var(--uh-taupe); color: #23251e; }
+.uh-faixa-taupe h1, .uh-faixa-taupe h2, .uh-faixa-taupe h3 { color: #12140f; }
+/* Dentro do papel, textos "claros" das telas viram tinta. */
+.uh-faixa-papel .text-slate-100, .uh-faixa-papel .text-slate-200,
+.uh-faixa-taupe .text-slate-100, .uh-faixa-taupe .text-slate-200 { color: #12140f; }
+.uh-faixa-papel .text-slate-300, .uh-faixa-taupe .text-slate-300 { color: #3a3c33; }
+.uh-faixa-papel .text-slate-400, .uh-faixa-papel .text-slate-500,
+.uh-faixa-taupe .text-slate-400, .uh-faixa-taupe .text-slate-500 { color: #575b45; }
+.uh-faixa-papel .border-white\/10, .uh-faixa-papel .border-white\/15,
+.uh-faixa-taupe .border-white\/10, .uh-faixa-taupe .border-white\/15 {
+  border-color: rgb(18 20 15 / 0.18);
 }
 
-/*
- * Fundo do hero da welcome: gradiente CSS é o fallback permanente.
- * O canvas WebGL (FundoNebulosa) desenha por cima quando disponível;
- * se WebGL falhar ou estiver desligado, este gradiente continua visível.
- */
+input.input, textarea.input {
+  width: 100%;
+  border: 1px solid var(--uh-borda-forte);
+  background: rgb(244 239 225 / 0.04);
+  padding: var(--uh-espaco-3) var(--uh-espaco-4);
+  color: var(--uh-texto-forte);
+  outline: none;
+}
+input.input:focus, textarea.input:focus {
+  border-color: var(--uh-vermelhao);
+  box-shadow: var(--uh-sombra-foco);
+}
+.uh-faixa-papel input.input, .uh-faixa-papel textarea.input {
+  background: rgb(18 20 15 / 0.04);
+  border-color: rgb(18 20 15 / 0.3);
+  color: #12140f;
+}
+
+#root { min-height: 100vh; }
+
+/* Hero jianghu: paisagem dessaturada, véu de tinta no terço inferior. */
 .uh-hero-fundo {
   background:
-    linear-gradient(180deg, rgb(5 13 22 / 0.55), rgb(5 13 22 / 0.72) 55%, var(--uh-fundo)),
-    radial-gradient(circle at 50% 42%, rgb(5 13 22 / 0.35), transparent 62%),
+    linear-gradient(180deg, rgb(18 20 15 / 0.35), rgb(18 20 15 / 0.15) 45%, rgb(18 20 15 / 0.88) 88%, var(--uh-fundo)),
     url("/assets/hero-wuxia.webp") center / cover no-repeat,
     var(--uh-fundo);
+  filter: saturate(0.55) contrast(1.05);
 }
 
-/* Selo de carimbo: quadrado vermelho levemente rotacionado, como hanko
-   carimbado à mão. Uso contido — logo, destaques, origem IA. */
+/* Selo quadrado vermelhão rotacionado (carimbo). */
 .uh-selo {
   display: inline-grid;
   place-items: center;
-  background: var(--uh-selo);
-  color: #fbf6ea;
-  border-radius: 0.3rem;
+  background: var(--uh-vermelhao);
+  color: #f4efe1;
   transform: rotate(-3deg);
-  box-shadow: 0 1px 6px rgb(0 0 0 / 0.35), inset 0 0 0 1px rgb(251 246 234 / 0.25);
 }
 
-/* Divisor de pincelada: traço de tinta que afina nas pontas (SVG próprio). */
+/* Divisor de pincelada em tinta (não mais dourado). */
 .uh-pincelada {
   height: 10px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C120 3 260 2 380 5 C470 7 550 6 598 4 C550 9 460 11 360 10 C240 9 110 10 2 8 Z' fill='%23c9973f' fill-opacity='0.55'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C120 3 260 2 380 5 C470 7 550 6 598 4 C550 9 460 11 360 10 C240 9 110 10 2 8 Z' fill='%2312140f' fill-opacity='0.8'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.uh-pincelada-clara {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C120 3 260 2 380 5 C470 7 550 6 598 4 C550 9 460 11 360 10 C240 9 110 10 2 8 Z' fill='%23f4efe1' fill-opacity='0.7'/%3E%3C/svg%3E");
 }
 
-/* Cartão pergaminho: borda dupla sutil + textura de papel leve (ruído SVG,
-   sem arquivo extra). Para cards principais, não para tudo. */
+/* Papel: fio fino + grão leve. Sem caixa, sem sombra. */
 .uh-pergaminho {
-  border: 1px solid var(--uh-borda-forte);
-  box-shadow: inset 0 0 0 3px rgb(237 228 211 / 0.04), var(--uh-sombra-painel);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.89 0 0 0 0 0.83 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23p)'/%3E%3C/svg%3E");
+  border: 1px solid var(--uh-borda);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.96 0 0 0 0 0.94 0 0 0 0 0.88 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23p)'/%3E%3C/svg%3E");
 }
 
-.uh-hero-canvas {
-  opacity: 0;
-  transition: opacity 900ms ease;
+/* CTA ensō: círculo de fio fino que se preenche de vermelhão no
+   hover/foco/toque. Nada se move sozinho. */
+.uh-enso {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 4.5rem; height: 4.5rem;
+  border: 1px solid rgb(244 239 225 / 0.5);
+  border-radius: 9999px;
+  color: var(--uh-creme);
+  overflow: hidden;
+  transition: color var(--uh-duracao-rapida) ease, border-color var(--uh-duracao-rapida) ease;
 }
+.uh-enso::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: var(--uh-vermelhao);
+  transform: scale(0);
+  border-radius: 9999px;
+  transition: transform 320ms var(--uh-curva-suave);
+}
+.uh-enso:hover::before, .uh-enso:focus-visible::before, .uh-enso:active::before { transform: scale(1); }
+.uh-enso:hover, .uh-enso:focus-visible, .uh-enso:active { border-color: var(--uh-vermelhao); }
+.uh-enso > * { position: relative; z-index: 1; }
+.uh-faixa-papel .uh-enso { border-color: rgb(18 20 15 / 0.45); color: #12140f; }
+.uh-faixa-papel .uh-enso:hover, .uh-faixa-papel .uh-enso:focus-visible { color: #f4efe1; }
+
+/* Card de história sem caixa: capa deslocada, fio fino, ideograma que
+   acende em vermelhão no hover/foco/toque. */
+.uh-card .uh-card-ideograma {
+  opacity: 0;
+  transition: opacity var(--uh-duracao-rapida) ease;
+}
+.uh-card:hover .uh-card-ideograma,
+.uh-card:focus-visible .uh-card-ideograma,
+.uh-card:active .uh-card-ideograma { opacity: 1; }
+.uh-card .uh-card-capa { transition: filter var(--uh-duracao-rapida) ease; }
+.uh-card:hover .uh-card-capa,
+.uh-card:focus-visible .uh-card-capa,
+.uh-card:active .uh-card-capa { filter: brightness(0.72) saturate(0.8); }
+.uh-card:focus-visible { outline: 2px solid var(--uh-vermelhao); outline-offset: 3px; }
+
+/* Leitura: página de papel claro, corpo serifado. */
+.uh-leitura {
+  background: var(--uh-papel-claro);
+  color: #23251e;
+}
+.uh-leitura-corpo {
+  font-family: var(--uh-fonte-leitura);
+  font-size: 1.125rem;
+  line-height: 1.85;
+  color: #23251e;
+}
+.uh-leitura-corpo p { margin: 0 0 1.4em; }
+
+.uh-hero-canvas { opacity: 0; transition: opacity 900ms ease; }
 .uh-hero-canvas[data-pronto="true"] { opacity: 1; }
 
-/*
- * Reveal de scroll (IntersectionObserver adiciona .uh-visivel).
- * Sem JavaScript ou com movimento reduzido, o conteúdo aparece direto:
- * a classe .uh-reveal só esconde quando o JS confirma que vai animar
- * (atributo data-animar no elemento pai, ver hook useReveal).
- */
 [data-animar="true"] .uh-reveal {
   opacity: 0;
   transform: translateY(28px);
@@ -167,9 +266,6 @@ input.input:focus, textarea.input:focus { border-color: rgb(53 181 165 / 0.7); b
 
 @media (prefers-reduced-motion: reduce) {
   .uh-hero-canvas { transition: none; }
-  [data-animar="true"] .uh-reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
+  [data-animar="true"] .uh-reveal { opacity: 1; transform: none; transition: none; }
+  .uh-enso::before, .uh-card .uh-card-ideograma, .uh-card .uh-card-capa { transition: none; }
 }

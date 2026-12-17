@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import OriginBadge from './OriginBadge';
 
 interface StoryCardProps {
@@ -8,39 +7,60 @@ interface StoryCardProps {
   image: string;
   storyId?: string | number;
   origin?: string | null;
+  /** Posição na lista: vira numeral serifado itálico na calha. */
+  indice?: number;
+  genero?: string | null;
   onClick: () => void;
 }
 
-const StoryCard: React.FC<StoryCardProps> = ({ title, description, image, storyId, origin, onClick }) => {
+/*
+ * Card sem caixa (ver DESIGN.md): capa de canto reto deslocada, numeral
+ * serifado na calha, fio fino embaixo. Hover/foco/toque acende: a capa
+ * escurece e o ideograma 開 (aberto/publicado) surge em vermelhão.
+ */
+const StoryCard: React.FC<StoryCardProps> = ({ title, description, image, origin, indice, genero, onClick }) => {
   return (
-    <motion.div
-      className="uh-pergaminho group overflow-hidden rounded-2xl bg-slate-900/70 text-left transition-colors hover:border-teal-300/40"
+    <article
+      className="uh-card group relative cursor-pointer border-b border-white/15 pb-6 text-left"
       onClick={onClick}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -5, boxShadow: "0 20px 42px rgba(0, 0, 0, 0.38)" }}
-      transition={{ duration: 0.3 }}
+      role="button"
+      tabIndex={0}
+      aria-label={title}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } }}
     >
-      <div className="relative">
-        <motion.img
-          src={image || 'https://picsum.photos/seed/default/800/600'}
-          onError={(event) => { event.currentTarget.src = 'https://picsum.photos/seed/default/800/600'; }}
-          alt={title}
-          className="h-52 w-full object-cover transition duration-500 group-hover:scale-105"
-          loading="lazy"
-          transition={{ duration: 0.45 }}
-        />
-        <OriginBadge origin={origin} className="absolute left-3 top-3" />
+      <div className="flex gap-4">
+        {typeof indice === 'number' && (
+          <span className="uh-numeral w-8 shrink-0 pt-1 text-2xl text-slate-500" aria-hidden="true">
+            {String(indice + 1).padStart(2, '0')}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="relative -mr-2 overflow-hidden sm:-mr-4">
+            <img
+              src={image || 'https://picsum.photos/seed/default/800/600'}
+              onError={(event) => { event.currentTarget.src = 'https://picsum.photos/seed/default/800/600'; }}
+              alt={title}
+              className="uh-card-capa aspect-[4/3] w-full object-cover"
+              loading="lazy"
+            />
+            <span
+              className="uh-card-ideograma pointer-events-none absolute bottom-2 right-3 text-5xl font-semibold leading-none text-[#e8422e]"
+              aria-hidden="true"
+            >
+              開
+            </span>
+            <OriginBadge origin={origin} className="absolute left-0 top-3" />
+          </div>
+          {genero && <p className="uh-eyebrow mt-5 text-slate-500">{genero}</p>}
+          <h3 className="mt-2 line-clamp-2 text-xl font-extrabold text-slate-100">
+            {title}
+          </h3>
+          <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">
+            {description}
+          </p>
+        </div>
       </div>
-      <div className="p-5">
-        <motion.h3 className="mb-2 line-clamp-1 text-lg font-bold text-slate-100">
-          {title}
-        </motion.h3>
-        <motion.p className="line-clamp-2 text-sm leading-6 text-slate-400">
-          {description}
-        </motion.p>
-      </div>
-    </motion.div>
+    </article>
   );
 };
 

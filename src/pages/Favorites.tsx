@@ -136,12 +136,14 @@ function Favorites() {
             animate="visible"
             variants={{ hidden: { opacity: 1 }, visible: { opacity: 1, transition: { staggerChildren: 0.1 } } }}
           >
-            {stories.map(story => (
+            {stories.map((story, i) => (
               <motion.div
                 key={`favorite-${story._id}`}
                 variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
               >
                 <StoryCard
+                  indice={i}
+                  genero={(story as { genres?: string[] }).genres?.[0]}
                   title={story.title}
                   description={story.description}
                   image={story.image || FALLBACK_COVER}

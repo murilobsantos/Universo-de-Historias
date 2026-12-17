@@ -134,8 +134,8 @@ function Maintenance() {
         <motion.div
           className={`inline-block px-8 py-4 rounded-2xl mb-8 ${
             isDarkMode
-              ? 'bg-white/10 backdrop-blur-sm border border-white/20'
-              : 'bg-white/80 backdrop-blur-sm border border-gray-200 shadow-lg'
+              ? 'bg-white/10 border border-white/20'
+              : 'bg-white/80 border border-gray-200 shadow-lg'
           }`}
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -215,8 +215,8 @@ function Maintenance() {
         <motion.div
           className={`p-6 rounded-2xl ${
             isDarkMode
-              ? 'bg-white/5 backdrop-blur-sm border border-white/10'
-              : 'bg-white/60 backdrop-blur-sm border border-gray-200'
+              ? 'bg-white/5 border border-white/10'
+              : 'bg-white/60 border border-gray-200'
           }`}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

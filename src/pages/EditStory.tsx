@@ -20,7 +20,7 @@ type Draft = {
 };
 
 const genres = ["Fantasia", "Aventura", "Ficção Científica", "Suspense", "Mistério", "Romance", "Terror", "Drama"];
-const STATUS_LABEL: Record<StoryStatus, string> = { draft: "Rascunho", published: "Publicada", archived: "Arquivada" };
+const STATUS_LABEL: Record<StoryStatus, string> = { draft: "封 Selada (rascunho)", published: "開 Aberta (publicada)", archived: "Arquivada" };
 
 export default function EditStory() {
   const { id } = useParams<{ id: string }>();
@@ -144,9 +144,9 @@ export default function EditStory() {
   const saveLabel = saving
     ? "Salvando..."
     : statusChanged && draft.status === "published"
-      ? "Salvar e publicar"
+      ? "Tirar o selo e publicar"
       : statusChanged && draft.status === "draft"
-        ? "Salvar como rascunho"
+        ? "Selar como rascunho"
         : "Salvar alterações";
 
   return (
@@ -155,7 +155,7 @@ export default function EditStory() {
         <Link to="/nova" className="inline-flex items-center gap-1.5 text-sm font-bold text-teal-300 hover:text-teal-200">
           <ArrowLeft size={16} /> Meus rascunhos e nova história
         </Link>
-        <p className="mt-6 text-xs font-bold tracking-[.22em] text-teal-300">OFICINA DO AUTOR</p>
+        <p className="mt-6 text-xs font-bold tracking-[.22em] text-teal-300">OFICINA DO ARTESÃO</p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h1 className="text-4xl font-black">Editar história</h1>
           <span className={`rounded-full border px-3 py-1 text-xs font-bold ${savedStatus === "published" ? "border-emerald-300/40 bg-emerald-300/10 text-emerald-200" : "border-amber-300/40 bg-amber-300/10 text-amber-200"}`}>

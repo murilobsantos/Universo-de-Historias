@@ -98,9 +98,11 @@ function SearchResults() {
           <>
             <p className="mt-6 text-slate-400">{filteredStories.length} {filteredStories.length === 1 ? 'história encontrada' : 'histórias encontradas'}</p>
             <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-              {filteredStories.length > 0 ? filteredStories.map((story) => (
+              {filteredStories.length > 0 ? filteredStories.map((story, i) => (
                 <StoryCard
                   key={story.id}
+                  indice={i}
+                  genero={story.genres?.[0]}
                   title={story.title}
                   description={story.description}
                   image={story.image}

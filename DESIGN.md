@@ -1,107 +1,89 @@
-# DESIGN.md — Sistema visual do Universo de Histórias
+# DESIGN.md — Atmosfera wuxia do Universo de Histórias
 
-Identidade editorial literária (rework de 2026-12-17, aprovado por Murilo):
-**tinta azul-marinho profunda, pergaminho quente e ouro antigo**, com acentos
-teal, laranja queimado e vermelho profundo por contexto. A linguagem roxa
-genérica anterior foi aposentada — nada de violeta/roxo como cor dominante.
-A mesma linguagem vale para os badges (pins esmaltados em
-`public/assets/badges/`), a moldura dourada e o banner biblioteca noturna.
+Identidade traduzida do portfólio de Murilo (portifoliomurilo.vercel.app):
+não é decoração sobre um tema escuro, é **transformação de atmosfera**.
+A camada anterior (tinta azul-marinho, ouro antigo, teal, cards
+arredondados) foi aposentada em 2026-12-17 — julgamento do Murilo:
+"só trocou umas palavras e colocou um fundo diferente".
 
-**Fonte da verdade:** `src/index.css` (variáveis `--uh-*`).
-**Uso no Tailwind:** cores `universo-*` em `tailwind.config.js`, ligadas às
-variáveis em tripleto RGB — opacidade sem duplicar valor:
-`bg-universo-fundo`, `bg-universo-superficie-alta/90`, `border-universo-painel`.
+**Fonte da verdade:** `src/index.css` (variáveis `--uh-*` e classes
+`.uh-*`) + remapeamento das escalas do Tailwind em
+`tailwind.config.js` (slate = tinta/papel, amber = vermelhão,
+teal = cinza-tinta quieto), para nenhuma tela escapar do sistema.
 
-## Cores
+## Paleta
 
-### Superfícies (tinta, do mais profundo ao mais elevado)
-
-| Token | Variável | Valor | Uso |
-|---|---|---|---|
-| `universo-profundo` | `--uh-profundo` | `#050d16` | Fundo externo do perfil |
-| `universo-fundo` | `--uh-fundo` | `#0a1622` | Fundo padrão das páginas |
-| `universo-veu` | `--uh-veu` | `#0b1a29` | Véu em gradiente sobre banner |
-| `universo-superficie-baixa` | `--uh-superficie-baixa` | `#0e1e2e` | Itens dentro de painéis |
-| `universo-painel` | `--uh-painel` | `#122636` | Painel principal do perfil |
-| `universo-superficie` | `--uh-superficie` | `#132636` | Cartão/painel padrão |
-| `universo-superficie-alta` | `--uh-superficie-alta` | `#183144` | Painel elevado do perfil |
-| `universo-sobreposicao` | `--uh-sobreposicao` | `#040b13` | Fundo de modal (com opacidade) |
-
-### Marca e texto
-
-| Variável | Valor | Uso |
+| Cor | Valor | Uso |
 |---|---|---|
-| `--uh-primaria` | `#c9973f` | Ouro antigo das ações principais |
-| `--uh-primaria-hover` | `#e0b45c` | Hover da ação principal |
-| `--uh-acento` | `#35b5a5` | Teal de destaque e foco |
-| `--uh-acento-suave` | `#7fd1c0` | Teal de títulos, ícones e selos |
-| `--uh-texto` | `#ede4d3` | Pergaminho — texto padrão |
-| `--uh-texto-forte` | `#fbf6ea` | Pergaminho claro — texto em campos |
-| `--uh-borda` | pergaminho 12% | Bordas de cartões e campos |
-| `--uh-borda-forte` | pergaminho 20% | Bordas de botões secundários |
+| Papel | `#EFE9D8` / `#F3EFE2` | faixas claras, página de leitura |
+| Preto-tinta quente esverdeado | `#12140F` / `#171913` | faixas escuras, texto sobre papel |
+| Vermelhão | `#E8422E` | **única cor saturada, dose ≤5%**: palavra-mito, selo, CTA, estado ativo |
+| Creme | `#F4EFE1` | texto sobre tinta |
+| Taupe | `#D9D2BF` | faixa de transição |
+| Cinza-tinta | `#6F6D64` | rótulos, metadados |
+| Fio | 1px, creme 14–28% ou tinta 18–25% | toda separação |
 
-Acentos por contexto (classes Tailwind): ouro/âmbar para ação e conquista,
-teal para destaque/foco/links, laranja queimado para calor e vitrine,
-vermelho profundo (`rose`/`red`) para erro e romance. Botão primário é
-`amber-600` com hover `amber-500` (contraste sobre tinta).
+Sem dourado relevante, sem teal, sem azul-marinho, sem roxo.
 
-Regras: fundo de página é sempre `universo-fundo`; cartão sobre fundo é
-`universo-superficie`; item dentro de cartão desce um nível
-(`universo-superficie-baixa`) ou usa pergaminho translúcido. Cor nova só
-entra se virar token aqui e em `index.css` — nada de hex solto em página.
+## Tipografia-assinatura
 
-> Resíduo histórico: a arte do tema "Observatório celeste"
-> (`src/assets/profile-themes/`) e os ids internos `theme:cosmic`/
-> `theme:nebula` mantêm a nomenclatura antiga; são itens colecionáveis e
-> identificadores, não a identidade do site. Trocar a arte é decisão futura.
+- Títulos: sans grande (Inter 800/900), tracking −0.03em, entrelinha
+  < 1. **Uma palavra em serifada itálica vermelhão** (`.uh-mito`,
+  Fraunces italic) no mesmo tamanho: a sans diz o fato; a serifada
+  vermelha diz o mito.
+- Eyebrows (`.uh-eyebrow`): caixa-alta minúscula, tracking 0.3em,
+  com fio vermelho de 40px antes — "CAPÍTULO I — O LIMIAR".
+- Numerais serifados itálicos (`.uh-numeral`): posição na lista,
+  moedas, estatísticas, capítulos.
+- Ideogramas gigantes como marca-d'água fantasma (`.uh-ideograma`),
+  cada um com significado: 書 escrita (hero, leitura, pavilhão),
+  開 aberto/publicado (arquivo, detalhe, card), 封 selado/rascunho,
+  史 história (selo da marca), 寶 tesouro (loja).
 
-## Tipografia
+## Estrutura
 
-- Títulos (`h1`, `h2`): `--uh-fonte-display` — **Fraunces** (serifada
-  editorial literária, Google Fonts) com fallback Georgia.
-- Interface: `--uh-fonte` — Inter com fallback de sistema.
-- Leitura de capítulo: `--uh-fonte-leitura` — Fraunces/Georgia, corpo
-  grande e entrelinha generosa.
-- Rótulos de seção: caixa alta, `text-xs`/`text-sm`, tracking largo,
-  teal suave ou ouro.
+- Faixas full-bleed de corte seco: imagem → preto-tinta → papel →
+  taupe. Sem gradiente de transição entre faixas.
+- Cantos retos em tudo (raios zerados no Tailwind); só o círculo
+  sobrevive (ensō, avatar, molduras).
+- Sem sombras, sem vidro (backdrop-blur), sem brilho. Separação por
+  fio 1px e vazio.
+- Margens laterais ~7%, padding de seção 80–120px, assimetria,
+  densidade baixa. Mobile primeiro.
 
-## Espaçamento, raio e sombra
+## Componentes
 
-- Espaçamento em escala de 4px: `--uh-espaco-1` … `--uh-espaco-16`.
-- Raios: `--uh-raio-md` (0,75rem) botões/campos, `--uh-raio-lg` (1rem)
-  cartões, `--uh-raio-xl` (1,5rem) painéis grandes, `--uh-raio-total` selos.
-- Sombras: `--uh-sombra-painel`; `--uh-sombra-foco` (anel teal) para foco
-  de campo. Foco visível é obrigatório.
+- **Card de história sem caixa** (`StoryCard`): capa de canto reto
+  deslocada, numeral serifado na calha, gênero em eyebrow, fio fino
+  embaixo. Hover/foco/toque acende: capa escurece, 開 surge em
+  vermelhão. Foco visível com contorno vermelhão; Enter/Espaço abre.
+- **CTA ensō** (`.uh-enso`): círculo de fio fino que se preenche de
+  vermelhão no hover/foco/toque. Movimento quieto e reativo — nada
+  se move sozinho. `prefers-reduced-motion` respeitado.
+- **Selo** (`.uh-selo`): quadrado vermelhão rotacionado −3°, caractere
+  史 — logo, favicon e selo "História de IA".
+- **Leitura** (`.uh-leitura` / `.uh-leitura-corpo`): página de papel
+  claro, corpo serifado 18px/1.85; comentários voltam para a faixa
+  de tinta ("À margem do capítulo").
+- **Hero jianghu**: paisagem dessaturada em tela cheia
+  (`hero-wuxia.webp` com `saturate(0.55)`), título gigante no terço
+  inferior, eyebrow de capítulo com fio vermelho, 書 fantasma.
+- Badges e cosméticos existentes permanecem com arte própria; só o
+  entorno muda. Tema colecionável "Observatório celeste" e ids
+  internos (`theme:cosmic`, `theme:nebula`) mantêm nome antigo — são
+  item/identificador, não identidade do site.
 
-## Movimento
+## Vocabulário
 
-- Durações: `--uh-duracao-rapida` (160ms) e `--uh-duracao-reveal` (700ms),
-  curva `--uh-curva-suave`.
-- Reveal de scroll: `.uh-reveal` + hook `useReveal`; conteúdo nunca nasce
-  escondido.
-- Fundo do hero: arte wuxia própria (`public/assets/hero-wuxia.webp`,
-  espadachim/lua/bambu) com véu de tinta para legibilidade. O shader
-  WebGL2 (`FundoNebulosa`) saiu do hero: as estrelas brigavam com a
-  pintura a tinta.
-- **`prefers-reduced-motion` sempre respeitado.**
+Biblioteca = **arquivo**; autor = **artesão**; publicar = **tirar o
+selo**; rascunho = **封 selada**; publicada = **開 aberta** (sempre
+com rótulo textual acessível ao lado do ideograma); perfil =
+**pavilhão**. Moedas, XP, nível e conquistas mantêm nomes claros.
 
-## Camada wuxia (2026-12-17)
+## Contraste
 
-Sobre a base tinta/pergaminho/ouro, a assinatura wuxia do portfólio do
-Murilo: pintura a tinta, espaço negativo, selo de carimbo.
-
-- **Selo vermelho** (`--uh-selo` #b23a2e, classe `.uh-selo`): quadrado
-  levemente rotacionado com o caractere 史 no logo (cabeçalho/rodapé);
-  mesmo vermelho no selo "História de IA". Uso contido — acento de
-  marca, nunca fundo de seção.
-- **Divisor de pincelada** (`.uh-pincelada`): traço SVG próprio que
-  afina nas pontas, entre seções da welcome.
-- **Cartão pergaminho** (`.uh-pergaminho`): borda dupla sutil + textura
-  de papel leve (ruído SVG inline, sem arquivo). Cards principais:
-  StoryCard, passos e CTA da welcome.
-- **Cosméticos wuxia na loja:** moldura Bambu e ameixeira (80 moedas),
-  banner Pavilhão nas nuvens (90 moedas) — arte original processada em
-  `public/assets/frames/` e `public/assets/banners/`.
-- **Microcopy:** a vitrine do perfil virou **Pavilhão** ("Oficina do
-  Pavilhão", "Criar meu pavilhão", "Editar pavilhão"). Moedas, XP, nível
-  e nomes das conquistas seguem claros, sem jargão de cultivo.
+Creme sobre tinta e tinta sobre papel passam AA com folga.
+Vermelhão sobre tinta é acento grande (título/CTA), nunca texto
+pequeno; sobre papel, texto pequeno em vermelhão usa o tom escuro
+`#B02E1E`. Cinza-tinta sobre papel só em rótulos grandes/eyebrows;
+corpo de texto usa `#3A3C33`/`#575B45`.

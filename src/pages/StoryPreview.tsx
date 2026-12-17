@@ -62,14 +62,14 @@ export default function StoryPreview() {
 
   if (loading) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#080b1c] text-slate-300">
+      <div className="grid min-h-screen place-items-center bg-[#0d0f0b] text-slate-300">
         <Loader2 className="animate-spin" />
       </div>
     );
   }
   if (!story) {
     return (
-      <main className="grid min-h-screen place-items-center bg-[#080b1c] px-4 text-slate-200">
+      <main className="grid min-h-screen place-items-center bg-[#0d0f0b] px-4 text-slate-200">
         <div className="text-center">
           <p>{feedback}</p>
           <Link className="mt-4 inline-block text-teal-300" to="/home">Explorar histórias</Link>
@@ -82,7 +82,7 @@ export default function StoryPreview() {
   const paragraphs = firstChapter?.content ? excerpt(firstChapter.content) : [];
 
   return (
-    <main className="min-h-screen bg-[#080b1c] px-4 py-10 text-slate-100 sm:px-8">
+    <main className="min-h-screen bg-[#0d0f0b] px-4 py-10 text-slate-100 sm:px-8">
       <article className="mx-auto max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[.22em] text-teal-300">Prévia · Universo de Histórias</p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -101,14 +101,14 @@ export default function StoryPreview() {
         {story.description && <p className="mt-5 leading-7 text-slate-300">{story.description}</p>}
 
         {paragraphs.length > 0 && (
-          <section className="relative mt-9 rounded-3xl border border-white/10 bg-[#111a2d] p-6 sm:p-9">
+          <section className="relative mt-9 rounded-3xl border border-white/10 bg-[#12140f] p-6 sm:p-9">
             {firstChapter && <h2 className="text-sm font-bold uppercase tracking-[.18em] text-amber-300">{firstChapter.title}</h2>}
             <div className="mt-5 space-y-5 text-[17px] leading-8 text-slate-200">
               {paragraphs.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))}
             </div>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 rounded-b-3xl bg-gradient-to-t from-[#111a2d] to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 rounded-b-3xl bg-gradient-to-t from-[#12140f] to-transparent" />
             <p className="relative mt-2 text-center text-lg font-black text-slate-100">E então…</p>
           </section>
         )}
