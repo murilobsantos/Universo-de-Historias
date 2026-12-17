@@ -27,9 +27,11 @@ Personalização pessoal e itens de inventário não disputam a mesma propriedad
 
 - Capítulo lido pela primeira vez: +5 moedas de leitura.
 - Primeiro cadastro: 100 moedas iniciais.
-- Próximas fontes: avaliação útil, sequência de leitura, capítulo publicado e
-  participação em eventos. Cada uma deve ser idempotente para não permitir
-  repetição por atualização de página.
+- Implementado em 2026-12-17: badges com regra no backend, XP persistido,
+  moedas por capítulo publicado e por comentário/avaliação recebidos, tudo
+  idempotente com tetos diários anti-farm. Catálogo, valores e curva de
+  nível em `docs/GAMIFICACAO.md` (fonte única: `shared/gamification.json`).
+- Ainda futuras: sequência de leitura e participação em eventos.
 
 ## Vitrines
 
@@ -45,9 +47,8 @@ Nível é calculado por XP de leitura, avaliações e publicação. Badges são
 conquistas verificáveis por gênero, escrita, eventos e comunidade; títulos são
 itens cosméticos equipáveis e não privilégios de moderação.
 
-Nesta versão, o nível é uma apresentação transparente baseada em capítulos
-lidos e obras criadas. A próxima evolução é persistir XP e regras de badge no
-backend, em vez de transformar o número exibido em uma recompensa financeira.
+Desde 2026-12-17 o XP persiste no backend e o nível é derivado no servidor
+(curva em `docs/GAMIFICACAO.md`); o perfil exibe XP/nível vindos da API.
 
 ## Loja
 
