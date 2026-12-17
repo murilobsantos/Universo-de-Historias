@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Award, BookOpen, Check, ChevronRight, Edit3, Eye, Feather, Library, Loader2, Palette, Quote, Save, Sparkles, Star, Trophy, X } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { Award, BookOpen, Check, ChevronRight, Edit3, Eye, Feather, Library, Loader2, Palette, Quote, Save, Sparkles, Star, Trophy, UserCheck, UserPlus, Users, X } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import observatoryTheme from "../assets/profile-themes/observatorio-celeste.png";
 import { API_ENDPOINTS } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
 
-type ProfileData = { _id: string; username: string; email?: string; role: "author" | "reader"; profile?: { avatar?: string; bio?: string; backgroundImage?: string; title?: string; favoriteQuote?: { text?: string; source?: string }; selectedBadges?: string[]; showcases?: string[]; equipped?: { theme?: string; frame?: string; showcase?: string } }; stats?: { storiesRead?: number; storiesCreated?: number; totalReads?: number }; economy?: { coins?: number; recentReads?: { storyId: string; chapterId: string; readAt: string }[] }; createdAt?: string };
+type ProfileData = { _id: string; username: string; email?: string; role: "author" | "reader"; profile?: { avatar?: string; bio?: string; backgroundImage?: string; title?: string; favoriteQuote?: { text?: string; source?: string }; selectedBadges?: string[]; showcases?: string[]; followers?: ({ _id: string } | string)[]; following?: ({ _id: string } | string)[]; equipped?: { theme?: string; frame?: string; showcase?: string } }; stats?: { storiesRead?: number; storiesCreated?: number; totalReads?: number }; economy?: { coins?: number; recentReads?: { storyId: string; chapterId: string; readAt: string }[] }; createdAt?: string };
 type StoryPreview = { _id: string; title: string; description: string; image?: string; chapters?: { id: number }[]; views?: number };
 
 const safeDataUrl = (value?: string) => value?.startsWith("data:") ? value : "";
@@ -13,6 +13,7 @@ const defaultTheme = "linear-gradient(116deg, #111b35 0%, #0d1831 45%, #12102d 1
 
 export default function Profile() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [stories, setStories] = useState<StoryPreview[]>([]);
@@ -21,6 +22,11 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [draft, setDraft] = useState({ bio: "", avatar: "", backgroundImage: "", title: "", quote: "", quoteSource: "" });
+  const [followersCount, setFollowersCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [followBusy, setFollowBusy] = useState(false);
+  const [followFeedback, setFollowFeedback] = useState("");
 
   useEffect(() => { if (!id) return; void loadProfile(); }, [id]);
   const loadProfile = async () => {
@@ -62,6 +68,29 @@ export default function Profile() {
     } catch { setFeedback("Não foi possível salvar as alterações."); } finally { setSaving(false); }
   };
   const readFile = (file: File, field: "avatar" | "backgroundImage") => { const reader = new FileReader(); reader.onload = () => setDraft(current => ({ ...current, [field]: String(reader.result) })); reader.readAsDataURL(file); };
+  // Contadores e estado "seguindo" vêm de profile.followers/following
+  // (populados na API); sincroniza quando perfil ou sessão chegam.
+  useEffect(() => {
+    if (!profile) return;
+    const followers = profile.profile?.followers || [];
+    setFollowersCount(followers.length);
+    setFollowingCount(profile.profile?.following?.length || 0);
+    setIsFollowing(Boolean(user && followers.some(follower => String(typeof follower === "string" ? follower : follower._id) === String(user.id))));
+  }, [profile, user]);
+  const toggleFollow = async () => {
+    if (!profile || followBusy) return;
+    const token = localStorage.getItem("token");
+    if (!user || !token) { navigate("/login"); return; }
+    setFollowBusy(true); setFollowFeedback("");
+    try {
+      const response = await fetch(API_ENDPOINTS.FOLLOW_USER(profile._id), { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      setIsFollowing(Boolean(data.following));
+      if (typeof data.followersCount === "number") setFollowersCount(data.followersCount);
+    } catch { setFollowFeedback("Não foi possível atualizar. Tente de novo."); }
+    finally { setFollowBusy(false); }
+  };
   if (loading) return <div className="grid min-h-screen place-items-center bg-[#080b1c] text-slate-300"><Loader2 className="animate-spin" /></div>;
   if (!profile) return <div className="grid min-h-screen place-items-center bg-[#080b1c] text-slate-200">{feedback || "Perfil não encontrado."}</div>;
 
@@ -69,7 +98,7 @@ export default function Profile() {
     <div className="min-h-screen bg-[#060917]/55 py-8 sm:py-12"><div className="mx-auto max-w-5xl px-4">
       <section className="overflow-hidden border border-white/10 bg-[#10182a]/90 shadow-2xl shadow-black/40" style={portraitStyle}>
         <div className="flex min-h-56 flex-col justify-end bg-gradient-to-t from-[#090d1b] via-[#090d1b]/42 to-transparent p-5 sm:p-7">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div className="flex items-end gap-4"><div className={`h-28 w-28 shrink-0 p-1.5 ${frameStyle}`}><div className="grid h-full w-full place-items-center overflow-hidden border-4 border-[#10182a] bg-slate-800 text-3xl font-black">{avatar ? <img src={avatar} alt="Avatar" className="h-full w-full object-cover" /> : initials}</div></div><div><p className="text-xs font-bold uppercase tracking-[.2em] text-cyan-200">{isAuthor ? "Autor" : "Leitor"} · nível {level}</p><h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">{name}</h1><p className="mt-1 text-sm text-slate-300">{profile.profile?.title || (isAuthor ? "Cronista em ascensão" : "Explorador de histórias")}</p></div></div>{isOwner && <button onClick={() => setEditing(true)} className="inline-flex items-center justify-center gap-2 border border-white/20 bg-slate-950/50 px-4 py-2 text-sm font-bold backdrop-blur transition hover:bg-violet-500"><Edit3 size={16}/>Editar perfil</button>}</div>
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div className="flex items-end gap-4"><div className={`h-28 w-28 shrink-0 p-1.5 ${frameStyle}`}><div className="grid h-full w-full place-items-center overflow-hidden border-4 border-[#10182a] bg-slate-800 text-3xl font-black">{avatar ? <img src={avatar} alt="Avatar" className="h-full w-full object-cover" /> : initials}</div></div><div><p className="text-xs font-bold uppercase tracking-[.2em] text-cyan-200">{isAuthor ? "Autor" : "Leitor"} · nível {level}</p><h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">{name}</h1><p className="mt-1 text-sm text-slate-300">{profile.profile?.title || (isAuthor ? "Cronista em ascensão" : "Explorador de histórias")}</p></div></div>{isOwner ? <button onClick={() => setEditing(true)} className="inline-flex items-center justify-center gap-2 border border-white/20 bg-slate-950/50 px-4 py-2 text-sm font-bold backdrop-blur transition hover:bg-violet-500"><Edit3 size={16}/>Editar perfil</button> : <div className="flex flex-col items-start gap-2 sm:items-end"><button onClick={() => void toggleFollow()} disabled={followBusy} className={`inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-bold backdrop-blur transition disabled:opacity-50 ${isFollowing ? "border border-cyan-300/50 bg-cyan-400/10 text-cyan-100 hover:border-rose-300/60 hover:text-rose-100" : "bg-violet-500 hover:bg-violet-400"}`}>{isFollowing ? <UserCheck size={16}/> : <UserPlus size={16}/>}{followBusy ? "Atualizando..." : isFollowing ? "Seguindo" : user ? "Seguir" : "Entrar para seguir"}</button>{followFeedback && <p className="text-xs text-rose-200">{followFeedback}</p>}</div>}</div>
         </div>
       </section>
       <div className="grid gap-5 bg-[#0a1020]/90 p-4 sm:p-6 lg:grid-cols-[1fr_210px]">
@@ -78,7 +107,7 @@ export default function Profile() {
           <Showcase title={showcase === "showcase:featured" ? "Vitrine em destaque" : isAuthor ? "Obras em destaque" : "Estante de leitura"} icon={<BookOpen size={17}/>}><div className="space-y-3">{stories.length ? stories.map((story) => <Link key={story._id} to={`/story/${story._id}`} className="group flex gap-4 border border-white/10 bg-[#0b1324]/80 p-3 transition hover:border-cyan-300/50"><div className="grid h-16 w-12 shrink-0 place-items-center overflow-hidden bg-gradient-to-br from-violet-700 to-cyan-700 text-xs font-black">{story.image ? <img className="h-full w-full object-cover" src={story.image} alt="" /> : "UH"}</div><div className="min-w-0"><h3 className="truncate font-bold group-hover:text-cyan-200">{story.title}</h3><p className="mt-1 line-clamp-2 text-sm text-slate-400">{story.description}</p></div><ChevronRight className="ml-auto self-center text-slate-600" size={18}/></Link>) : <Empty owner={isOwner} author={isAuthor} />}</div></Showcase>
           <div className="grid gap-5 md:grid-cols-2"><Showcase title="Citação favorita" icon={<Quote size={17}/>}><blockquote className="min-h-28 border-l-2 border-violet-400 bg-[#0b1324]/80 p-4 text-sm leading-6 text-slate-300">{profile.profile?.favoriteQuote?.text ? <>“{profile.profile.favoriteQuote.text}”<footer className="mt-3 text-xs font-bold text-cyan-200">— {profile.profile.favoriteQuote.source || "Vitrine pessoal"}</footer></> : <span className="text-slate-500">Uma frase marcante pode ficar guardada aqui.</span>}</blockquote></Showcase><Showcase title="Conquistas" icon={<Trophy size={17}/>}><div className="grid grid-cols-4 gap-3">{(badges.length ? badges : ["Primeiras páginas", "Colecionador", "Cronista", "Comunidade"]).map((badge, index) => <div key={badge} className="grid aspect-square place-items-center border border-amber-200/20 bg-amber-300/10 p-2 text-center text-[10px] font-bold text-amber-100"><Award size={20} className={index >= badges.length && badges.length ? "text-slate-600" : "text-amber-300"}/><span>{badge}</span></div>)}</div></Showcase></div>
         </section>
-        <aside className="space-y-4"><div className="border border-white/10 bg-[#121c30]/90 p-4"><p className="text-xs font-bold uppercase tracking-widest text-cyan-200">Resumo</p><p className="mt-3 text-sm leading-6 text-slate-400">{profile.profile?.bio || "Esta vitrine ainda está recebendo suas primeiras páginas."}</p><div className="mt-5 space-y-3 text-sm"><Stat label="Capítulos lidos" value={profile.stats?.storiesRead || 0} icon={<Library size={16}/>}/><Stat label="Obras" value={profile.stats?.storiesCreated || stories.length} icon={<Feather size={16}/>}/><Stat label="Leituras recebidas" value={profile.stats?.totalReads || 0} icon={<Eye size={16}/>}/></div></div><div className="border border-violet-300/20 bg-violet-500/10 p-4"><div className="flex items-center gap-2 font-bold text-violet-100"><Palette size={16}/>Camadas equipadas</div><p className="mt-2 text-xs leading-5 text-slate-400">Sua foto e banner continuam pessoais. Tema, moldura e vitrines atuam por cima sem apagar sua identidade.</p><ul className="mt-3 space-y-1 text-xs text-violet-100"><li><Check size={12} className="mr-1 inline"/>Tema: {theme.replace("theme:", "")}</li><li><Check size={12} className="mr-1 inline"/>Moldura: {frame.replace("frame:", "")}</li><li><Check size={12} className="mr-1 inline"/>Vitrine: {showcase.replace("showcase:", "")}</li></ul>{isOwner && <Link to="/customization" className="mt-4 inline-flex w-full items-center justify-center gap-2 border border-white/15 px-3 py-2 text-sm font-bold transition hover:bg-violet-500"><Sparkles size={15}/>Loja de pontos</Link>}</div></aside>
+        <aside className="space-y-4"><div className="border border-white/10 bg-[#121c30]/90 p-4"><p className="text-xs font-bold uppercase tracking-widest text-cyan-200">Resumo</p><p className="mt-3 text-sm leading-6 text-slate-400">{profile.profile?.bio || "Esta vitrine ainda está recebendo suas primeiras páginas."}</p><div className="mt-5 space-y-3 text-sm"><Stat label="Capítulos lidos" value={profile.stats?.storiesRead || 0} icon={<Library size={16}/>}/><Stat label="Obras" value={profile.stats?.storiesCreated || stories.length} icon={<Feather size={16}/>}/><Stat label="Leituras recebidas" value={profile.stats?.totalReads || 0} icon={<Eye size={16}/>}/><Stat label="Seguidores" value={followersCount} icon={<Users size={16}/>}/><Stat label="Seguindo" value={followingCount} icon={<UserPlus size={16}/>}/></div></div><div className="border border-violet-300/20 bg-violet-500/10 p-4"><div className="flex items-center gap-2 font-bold text-violet-100"><Palette size={16}/>Camadas equipadas</div><p className="mt-2 text-xs leading-5 text-slate-400">Sua foto e banner continuam pessoais. Tema, moldura e vitrines atuam por cima sem apagar sua identidade.</p><ul className="mt-3 space-y-1 text-xs text-violet-100"><li><Check size={12} className="mr-1 inline"/>Tema: {theme.replace("theme:", "")}</li><li><Check size={12} className="mr-1 inline"/>Moldura: {frame.replace("frame:", "")}</li><li><Check size={12} className="mr-1 inline"/>Vitrine: {showcase.replace("showcase:", "")}</li></ul>{isOwner && <Link to="/customization" className="mt-4 inline-flex w-full items-center justify-center gap-2 border border-white/15 px-3 py-2 text-sm font-bold transition hover:bg-violet-500"><Sparkles size={15}/>Loja de pontos</Link>}</div></aside>
       </div>
     </div></div>
     {editing && <div className="fixed inset-0 z-[70] grid place-items-center overflow-y-auto bg-[#050815]/85 p-4 backdrop-blur"><div className="my-6 w-full max-w-xl border border-white/10 bg-[#121a2d] p-6 shadow-2xl"><div className="flex items-center justify-between"><div><p className="text-xs font-bold tracking-widest text-cyan-200">IDENTIDADE PESSOAL</p><h2 className="mt-1 text-2xl font-black">Editar vitrine</h2></div><button onClick={() => setEditing(false)} className="p-2 text-slate-400 hover:text-white"><X/></button></div><p className="mt-3 text-sm text-slate-400">Estes dados nunca substituem os cosméticos equipados: a moldura segue sobre o avatar e o tema continua ao redor dos painéis.</p><div className="mt-5 space-y-4"><Field label="Título de perfil"><input className="input" maxLength={48} value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} placeholder="Ex.: Poeta da madrugada" /></Field><Field label="Bio"><textarea className="input" rows={3} value={draft.bio} onChange={e => setDraft({ ...draft, bio: e.target.value })}/></Field><Field label="Avatar pessoal"><input className="input" type="file" accept="image/png,image/jpeg,image/webp" onChange={e => e.target.files?.[0] && readFile(e.target.files[0], "avatar")} /></Field><Field label="Banner pessoal"><input className="input" type="file" accept="image/png,image/jpeg,image/webp" onChange={e => e.target.files?.[0] && readFile(e.target.files[0], "backgroundImage")} /></Field><Field label="Citação favorita"><textarea className="input" rows={2} maxLength={280} value={draft.quote} onChange={e => setDraft({ ...draft, quote: e.target.value })} placeholder="Uma frase de uma obra da plataforma" /></Field><Field label="Origem da citação"><input className="input" maxLength={100} value={draft.quoteSource} onChange={e => setDraft({ ...draft, quoteSource: e.target.value })} placeholder="Título da história" /></Field>{feedback && <p className="text-sm text-rose-300">{feedback}</p>}<button onClick={save} disabled={saving} className="inline-flex w-full items-center justify-center gap-2 bg-violet-500 px-4 py-3 font-bold transition hover:bg-violet-400 disabled:opacity-50"><Save size={16}/>{saving ? "Salvando..." : "Salvar perfil"}</button></div></div></div>}

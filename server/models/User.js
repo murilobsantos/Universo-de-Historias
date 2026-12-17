@@ -96,17 +96,22 @@ userSchema.methods.comparePassword = async function(candidatePassword) {
 };
 
 // Método para obter perfil público
-userSchema.methods.getPublicProfile = function() {
-  return {
+// includePrivate=false (perfil público de outra pessoa) omite e-mail e
+// economia; o padrão mantém o comportamento das rotas autenticadas.
+userSchema.methods.getPublicProfile = function(includePrivate = true) {
+  const profile = {
     _id: this._id,
     username: this.username,
-    email: this.email,
     role: this.role,
     profile: this.profile,
     stats: this.stats,
-    economy: this.economy,
     createdAt: this.createdAt
   };
+  if (includePrivate) {
+    profile.email = this.email;
+    profile.economy = this.economy;
+  }
+  return profile;
 };
 
 module.exports = mongoose.model('User', userSchema);

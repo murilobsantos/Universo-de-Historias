@@ -13,10 +13,14 @@ export const API_ENDPOINTS = {
   USER_BY_ID: (id: string) => `${API_BASE_URL}/api/users/${id}`,
   PROFILE: `${API_BASE_URL}/api/users/profile`,
   UPDATE_PROFILE: `${API_BASE_URL}/api/users/profile`,
+  MY_FAVORITES: `${API_BASE_URL}/api/users/me/favorites`,
+  MY_RECENT_READS: `${API_BASE_URL}/api/users/me/recent-reads`,
+  FOLLOW_USER: (id: string) => `${API_BASE_URL}/api/users/${id}/follow`,
 
   // Stories
   STORIES: `${API_BASE_URL}/api/stories`,
   STORY_BY_ID: (id: string) => `${API_BASE_URL}/api/stories/${id}`,
+  FAVORITE_STORY: (id: string) => `${API_BASE_URL}/api/stories/${id}/favorite`,
 
   // Health
   HEALTH: `${API_BASE_URL}/api/health`,

@@ -1,7 +1,8 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Story = require('../models/Story');
-const { auth, requireRole } = require('../middleware/auth');
+const { auth, optionalAuth, requireRole } = require('../middleware/auth');
 
 const catalog = {
   'theme:nebula': { cost: 35, name: 'Observatório celeste' },
@@ -21,6 +22,59 @@ router.get('/profile', auth, async (req, res) => {
     res.json(user.getPublicProfile());
   } catch (error) {
     console.error('Erro ao buscar perfil:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Histórias favoritas do usuário logado (favorito vive em Story.favorites;
+// alternar continua em POST /stories/:id/favorite)
+router.get('/me/favorites', auth, async (req, res) => {
+  try {
+    const stories = await Story.find({ favorites: req.user._id, status: 'published' })
+      .populate('author', 'username profile.avatar')
+      .sort({ createdAt: -1 })
+      .select('title description image author genres tags ratings popularity chapters createdAt updatedAt');
+
+    res.json({ stories: stories.map(story => story.getPreview()) });
+  } catch (error) {
+    console.error('Erro ao buscar favoritos:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// "Continuar lendo": economy.recentReads (até 6, gravado na leitura do
+// capítulo) enriquecido com título/capa; histórias removidas ou
+// despublicadas saem da lista sem quebrar a ordem de leitura.
+router.get('/me/recent-reads', auth, async (req, res) => {
+  try {
+    const recentReads = (req.user.economy?.recentReads || [])
+      .filter(item => mongoose.Types.ObjectId.isValid(item.storyId))
+      .slice(0, 6);
+    if (!recentReads.length) return res.json({ recentReads: [] });
+
+    const stories = await Story.find({
+      _id: { $in: recentReads.map(item => item.storyId) },
+      status: 'published'
+    }).select('title image chapters');
+
+    const byId = new Map(stories.map(story => [String(story._id), story]));
+    const enriched = recentReads.flatMap(item => {
+      const story = byId.get(String(item.storyId));
+      if (!story) return [];
+      const chapter = story.chapters.find(c => String(c.id) === String(item.chapterId));
+      return [{
+        storyId: String(item.storyId),
+        chapterId: String(item.chapterId),
+        readAt: item.readAt,
+        title: story.title,
+        image: story.image || '',
+        chapterTitle: chapter?.title || ''
+      }];
+    });
+
+    res.json({ recentReads: enriched });
+  } catch (error) {
+    console.error('Erro ao buscar leituras recentes:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
   }
 });
@@ -93,17 +147,23 @@ router.get('/:id', async (req, res) => {
       return res.status(404).json({ message: 'Usuário não encontrado' });
     }
 
-    res.json(user.getPublicProfile());
+    res.json(user.getPublicProfile(false));
   } catch (error) {
     console.error('Erro ao buscar usuário:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
   }
 });
 
-// Obter histórias do usuário
-router.get('/:id/stories', async (req, res) => {
+// Obter histórias do usuário (rascunhos só para o dono/admin)
+router.get('/:id/stories', optionalAuth, async (req, res) => {
   try {
     const { page = 1, limit = 10, status = 'published' } = req.query;
+    if (status !== 'published') {
+      const isOwner = req.user && String(req.user._id) === String(req.params.id);
+      if (!isOwner && req.user?.role !== 'admin') {
+        return res.status(403).json({ message: 'Rascunhos são visíveis apenas para o autor' });
+      }
+    }
 
     const query = { author: req.params.id };
     if (status !== 'all') {
@@ -114,7 +174,7 @@ router.get('/:id/stories', async (req, res) => {
       .sort({ createdAt: -1 })
       .limit(limit * 1)
       .skip((page - 1) * limit)
-      .select('title description image genres tags ratings popularity chapterCount createdAt status');
+      .select('title description image genres tags ratings popularity chapters createdAt updatedAt status');
 
     const total = await Story.countDocuments(query);
 
