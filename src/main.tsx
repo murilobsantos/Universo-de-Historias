@@ -3,7 +3,6 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { BrowserRouter } from "react-router-dom";
 import { DarkModeProvider } from "./contexts/DarkModeContext";
-import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthProvider } from "./contexts/AuthContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { initGA } from "./Analytics";
@@ -44,7 +43,6 @@ try {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <DarkModeProvider>
-              <ThemeProvider>
                 <BrowserRouter
                   future={{
                     v7_relativeSplatPath: true,
@@ -53,7 +51,6 @@ try {
                 >
                   <App />
                 </BrowserRouter>
-              </ThemeProvider>
             </DarkModeProvider>
           </AuthProvider>
         </QueryClientProvider>
