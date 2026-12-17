@@ -14,7 +14,7 @@ interface StoryCardProps {
 const StoryCard: React.FC<StoryCardProps> = ({ title, description, image, storyId, origin, onClick }) => {
   return (
     <motion.div
-      className="group overflow-hidden rounded-2xl border border-white/10 bg-slate-900/70 text-left shadow-lg shadow-black/20 transition-colors hover:border-teal-300/40"
+      className="uh-pergaminho group overflow-hidden rounded-2xl bg-slate-900/70 text-left transition-colors hover:border-teal-300/40"
       onClick={onClick}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -30,7 +30,7 @@ const StoryCard: React.FC<StoryCardProps> = ({ title, description, image, storyI
           loading="lazy"
           transition={{ duration: 0.45 }}
         />
-        <OriginBadge origin={origin} className="absolute left-3 top-3 bg-[#2a1a12]/85 backdrop-blur" />
+        <OriginBadge origin={origin} className="absolute left-3 top-3" />
       </div>
       <div className="p-5">
         <motion.h3 className="mb-2 line-clamp-1 text-lg font-bold text-slate-100">

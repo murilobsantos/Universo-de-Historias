@@ -35,6 +35,8 @@
   --uh-acento-suave: #7fd1c0;    /* teal suave de títulos e ícones */
   --uh-texto: #ede4d3;           /* pergaminho */
   --uh-texto-forte: #fbf6ea;
+  --uh-selo: #b23a2e;            /* vermelho de carimbo (hanko) — acento de marca, uso contido */
+  --uh-selo-suave: rgb(178 58 46 / 0.16);
   --uh-borda: rgb(237 228 211 / 0.12);
   --uh-borda-forte: rgb(237 228 211 / 0.2);
 
@@ -104,9 +106,36 @@ input.input:focus, textarea.input:focus { border-color: rgb(53 181 165 / 0.7); b
  */
 .uh-hero-fundo {
   background:
-    radial-gradient(circle at 18% 25%, rgb(201 151 63 / 0.22), transparent 27%),
-    radial-gradient(circle at 80% 70%, rgb(53 181 165 / 0.16), transparent 30%),
+    linear-gradient(180deg, rgb(5 13 22 / 0.55), rgb(5 13 22 / 0.72) 55%, var(--uh-fundo)),
+    radial-gradient(circle at 50% 42%, rgb(5 13 22 / 0.35), transparent 62%),
+    url("/assets/hero-wuxia.webp") center / cover no-repeat,
     var(--uh-fundo);
+}
+
+/* Selo de carimbo: quadrado vermelho levemente rotacionado, como hanko
+   carimbado à mão. Uso contido — logo, destaques, origem IA. */
+.uh-selo {
+  display: inline-grid;
+  place-items: center;
+  background: var(--uh-selo);
+  color: #fbf6ea;
+  border-radius: 0.3rem;
+  transform: rotate(-3deg);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.35), inset 0 0 0 1px rgb(251 246 234 / 0.25);
+}
+
+/* Divisor de pincelada: traço de tinta que afina nas pontas (SVG próprio). */
+.uh-pincelada {
+  height: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C120 3 260 2 380 5 C470 7 550 6 598 4 C550 9 460 11 360 10 C240 9 110 10 2 8 Z' fill='%23c9973f' fill-opacity='0.55'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* Cartão pergaminho: borda dupla sutil + textura de papel leve (ruído SVG,
+   sem arquivo extra). Para cards principais, não para tudo. */
+.uh-pergaminho {
+  border: 1px solid var(--uh-borda-forte);
+  box-shadow: inset 0 0 0 3px rgb(237 228 211 / 0.04), var(--uh-sombra-painel);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.89 0 0 0 0 0.83 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23p)'/%3E%3C/svg%3E");
 }
 
 .uh-hero-canvas {

@@ -79,7 +79,29 @@ entra se virar token aqui e em `index.css` — nada de hex solto em página.
   curva `--uh-curva-suave`.
 - Reveal de scroll: `.uh-reveal` + hook `useReveal`; conteúdo nunca nasce
   escondido.
-- Fundo do hero: shader WebGL2 próprio (`FundoNebulosa`) como **céu de
-  tinta com estrelas douradas** sobre gradiente CSS ouro/teal de fallback;
-  pausa fora da tela e com aba oculta.
+- Fundo do hero: arte wuxia própria (`public/assets/hero-wuxia.webp`,
+  espadachim/lua/bambu) com véu de tinta para legibilidade. O shader
+  WebGL2 (`FundoNebulosa`) saiu do hero: as estrelas brigavam com a
+  pintura a tinta.
 - **`prefers-reduced-motion` sempre respeitado.**
+
+## Camada wuxia (2026-12-17)
+
+Sobre a base tinta/pergaminho/ouro, a assinatura wuxia do portfólio do
+Murilo: pintura a tinta, espaço negativo, selo de carimbo.
+
+- **Selo vermelho** (`--uh-selo` #b23a2e, classe `.uh-selo`): quadrado
+  levemente rotacionado com o caractere 史 no logo (cabeçalho/rodapé);
+  mesmo vermelho no selo "História de IA". Uso contido — acento de
+  marca, nunca fundo de seção.
+- **Divisor de pincelada** (`.uh-pincelada`): traço SVG próprio que
+  afina nas pontas, entre seções da welcome.
+- **Cartão pergaminho** (`.uh-pergaminho`): borda dupla sutil + textura
+  de papel leve (ruído SVG inline, sem arquivo). Cards principais:
+  StoryCard, passos e CTA da welcome.
+- **Cosméticos wuxia na loja:** moldura Bambu e ameixeira (80 moedas),
+  banner Pavilhão nas nuvens (90 moedas) — arte original processada em
+  `public/assets/frames/` e `public/assets/banners/`.
+- **Microcopy:** a vitrine do perfil virou **Pavilhão** ("Oficina do
+  Pavilhão", "Criar meu pavilhão", "Editar pavilhão"). Moedas, XP, nível
+  e nomes das conquistas seguem claros, sem jargão de cultivo.

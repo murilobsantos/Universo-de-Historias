@@ -9,7 +9,9 @@ const catalog = {
   'theme:nebula': { cost: 35, name: 'Observatório celeste' },
   'frame:gold': { cost: 60 },
   'showcase:featured': { cost: 90 },
-  'banner:biblioteca-noturna': { cost: 75, name: 'Biblioteca noturna' }
+  'banner:biblioteca-noturna': { cost: 75, name: 'Biblioteca noturna' },
+  'frame:bambu-ameixeira': { cost: 80, name: 'Bambu e ameixeira' },
+  'banner:pavilhao-nuvens': { cost: 90, name: 'Pavilhão nas nuvens' }
 };
 
 const router = express.Router();
