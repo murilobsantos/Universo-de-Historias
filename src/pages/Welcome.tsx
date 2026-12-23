@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react";
 import { ArrowRight, BookOpen, Feather, Library, Sparkles, Telescope } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import StoryCard from "../components/StoryCard";
 import useReveal from "../hooks/useReveal";
 import useStories from "../hooks/useStories";
 
 export default function Welcome() {
-  const { stories } = useStories();
+  const { stories, loading, error } = useStories();
+  const navigate = useNavigate();
   const paginaRef = useReveal<HTMLElement>();
   const heroConteudoRef = useRef<HTMLDivElement>(null);
 
@@ -46,7 +48,7 @@ export default function Welcome() {
         {/* Arte wuxia é o fundo; o shader de estrelas brigava com a pintura a tinta e saiu do hero. */}
         <span className="uh-ideograma right-[2%] top-10 text-[16rem] sm:text-[24rem]" aria-hidden="true">書</span>
         <div ref={heroConteudoRef} className="relative max-w-3xl will-change-transform">
-          <p className="uh-eyebrow flex items-center gap-4 text-slate-300">
+          <p className="uh-eyebrow inline-flex items-center gap-4 bg-black/55 px-3 py-2 text-slate-100 backdrop-blur-sm">
             <span className="inline-block h-px w-10 bg-[#e8422e]" aria-hidden="true" />
             Capítulo I — O limiar
           </p>
@@ -75,6 +77,52 @@ export default function Welcome() {
         </div>
       </section>
 
+      <section className="relative overflow-hidden px-[7%] py-20 sm:py-28">
+        <span className="uh-ideograma right-[2%] top-4 text-[11rem]" aria-hidden="true">開</span>
+        <div className="relative">
+          <p className="uh-reveal uh-eyebrow flex items-center gap-4 text-slate-400">
+            <span className="inline-block h-px w-10 bg-[#e8422e]" aria-hidden="true" />
+            Em destaque no arquivo
+          </p>
+          <h2 className="uh-reveal mt-5 max-w-3xl text-4xl font-black sm:text-6xl">
+            Comece a ler <span className="uh-mito">agora.</span>
+          </h2>
+          {loading ? (
+            <p className="mt-12 text-sm text-slate-400">Abrindo o arquivo…</p>
+          ) : error ? (
+            <p className="mt-12 max-w-md text-sm leading-6 text-slate-400">
+              O arquivo demorou a responder. <Link to="/home" className="font-bold text-slate-100 underline decoration-[#e8422e] decoration-2 underline-offset-4">Tentar pelo arquivo completo</Link>
+            </p>
+          ) : stories.length ? (
+            <div className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+              {stories.slice(0, 4).map((story, i) => (
+                <div key={story.id}>
+                  <StoryCard
+                    indice={i}
+                    genero={story.genres?.join(" · ")}
+                    title={story.title}
+                    description={story.description}
+                    image={story.image}
+                    storyId={story.id}
+                    origin={story.origin}
+                    onClick={() => navigate(`/story/${story.id}`)}
+                  />
+                  <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
+                    {story.chapters.length} {story.chapters.length === 1 ? "capítulo" : "capítulos"}
+                    {story.tags?.length ? ` · ${story.tags.slice(0, 3).join(" · ")}` : ""}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-12 text-sm text-slate-400">O arquivo aguarda a primeira história.</p>
+          )}
+          <Link to="/home" className="mt-14 inline-flex items-center gap-2 font-bold text-slate-100 underline decoration-[#e8422e] decoration-2 underline-offset-4">
+            Ver todas as histórias <ArrowRight size={16} />
+          </Link>
+        </div>
+      </section>
+
       <section className="uh-faixa-papel relative overflow-hidden px-[7%] py-24 sm:py-32">
         <span className="uh-ideograma -right-6 top-6 text-[13rem]" aria-hidden="true">開</span>
         <div className="relative max-w-6xl">
@@ -95,7 +143,7 @@ export default function Welcome() {
             <Passo
               atraso="120ms"
               icon={<Feather />}
-              titulo="Tire o selo da sua"
+              titulo="Tire o selo da sua história"
               texto="Crie mundos com capa, capítulos e rascunhos. Você decide quando cada história está pronta para brilhar."
             />
             <Passo
