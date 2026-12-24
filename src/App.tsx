@@ -50,6 +50,28 @@ function App() {
   const location = useLocation();
 
   useEffect(() => {
+    // Analytics próprio e anônimo: não bloqueia render, falha em silêncio.
+    try {
+      const payload = JSON.stringify({
+        path: location.pathname,
+        referrer: document.referrer || '',
+      });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/track', new Blob([payload], { type: 'application/json' }));
+      } else {
+        fetch('/api/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true,
+        }).catch(() => {});
+      }
+    } catch {
+      // silencioso por design
+    }
+  }, [location.pathname]);
+
+  useEffect(() => {
     window.scrollTo({ top: 0 });
     document.title = PAGE_TITLES[location.pathname]
       || (location.pathname.startsWith('/previa/') ? 'Prévia · Universo de Histórias'
