@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, BookOpen, Feather, Library, Sparkles, Telescope } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import StoryCard from "../components/StoryCard";
@@ -10,6 +10,54 @@ export default function Welcome() {
   const navigate = useNavigate();
   const paginaRef = useReveal<HTMLElement>();
   const heroConteudoRef = useRef<HTMLDivElement>(null);
+  const gradeRef = useRef<HTMLDivElement>(null);
+
+  // Título do hero revelado por linha só na primeira visita da sessão.
+  const [primeiraVisita] = useState(() => {
+    try {
+      return !sessionStorage.getItem("uh-hero-visto");
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("uh-hero-visto", "1");
+    } catch {
+      /* sessão sem storage: título fica estático, sem dano */
+    }
+  }, []);
+
+  // Cards em destaque entram em cascata ao rolar. Eles chegam depois
+  // do fetch, então o useReveal (que observa na montagem) não os vê;
+  // este observador roda quando a grade existe. Mesmo padrão
+  // progressivo: sem IO ou com movimento reduzido, tudo visível direto.
+  useLayoutEffect(() => {
+    const grade = gradeRef.current;
+    if (!grade || !stories.length) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!("IntersectionObserver" in window)) return;
+
+    const alvos = Array.from(grade.querySelectorAll<HTMLElement>(".uh-cascata"));
+    if (!alvos.length) return;
+    grade.dataset.animar = "true";
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const entrada of entradas) {
+          if (entrada.isIntersecting) {
+            entrada.target.classList.add("uh-visivel");
+            observador.unobserve(entrada.target);
+          }
+        }
+      },
+      { threshold: 0.18, rootMargin: "0px 0px -8% 0px" },
+    );
+    alvos.forEach((alvo) => observador.observe(alvo));
+    return () => {
+      observador.disconnect();
+      delete grade.dataset.animar;
+    };
+  }, [stories.length]);
 
   // Parallax leve do conteúdo do hero: sobe mais devagar que a rolagem
   // e desvanece. Só transform/opacity, com rAF e listener passivo;
@@ -46,14 +94,15 @@ export default function Welcome() {
       <section className="relative flex min-h-[calc(100svh-4rem)] items-end overflow-hidden px-[7%] pb-20 pt-32">
         <div className="uh-hero-fundo absolute inset-0" aria-hidden="true" />
         {/* Arte wuxia é o fundo; o shader de estrelas brigava com a pintura a tinta e saiu do hero. */}
-        <span className="uh-ideograma right-[2%] top-10 text-[16rem] sm:text-[24rem]" aria-hidden="true">書</span>
+        <span className="uh-ideograma uh-deriva right-[2%] top-10 text-[16rem] sm:text-[24rem]" aria-hidden="true">書</span>
         <div ref={heroConteudoRef} className="relative max-w-3xl will-change-transform">
           <p className="uh-eyebrow inline-flex items-center gap-4 bg-black/55 px-3 py-2 text-slate-100 backdrop-blur-sm">
             <span className="inline-block h-px w-10 bg-[#e8422e]" aria-hidden="true" />
             Capítulo I — O limiar
           </p>
-          <h1 className="mt-6 text-6xl font-black sm:text-8xl">
-            Encontre seu próximo <span className="uh-mito">universo.</span>
+          <h1 className="mt-6 text-6xl font-black sm:text-8xl" data-primeira={primeiraVisita ? "true" : undefined}>
+            <span className="uh-linha"><span>Encontre seu próximo</span></span>
+            <span className="uh-linha"><span className="uh-mito" style={{ "--uh-linha-atraso": "140ms" } as React.CSSProperties}>universo.</span></span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">
             Leia, publique e construa um pavilhão que conte quem você é. Cada história é uma página nova no pergaminho.
@@ -94,9 +143,9 @@ export default function Welcome() {
               O arquivo demorou a responder. <Link to="/home" className="font-bold text-slate-100 underline decoration-[#e8422e] decoration-2 underline-offset-4">Tentar pelo arquivo completo</Link>
             </p>
           ) : stories.length ? (
-            <div className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            <div ref={gradeRef} className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
               {stories.slice(0, 4).map((story, i) => (
-                <div key={story.id}>
+                <div key={story.id} className="uh-cascata" style={{ "--uh-reveal-atraso": `${i * 90}ms` } as React.CSSProperties}>
                   <StoryCard
                     indice={i}
                     genero={story.genres?.join(" · ")}

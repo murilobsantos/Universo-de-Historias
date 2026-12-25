@@ -264,8 +264,68 @@ input.input:focus, textarea.input:focus {
   will-change: auto;
 }
 
+/* Pacote enxuto de movimento da Home (2026-12-25): carimbo, deriva,
+   pincelada do título, cascata dos cards. Tudo sutil, uma vez ou quase
+   imperceptível; desligado com prefers-reduced-motion abaixo. */
+
+/* Selo 史 carimbando ao carregar: desce um pouco maior e assenta na
+   rotação final, como carimbo em papel. Uma vez, 600ms. */
+@keyframes uh-carimbo {
+  from { opacity: 0; transform: scale(1.18) rotate(2deg); }
+  to { opacity: 1; transform: scale(1) rotate(-3deg); }
+}
+.uh-selo { animation: uh-carimbo 600ms var(--uh-curva-suave) both; }
+
+/* Ideograma fantasma do hero derivando: poucos px em loop longo. */
+@keyframes uh-deriva {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-10px, 14px, 0); }
+}
+.uh-deriva { animation: uh-deriva 24s ease-in-out infinite alternate; }
+
+/* Título do hero: cada linha sobe de trás da máscara, como pincelada.
+   Só na primeira visita da sessão (data-primeira, ver Welcome.tsx). */
+.uh-linha { display: block; overflow: hidden; }
+.uh-linha > span { display: block; }
+@keyframes uh-pincelada-titulo {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+[data-primeira="true"] .uh-linha > span {
+  animation: uh-pincelada-titulo 800ms var(--uh-curva-suave) both;
+  animation-delay: var(--uh-linha-atraso, 0ms);
+}
+
+/* Cards em destaque entrando em cascata ao rolar (12px + fade).
+   Mesmo padrão progressivo do .uh-reveal: escondido só com
+   data-animar confirmado pelo JS. */
+[data-animar="true"] .uh-cascata {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--uh-duracao-reveal) var(--uh-curva-suave),
+    transform var(--uh-duracao-reveal) var(--uh-curva-suave);
+  transition-delay: var(--uh-reveal-atraso, 0ms);
+}
+[data-animar="true"] .uh-cascata.uh-visivel { opacity: 1; transform: none; }
+
+/* Hover do card: capa respira (zoom leve, contida pelo overflow
+   hidden existente) e o fio fino acende em vermelhão. */
+.uh-card { transition: border-color 320ms ease; }
+.uh-card:hover, .uh-card:focus-visible, .uh-card:active { border-color: var(--uh-vermelhao); }
+.uh-card .uh-card-capa { transition: filter var(--uh-duracao-rapida) ease, transform 450ms var(--uh-curva-suave); }
+.uh-card:hover .uh-card-capa,
+.uh-card:focus-visible .uh-card-capa,
+.uh-card:active .uh-card-capa { transform: scale(1.03); }
+
 @media (prefers-reduced-motion: reduce) {
   .uh-hero-canvas { transition: none; }
   [data-animar="true"] .uh-reveal { opacity: 1; transform: none; transition: none; }
   .uh-enso::before, .uh-card .uh-card-ideograma, .uh-card .uh-card-capa { transition: none; }
+  .uh-selo, .uh-deriva, [data-primeira="true"] .uh-linha > span { animation: none; }
+  [data-animar="true"] .uh-cascata { opacity: 1; transform: none; transition: none; }
+  .uh-card { transition: none; }
+  .uh-card:hover .uh-card-capa,
+  .uh-card:focus-visible .uh-card-capa,
+  .uh-card:active .uh-card-capa { transform: none; }
 }
