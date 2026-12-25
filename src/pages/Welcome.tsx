@@ -100,7 +100,7 @@ export default function Welcome() {
 
   return (
     <main ref={paginaRef} className="min-h-screen overflow-hidden bg-universo-fundo text-slate-100">
-      <section className="relative flex min-h-[calc(100svh-4rem)] items-end overflow-hidden px-[7%] pb-20 pt-32">
+      <section className="relative flex min-h-[calc(100svh-4rem)] items-end overflow-hidden px-[7%] pb-14 pt-24 sm:pb-20 sm:pt-32">
         <div className="uh-hero-fundo absolute inset-0" aria-hidden="true" />
         {/* Arte wuxia é o fundo; o shader de estrelas brigava com a pintura a tinta e saiu do hero. */}
         <span className="uh-ideograma uh-deriva right-[2%] top-10 text-[16rem] sm:text-[24rem]" aria-hidden="true">書</span>
@@ -109,7 +109,7 @@ export default function Welcome() {
             <span className="inline-block h-px w-10 bg-[#e8422e]" aria-hidden="true" />
             Capítulo I — O limiar
           </p>
-          <h1 className="mt-6 text-6xl font-black sm:text-8xl" data-primeira={primeiraVisita ? "true" : undefined}>
+          <h1 className="mt-5 text-5xl font-black sm:mt-6 sm:text-8xl" data-primeira={primeiraVisita ? "true" : undefined}>
             <span className="uh-linha"><span>Encontre seu próximo</span></span>
             <span className="uh-linha"><span className="uh-mito" style={{ "--uh-linha-atraso": "140ms" } as React.CSSProperties}>universo.</span></span>
           </h1>
@@ -117,7 +117,7 @@ export default function Welcome() {
             Leia, publique e construa um pavilhão que conte quem você é. Cada história é uma página nova no pergaminho.
           </p>
           {destaque ? (
-            <div className="mt-10 max-w-xl border-t border-white/20 pt-6">
+            <div className="mt-8 max-w-xl border-t border-white/20 pt-5 sm:mt-10 sm:pt-6">
               <p className="uh-eyebrow text-slate-300">História da semana</p>
               <Link to={`/story/${destaque.id}`} className="mt-2 block text-2xl font-extrabold leading-snug text-slate-100 underline decoration-[#e8422e] decoration-2 underline-offset-4 sm:text-3xl">
                 {destaque.title}
@@ -146,7 +146,7 @@ export default function Welcome() {
               <Link to="/home" className="font-bold text-slate-100 underline decoration-[#e8422e] decoration-2 underline-offset-4">Explorar o arquivo</Link>
             </div>
           )}
-          <div className="mt-16 grid max-w-xl grid-cols-3 gap-6 border-t border-white/15 pt-6 text-left">
+          <div className="mt-10 grid max-w-xl grid-cols-3 gap-6 border-t border-white/15 pt-6 text-left sm:mt-16">
             <Mini icon={<BookOpen />} value={totalStories} label={totalStories === 1 ? "história" : "histórias"} />
             <Mini icon={<Feather />} value={totalCapitulos} label={totalCapitulos === 1 ? "capítulo" : "capítulos"} />
             <Mini icon={<Sparkles />} value={totalAutores} label={totalAutores === 1 ? "autor" : "autores"} />
