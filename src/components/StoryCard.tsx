@@ -12,6 +12,10 @@ interface StoryCardProps {
   /** Posição na lista: vira numeral serifado itálico na calha. */
   indice?: number;
   genero?: string | null;
+  /** Gancho de desejo (plano de crescimento): substitui a sinopse no card. */
+  gancho?: string | null;
+  /** Tropes curtos exibidos sob o gancho. */
+  tropes?: string[] | null;
   onClick: () => void;
 }
 
@@ -23,7 +27,7 @@ interface StoryCardProps {
  * (aberto/publicado) surge em vermelhão; no toque ele não aparece,
  * para não parecer erro de carregamento.
  */
-const StoryCard: React.FC<StoryCardProps> = ({ title, description, image, origin, ageRating, indice, genero, onClick }) => {
+const StoryCard: React.FC<StoryCardProps> = ({ title, description, image, origin, ageRating, indice, genero, gancho, tropes, onClick }) => {
   return (
     <article
       className="uh-card group relative cursor-pointer border-b border-white/15 pb-6 text-left"
@@ -61,9 +65,14 @@ const StoryCard: React.FC<StoryCardProps> = ({ title, description, image, origin
           <h3 className="mt-2 line-clamp-2 text-xl font-extrabold text-slate-100">
             {title}
           </h3>
-          <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">
-            {description}
+          <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-400">
+            {gancho || description}
           </p>
+          {tropes?.length ? (
+            <p className="mt-3 text-[11px] font-semibold uppercase tracking-widest text-slate-500">
+              {tropes.join(" · ")}
+            </p>
+          ) : null}
         </div>
       </div>
     </article>

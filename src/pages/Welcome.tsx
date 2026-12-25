@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import StoryCard from "../components/StoryCard";
 import useReveal from "../hooks/useReveal";
 import useStories from "../hooks/useStories";
+import { HISTORIA_DA_SEMANA_ID, ganchoDaHistoria } from "../data/ganchos";
 
 export default function Welcome() {
   const { stories, totalStories, loading, error } = useStories();
@@ -12,6 +13,10 @@ export default function Welcome() {
   const totalCapitulos = stories.reduce((soma, story) => soma + story.chapters.length, 0);
   const totalAutores = new Set(stories.map((story) => story.author)).size;
   const navigate = useNavigate();
+  // História da semana (plano de crescimento H1): o hero vende uma
+  // história e um desejo, não a plataforma. Fallback: primeira do arquivo.
+  const destaque = stories.find((story) => story.id === HISTORIA_DA_SEMANA_ID) ?? stories[0];
+  const ganchoDestaque = destaque ? ganchoDaHistoria(destaque.id) : undefined;
   const paginaRef = useReveal<HTMLElement>();
   const heroConteudoRef = useRef<HTMLDivElement>(null);
   const gradeRef = useRef<HTMLDivElement>(null);
@@ -111,17 +116,36 @@ export default function Welcome() {
           <p className="mt-6 max-w-xl bg-gradient-to-r from-[#12140f]/85 via-[#12140f]/60 to-transparent px-4 py-3 text-lg leading-8 text-slate-100 [text-shadow:0_1px_12px_rgba(18,20,15,0.9)]">
             Leia, publique e construa um pavilhão que conte quem você é. Cada história é uma página nova no pergaminho.
           </p>
-          <div className="mt-10 flex items-center gap-6">
-            <Link to="/home" className="uh-enso" aria-label="Explorar histórias">
-              <ArrowRight size={22} />
-            </Link>
-            <div className="flex flex-col gap-2">
-              <Link to="/home" className="font-bold text-slate-100 underline decoration-[#e8422e] decoration-2 underline-offset-4">Explorar o arquivo</Link>
-              <Link to="/login" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-slate-100">
-                <Feather size={15} />Criar meu pavilhão
+          {destaque ? (
+            <div className="mt-10 max-w-xl border-t border-white/20 pt-6">
+              <p className="uh-eyebrow text-slate-300">História da semana</p>
+              <Link to={`/story/${destaque.id}`} className="mt-2 block text-2xl font-extrabold leading-snug text-slate-100 underline decoration-[#e8422e] decoration-2 underline-offset-4 sm:text-3xl">
+                {destaque.title}
               </Link>
+              <p className="mt-3 leading-7 text-slate-200 [text-shadow:0_1px_12px_rgba(18,20,15,0.9)]">
+                {ganchoDestaque?.gancho ?? destaque.description}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <Link
+                  to={`/story/${destaque.id}/chapter/1`}
+                  className="inline-flex items-center gap-2 bg-[#e8422e] px-6 py-3.5 font-bold text-white transition hover:bg-[#c93420] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8422e]"
+                >
+                  <BookOpen size={18} />Ler o capítulo 1
+                </Link>
+                <Link to="/home" className="font-bold text-slate-100 underline decoration-[#e8422e] decoration-2 underline-offset-4">Explorar o arquivo</Link>
+              </div>
+              <p className="mt-4 text-sm text-slate-300">
+                Leia sem criar conta · {destaque.chapters.length} capítulos publicados · capítulo novo toda segunda
+              </p>
             </div>
-          </div>
+          ) : (
+            <div className="mt-10 flex items-center gap-6">
+              <Link to="/home" className="uh-enso" aria-label="Explorar histórias">
+                <ArrowRight size={22} />
+              </Link>
+              <Link to="/home" className="font-bold text-slate-100 underline decoration-[#e8422e] decoration-2 underline-offset-4">Explorar o arquivo</Link>
+            </div>
+          )}
           <div className="mt-16 grid max-w-xl grid-cols-3 gap-6 border-t border-white/15 pt-6 text-left">
             <Mini icon={<BookOpen />} value={totalStories} label={totalStories === 1 ? "história" : "histórias"} />
             <Mini icon={<Feather />} value={totalCapitulos} label={totalCapitulos === 1 ? "capítulo" : "capítulos"} />
@@ -158,11 +182,12 @@ export default function Welcome() {
                     image={story.image}
                     storyId={story.id}
                     origin={story.origin} ageRating={story.ageRating}
+                    gancho={ganchoDaHistoria(story.id)?.gancho}
+                    tropes={ganchoDaHistoria(story.id)?.tropes}
                     onClick={() => navigate(`/story/${story.id}`)}
                   />
                   <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
-                    {story.chapters.length} {story.chapters.length === 1 ? "capítulo" : "capítulos"}
-                    {story.tags?.length ? ` · ${story.tags.slice(0, 3).join(" · ")}` : ""}
+                    {story.chapters.length} {story.chapters.length === 1 ? "capítulo" : "capítulos"} · novo toda segunda
                   </p>
                 </div>
               ))}
