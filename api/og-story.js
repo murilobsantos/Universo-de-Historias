@@ -44,9 +44,9 @@ module.exports = async (req, res) => {
     if (id && mongoose.isValidObjectId(id)) {
       await connectDatabase();
       const story = await Story.findById(id)
-        .select('title description image status')
+        .select('title description image status hidden')
         .lean();
-      if (story && story.status === 'published') {
+      if (story && story.status === 'published' && !story.hidden) {
         title = `${story.title} · Universo de Histórias`;
         if (story.description) description = story.description.slice(0, 200);
         if (story.image) {

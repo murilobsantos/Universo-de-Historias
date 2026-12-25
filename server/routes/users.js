@@ -4,6 +4,8 @@ const User = require('../models/User');
 const Story = require('../models/Story');
 const { auth, optionalAuth, requireRole } = require('../middleware/auth');
 const gamification = require('../gamification');
+const { isModerator } = require('../utils/moderation');
+const { buildAuthorExport, buildBackup, renderAuthorMarkdown } = require('../utils/exportData');
 
 const catalog = {
   'theme:nebula': { cost: 35, name: 'Observatório celeste' },
@@ -34,10 +36,10 @@ router.get('/profile', auth, async (req, res) => {
 // alternar continua em POST /stories/:id/favorite)
 router.get('/me/favorites', auth, async (req, res) => {
   try {
-    const stories = await Story.find({ favorites: req.user._id, status: 'published' })
+    const stories = await Story.find({ favorites: req.user._id, status: 'published', hidden: { $ne: true } })
       .populate('author', 'username profile.avatar')
       .sort({ createdAt: -1 })
-      .select('title description image author genres tags ratings popularity chapters origin createdAt updatedAt');
+      .select('title description image author genres tags ratings popularity chapters origin ageRating hidden createdAt updatedAt');
 
     res.json({ stories: stories.map(story => story.getPreview()) });
   } catch (error) {
@@ -51,28 +53,42 @@ router.get('/me/favorites', auth, async (req, res) => {
 // despublicadas saem da lista sem quebrar a ordem de leitura.
 router.get('/me/recent-reads', auth, async (req, res) => {
   try {
+    // Um capítulo por história (o mais recente): dados antigos podem ter
+    // vários capítulos da mesma obra na lista.
+    const seenStories = new Set();
     const recentReads = (req.user.economy?.recentReads || [])
       .filter(item => mongoose.Types.ObjectId.isValid(item.storyId))
+      .filter(item => {
+        if (seenStories.has(String(item.storyId))) return false;
+        seenStories.add(String(item.storyId));
+        return true;
+      })
       .slice(0, 6);
     if (!recentReads.length) return res.json({ recentReads: [] });
 
     const stories = await Story.find({
       _id: { $in: recentReads.map(item => item.storyId) },
-      status: 'published'
+      status: 'published',
+      hidden: { $ne: true }
     }).select('title image chapters');
 
     const byId = new Map(stories.map(story => [String(story._id), story]));
     const enriched = recentReads.flatMap(item => {
       const story = byId.get(String(item.storyId));
       if (!story) return [];
-      const chapter = story.chapters.find(c => String(c.id) === String(item.chapterId));
+      const chapterIndex = story.chapters.findIndex(c => String(c.id) === String(item.chapterId));
+      const chapter = chapterIndex >= 0 ? story.chapters[chapterIndex] : undefined;
       return [{
         storyId: String(item.storyId),
         chapterId: String(item.chapterId),
         readAt: item.readAt,
         title: story.title,
         image: story.image || '',
-        chapterTitle: chapter?.title || ''
+        chapterTitle: chapter?.title || '',
+        // Posição na obra ("capítulo 3 de 8"); sem % de scroll — o
+        // registro de leitura guarda capítulo, não rolagem.
+        chapterNumber: chapterIndex >= 0 ? chapterIndex + 1 : null,
+        chapterCount: story.chapters.length
       }];
     });
 
@@ -80,6 +96,59 @@ router.get('/me/recent-reads', auth, async (req, res) => {
   } catch (error) {
     console.error('Erro ao buscar leituras recentes:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Exportação do autor: download das próprias histórias (todos os status,
+// capítulos completos) em JSON ou Markdown. Só dados do próprio usuário —
+// comentários/curtidas/favoritos de terceiros ficam fora (exportData.js).
+router.get('/me/export', auth, async (req, res) => {
+  const format = String(req.query.format || 'json').toLowerCase();
+  if (format !== 'json' && format !== 'md') {
+    return res.status(400).json({ message: 'Formato inválido: use format=json ou format=md' });
+  }
+  try {
+    const stories = await Story.find({ author: req.user._id }).sort({ createdAt: 1 });
+    const exportData = buildAuthorExport({ user: req.user, stories });
+    const stamp = exportData.meta.generatedAt.slice(0, 10);
+    const safeName = String(req.user.username).replace(/[^a-zA-Z0-9_-]/g, '') || 'autor';
+    res.set('Cache-Control', 'no-store');
+    res.set(
+      'Content-Disposition',
+      `attachment; filename="universo-historias-${safeName}-${stamp}.${format}"`,
+    );
+    if (format === 'md') {
+      res.type('text/markdown; charset=utf-8');
+      return res.send(renderAuthorMarkdown(exportData));
+    }
+    return res.json(exportData);
+  } catch (error) {
+    console.error('Erro ao exportar histórias:', error);
+    return res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Backup completo (usuários + histórias) para o operador, consumido por
+// scripts/backup.mjs. Mesmo critério de acesso do GET /api/stats: admin
+// ou a conta editorial do projeto. Nunca inclui senhas/hashes nem tokens
+// de recuperação (exportData.js); ver docs/BACKUP.md.
+router.get('/admin/backup', auth, async (req, res) => {
+  if (req.user.role !== 'admin' && req.user.username !== 'universo_editorial') {
+    return res.status(403).json({ message: 'Permissão insuficiente' });
+  }
+  try {
+    const [users, stories] = await Promise.all([
+      User.find({}).select('-password -resetPasswordTokenHash -resetPasswordExpires'),
+      Story.find({}).sort({ createdAt: 1 }),
+    ]);
+    const backup = buildBackup({ users, stories, source: 'api-admin-backup' });
+    const stamp = backup.meta.generatedAt.slice(0, 10);
+    res.set('Cache-Control', 'no-store');
+    res.set('Content-Disposition', `attachment; filename="universo-backup-${stamp}.json"`);
+    return res.json(backup);
+  } catch (error) {
+    console.error('Erro ao gerar backup:', error);
+    return res.status(500).json({ message: 'Erro interno do servidor' });
   }
 });
 
@@ -198,6 +267,10 @@ router.get('/:id/stories', optionalAuth, async (req, res) => {
     if (status !== 'all') {
       query.status = status;
     }
+    const isOwner = req.user && String(req.user._id) === String(req.params.id);
+    if (!isOwner && !isModerator(req.user)) {
+      query.hidden = { $ne: true };
+    }
 
     const safeLimit = Math.min(Math.max(parseInt(limit, 10) || 10, 1), 50);
     const safePage = Math.max(parseInt(page, 10) || 1, 1);
@@ -205,7 +278,7 @@ router.get('/:id/stories', optionalAuth, async (req, res) => {
       .sort({ createdAt: -1 })
       .limit(safeLimit)
       .skip((safePage - 1) * safeLimit)
-      .select('title description image genres tags ratings popularity chapters origin createdAt updatedAt status');
+      .select('title description image genres tags ratings popularity chapters origin ageRating hidden createdAt updatedAt status');
 
     const total = await Story.countDocuments(query);
 
@@ -276,7 +349,7 @@ router.get('/:id/stats', async (req, res) => {
 
     // Calcular estatísticas baseadas nas histórias
     const storiesStats = await Story.aggregate([
-      { $match: { author: user._id, status: 'published' } },
+      { $match: { author: user._id, status: 'published', hidden: { $ne: true } } },
       {
         $group: {
           _id: null,

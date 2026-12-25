@@ -107,7 +107,7 @@ function SearchResults() {
                   description={story.description}
                   image={story.image}
                   storyId={story.id}
-                  origin={story.origin}
+                  origin={story.origin} ageRating={story.ageRating}
                   onClick={() => navigate(`/story/${story.id}`)}
                 />
               )) : (

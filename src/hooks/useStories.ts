@@ -33,7 +33,9 @@ const fetchStories = async (): Promise<{ stories: Story[]; total: number }> => {
     comments: Array.isArray(story.comments) ? story.comments : [],
     // A listagem envia `popularity` (nao `views`): usar views zerava a ordenacao.
     popularity: typeof story.popularity === 'number' ? story.popularity : (typeof story.views === 'number' ? story.views : 0),
-    origin: story.origin === 'ai' ? 'ai' : 'human'
+    origin: story.origin === 'ai' ? 'ai' : 'human',
+    ageRating: ['12', '14', '16', '18'].includes(story.ageRating) ? story.ageRating : 'Livre',
+    hidden: Boolean(story.hidden)
   }));
 
   const total = typeof data.pagination?.total === 'number' ? data.pagination.total : mappedStories.length;

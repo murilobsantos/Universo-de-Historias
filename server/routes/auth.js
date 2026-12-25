@@ -81,7 +81,7 @@ function handleAuthError(error, res, context) {
 router.post('/register', async (req, res) => {
   try {
     if (!requireJwtSecret(res)) return;
-    const { username, email, password, role = 'reader' } = req.body || {};
+    const { username, email, password, role = 'reader', ageConfirmed } = req.body || {};
     const normalizedUsername = typeof username === 'string' ? username.trim() : '';
     const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
@@ -96,6 +96,9 @@ router.post('/register', async (req, res) => {
     }
     if (typeof password !== 'string' || password.length < 8) {
       return res.status(400).json({ message: 'A senha precisa ter pelo menos 8 caracteres.' });
+    }
+    if (ageConfirmed !== true) {
+      return res.status(400).json({ message: 'Para criar a conta, confirme que você tem 13 anos ou mais.' });
     }
     if (!['reader', 'author'].includes(role)) {
       return res.status(400).json({ message: 'Papel de usuário inválido.' });
@@ -115,7 +118,7 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    const user = new User({ username: normalizedUsername, email: normalizedEmail, password, role });
+    const user = new User({ username: normalizedUsername, email: normalizedEmail, password, role, ageConfirmedAt: new Date() });
     await user.save();
 
     res.status(201).json({

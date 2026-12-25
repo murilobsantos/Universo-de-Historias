@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Loader2, MessageCircle, Star, Trash2 } from "lucide-react";
 import { API_ENDPOINTS } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
+import ReportButton from "./ReportButton";
 
 // Comentário como vem de GET /stories/:id (comments.user populado) e da
 // resposta de POST /stories/:id/comments. chapterId associa o comentário ao
@@ -233,6 +234,11 @@ export default function ChapterComments({ storyId, chapterId, initialComments }:
                       <span className="text-xs text-slate-500">{formatDate(comment.date)}</span>
                     </div>
                     <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-slate-200">{comment.text}</p>
+                    {user && author.id !== user.id && (
+                      <span className="mt-2 block">
+                        <ReportButton compact targetType="comment" storyId={storyId} commentId={comment._id} />
+                      </span>
+                    )}
                     {canDelete && confirmDeleteId !== comment._id && (
                       <button
                         type="button"

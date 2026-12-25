@@ -5,7 +5,8 @@ const authRoutes = require('../server/routes/auth');
 const storyRoutes = require('../server/routes/stories');
 const userRoutes = require('../server/routes/users');
 const analyticsRoutes = require('../server/routes/analytics');
-const {
+const reportRoutes = require('../server/routes/reports');
+const notificationRoutes = require('../server/routes/notifications');const {
   inspectMongoUri,
   sanitizeMongoError,
   classifyError,
@@ -174,7 +175,8 @@ app.use(async (_req, res, next) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/stories', storyRoutes);
 app.use('/api/users', userRoutes);
-app.use('/api', analyticsRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/notifications', notificationRoutes);app.use('/api', analyticsRoutes);
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ message: 'Rota não encontrada' });

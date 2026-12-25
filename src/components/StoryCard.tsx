@@ -1,5 +1,6 @@
 import React from 'react';
 import OriginBadge from './OriginBadge';
+import { AgeRatingBadge } from './AgeRating';
 
 interface StoryCardProps {
   title: string;
@@ -7,6 +8,7 @@ interface StoryCardProps {
   image: string;
   storyId?: string | number;
   origin?: string | null;
+  ageRating?: string | null;
   /** Posição na lista: vira numeral serifado itálico na calha. */
   indice?: number;
   genero?: string | null;
@@ -21,7 +23,7 @@ interface StoryCardProps {
  * (aberto/publicado) surge em vermelhão; no toque ele não aparece,
  * para não parecer erro de carregamento.
  */
-const StoryCard: React.FC<StoryCardProps> = ({ title, description, image, origin, indice, genero, onClick }) => {
+const StoryCard: React.FC<StoryCardProps> = ({ title, description, image, origin, ageRating, indice, genero, onClick }) => {
   return (
     <article
       className="uh-card group relative cursor-pointer border-b border-white/15 pb-6 text-left"
@@ -53,6 +55,7 @@ const StoryCard: React.FC<StoryCardProps> = ({ title, description, image, origin
               開
             </span>
             <OriginBadge origin={origin} className="absolute left-0 top-3" />
+            <AgeRatingBadge ageRating={ageRating} className="absolute right-0 top-3" />
           </div>
           {genero && <p className="uh-eyebrow mt-5 text-slate-500">{genero}</p>}
           <h3 className="mt-2 line-clamp-2 text-xl font-extrabold text-slate-100">

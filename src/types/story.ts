@@ -31,6 +31,9 @@ export interface Story {
   popularity: number;
   // 'ai' exibe o selo "História de IA"; ausente/'human' é autor humano.
   origin?: 'human' | 'ai';
+  // Classificação etária indicativa; ausente = 'Livre'.
+  ageRating?: 'Livre' | '12' | '14' | '16' | '18';
+  hidden?: boolean;
 }
 
 export interface Author {

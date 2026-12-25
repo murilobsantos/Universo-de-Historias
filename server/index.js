@@ -6,7 +6,8 @@ const authRoutes = require('./routes/auth');
 const storyRoutes = require('./routes/stories');
 const userRoutes = require('./routes/users');
 const analyticsRoutes = require('./routes/analytics');
-
+const reportRoutes = require('./routes/reports');
+const notificationRoutes = require('./routes/notifications');
 dotenv.config();
 
 const app = express();
@@ -60,7 +61,8 @@ mongoose.connect(process.env.MONGODB_URI.trim(), {
 app.use('/api/auth', authRoutes);
 app.use('/api/stories', storyRoutes);
 app.use('/api/users', userRoutes);
-app.use('/api', analyticsRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/notifications', notificationRoutes);app.use('/api', analyticsRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', database: mongoose.connection.readyState === 1 ? 'connected' : 'connecting' });

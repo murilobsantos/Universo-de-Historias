@@ -3,8 +3,13 @@ const ALLOWED_GENRES = Object.freeze([
   'Aventura', 'Terror', 'Drama', 'Suspense'
 ]);
 
+const AGE_RATINGS = Object.freeze(['Livre', '12', '14', '16', '18']);
+
 function validateStoryPayload(payload = {}) {
   const { title, description, chapters, genres = [] } = payload;
+  if (payload.ageRating !== undefined && !AGE_RATINGS.includes(payload.ageRating)) {
+    return 'Classificação etária inválida. Escolha Livre, 12, 14, 16 ou 18.';
+  }
   if (typeof title !== 'string' || !title.trim()) return 'O título é obrigatório';
   // Rascunho pode estar incompleto: só título (e gêneros válidos) é exigido.
   // Publicar continua exigindo sinopse e capítulo com conteúdo.
@@ -29,4 +34,4 @@ function validateStoryPayload(payload = {}) {
   return null;
 }
 
-module.exports = { ALLOWED_GENRES, validateStoryPayload };
+module.exports = { ALLOWED_GENRES, AGE_RATINGS, validateStoryPayload };

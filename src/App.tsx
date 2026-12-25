@@ -22,6 +22,7 @@ const SearchResults = lazy(() => import('./pages/SearchResults'));
 const Favorites = lazy(() => import('./pages/Favorites'));
 const About = lazy(() => import('./pages/About'));
 const TermsAndPrivacy = lazy(() => import('./pages/TermsAndPrivacy'));
+const AdminReports = lazy(() => import('./pages/AdminReports'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Support = lazy(() => import('./pages/Support'));
 const Founders = lazy(() => import('./pages/Founders'));
@@ -40,6 +41,10 @@ const PAGE_TITLES: Record<string, string> = {
   '/favorites': 'Favoritos · Universo de Histórias',
   '/about': 'Sobre · Universo de Histórias',
   '/terms': 'Termos e privacidade · Universo de Histórias',
+  '/regras': 'Regras de publicação · Universo de Histórias',
+  '/termos': 'Termos de uso · Universo de Histórias',
+  '/privacidade': 'Privacidade · Universo de Histórias',
+  '/admin/denuncias': 'Moderação — denúncias · Universo de Histórias',
   '/contact': 'Contato · Universo de Histórias',
   '/support': 'Apoiar o projeto · Universo de Histórias',
   '/founders': 'Fundadores · Universo de Histórias',
@@ -111,6 +116,10 @@ function App() {
             <Route path="/favorites" element={<Favorites />} />
             <Route path="/about" element={<About />} />
             <Route path="/terms" element={<TermsAndPrivacy />} />
+            <Route path="/regras" element={<TermsAndPrivacy pagina="regras" />} />
+            <Route path="/termos" element={<TermsAndPrivacy pagina="termos" />} />
+            <Route path="/privacidade" element={<TermsAndPrivacy pagina="privacidade" />} />
+            <Route path="/admin/denuncias" element={<AdminReports />} />
             <Route path="/contact" element={<Contact />} />
           <Route path="/support" element={<Support />} />
           <Route path="/founders" element={<Founders />} />

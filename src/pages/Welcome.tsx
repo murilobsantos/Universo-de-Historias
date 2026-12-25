@@ -157,7 +157,7 @@ export default function Welcome() {
                     description={story.description}
                     image={story.image}
                     storyId={story.id}
-                    origin={story.origin}
+                    origin={story.origin} ageRating={story.ageRating}
                     onClick={() => navigate(`/story/${story.id}`)}
                   />
                   <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-slate-500">

@@ -5,7 +5,8 @@ const { auth, optionalAuth, requireRole } = require('../middleware/auth');
 const { validateStoryPayload } = require('../validation/storyPayload');
 const gamification = require('../gamification');
 const { resolveOriginForCreate, resolveOriginForUpdate, originFilter } = require('../validation/storyOrigin');
-
+const { isModerator } = require('../utils/moderation');
+const { notifyNewChapters } = require('../utils/notifications');
 const router = express.Router();
 
 // Obter todas as histórias (com paginação e filtros)
@@ -22,7 +23,8 @@ router.get('/', optionalAuth, async (req, res) => {
       origin
     } = req.query;
 
-    const query = { status: 'published' };
+    // Ocultada pela moderação não aparece em listagem pública nenhuma.
+    const query = { status: 'published', hidden: { $ne: true } };
 
     // Separação humano × IA (?origin=human|ai); sem o parâmetro, tudo junto.
     const byOrigin = originFilter(origin);
@@ -53,7 +55,7 @@ router.get('/', optionalAuth, async (req, res) => {
       .sort(sortOptions[sort] || sortOptions.popularity)
       .limit(safeLimit)
       .skip((safePage - 1) * safeLimit)
-      .select('title description image author genres tags ratings popularity chapters origin createdAt updatedAt');
+      .select('title description image author genres tags ratings popularity chapters origin ageRating hidden createdAt updatedAt');
 
     const total = await Story.countDocuments(query);
 
@@ -80,7 +82,8 @@ router.get('/:id', optionalAuth, async (req, res) => {
       .populate('comments.user', 'username profile.avatar');
 
     const isOwner = req.user && story && story.author._id.toString() === req.user._id.toString();
-    if (!story || (story.status !== 'published' && !isOwner && req.user?.role !== 'admin')) {
+    const canSeeHidden = isOwner || isModerator(req.user);
+    if (!story || ((story.status !== 'published' || story.hidden) && !canSeeHidden)) {
       return res.status(404).json({ message: 'História não encontrada' });
     }
 
@@ -94,7 +97,13 @@ router.get('/:id', optionalAuth, async (req, res) => {
 
     // Obra antiga sem o campo é humana; normaliza só na resposta.
     const payload = story.toObject();
+    delete payload.notifiedChapterIds;
     if (payload.origin !== 'ai') payload.origin = 'human';
+    if (!['12', '14', '16', '18'].includes(payload.ageRating)) payload.ageRating = 'Livre';
+    // Comentário ocultado pela moderação só aparece para a moderação.
+    if (!isModerator(req.user)) {
+      payload.comments = (payload.comments || []).filter((comment) => !comment.hidden);
+    }
     res.json(payload);
   } catch (error) {
     console.error('Erro ao buscar história:', error);
@@ -104,8 +113,9 @@ router.get('/:id', optionalAuth, async (req, res) => {
 
 router.get('/:id/chapters/:chapterId', optionalAuth, async (req, res) => {
   try {
-    const story = await Story.findById(req.params.id).select('author status chapters');
-    if (!story || (story.status !== 'published' && (!req.user || story.author.toString() !== req.user._id.toString()))) {
+    const story = await Story.findById(req.params.id).select('author status hidden chapters');
+    const isOwner = req.user && story && story.author.toString() === req.user._id.toString();
+    if (!story || ((story.status !== 'published' || story.hidden) && !isOwner && !isModerator(req.user))) {
       return res.status(404).json({ message: 'História não encontrada' });
     }
 
@@ -121,9 +131,9 @@ router.post('/:id/chapters/:chapterId/read', auth, async (req, res) => {
   try {
   // A obra/capítulo precisa existir e estar publicada: sem isso, ids
   // inventados viravam moedas/XP infinitos.
-  const story = await Story.findById(req.params.id).select('author status chapters').catch(() => null);
+  const story = await Story.findById(req.params.id).select('author status hidden chapters').catch(() => null);
   const chapterExists = story?.chapters.some((chapter) => chapter.id === Number(req.params.chapterId));
-  if (!story || !chapterExists || (story.status !== 'published' && story.author.toString() !== req.user._id.toString())) {
+  if (!story || !chapterExists || ((story.status !== 'published' || story.hidden) && story.author.toString() !== req.user._id.toString())) {
     return res.status(404).json({ message: 'Capítulo não encontrado' });
   }
   const key = `${req.params.id}:${req.params.chapterId}`;
@@ -145,7 +155,7 @@ router.post('/:id/chapters/:chapterId/read', auth, async (req, res) => {
       if (economy.readChapters.length >= 10) gamification.grantBadge(req.user, 'leitor-assiduo', newBadges);
     }
   }
-  const existingRead = economy.recentReads?.filter((item) => item.storyId !== String(req.params.id) || item.chapterId !== String(req.params.chapterId)) || [];
+  const existingRead = economy.recentReads?.filter((item) => item.storyId !== String(req.params.id)) || [];
   economy.recentReads = [{ storyId: String(req.params.id), chapterId: String(req.params.chapterId), readAt: new Date() }, ...existingRead].slice(0, 6);
   req.user.economy = economy;
   await req.user.save();
@@ -166,7 +176,7 @@ router.post('/:id/chapters/:chapterId/read', auth, async (req, res) => {
 // Criar nova história (apenas autores)
 router.post('/', auth, requireRole(['author', 'admin']), async (req, res) => {
   try {
-    const { title, description, chapters = [], genres = [], tags = [], image, status = 'draft' } = req.body;
+    const { title, description, chapters = [], genres = [], tags = [], image, status = 'draft', ageRating = 'Livre' } = req.body;
     const validationError = validateStoryPayload(req.body);
     if (validationError) return res.status(400).json({ message: validationError });
     // Origem: omitida = humana; 'ai' é autodeclaração do autor
@@ -183,7 +193,8 @@ router.post('/', auth, requireRole(['author', 'admin']), async (req, res) => {
       image,
       status: status === 'published' ? 'published' : 'draft',
       origin,
-      author: req.user._id
+      ageRating,
+      notifiedChapterIds: status === 'published' ? chapters.map((chapter) => chapter.id) : [],      author: req.user._id
     });
 
     await story.save();
@@ -219,7 +230,7 @@ router.put('/:id', auth, async (req, res) => {
     }
 
     // Allowlist: nunca aceitar author/views/likes/favorites/ratings do cliente.
-    const allowed = ['title', 'description', 'chapters', 'genres', 'tags', 'image', 'status'];
+    const allowed = ['title', 'description', 'chapters', 'genres', 'tags', 'image', 'status', 'ageRating'];
     const updates = {};
     for (const field of allowed) {
       if (req.body[field] !== undefined) updates[field] = req.body[field];
@@ -238,7 +249,25 @@ router.put('/:id', auth, async (req, res) => {
     const merged = { ...story.toObject(), ...updates };
     const validationError = validateStoryPayload(merged);
     if (validationError) return res.status(400).json({ message: validationError });
+    const prevStatus = story.status;
+    const prevChapterIds = (story.chapters || []).map((chapter) => chapter.id);
     Object.assign(story, updates);
+    // Capítulo novo = capítulo ainda não anunciado numa obra publicada.
+    // Obra antiga publicada sem notifiedChapterIds: os capítulos que já
+    // existiam contam como anunciados (nada de avisar o catálogo inteiro
+    // na primeira edição). Capítulo adicionado em rascunho é anunciado
+    // quando a obra sai do rascunho; republicar sem capítulo novo, não.
+    let newChapters = [];
+    if (story.status === 'published') {
+      const announced = story.notifiedChapterIds?.length
+        ? story.notifiedChapterIds
+        : (prevStatus === 'published' ? prevChapterIds : []);
+      newChapters = story.chapters.filter((chapter) => !announced.includes(chapter.id));
+      story.notifiedChapterIds = [...new Set([
+        ...announced,
+        ...newChapters.map((chapter) => chapter.id)
+      ])];
+    }
     await story.save();
 
     // Publicar (ou adicionar capítulo a obra já publicada) recompensa o
@@ -252,6 +281,16 @@ router.put('/:id', auth, async (req, res) => {
       if (author) {
         gains = gamification.awardPublication(author, story);
         await author.save();
+      }
+    }
+
+    // Aviso de capítulo novo para quem favoritou (in-app; e-mail só com
+    // Resend configurado). Falha no aviso não derruba a publicação.
+    if (newChapters.length) {
+      try {
+        await notifyNewChapters(story, newChapters);
+      } catch (notifyError) {
+        console.error('Falha ao avisar capítulo novo:', notifyError);
       }
     }
 
@@ -331,7 +370,7 @@ router.post('/:id/comments', auth, async (req, res) => {
 
     const story = await Story.findById(req.params.id);
 
-    if (!story || (story.status !== 'published' && story.author.toString() !== req.user._id.toString() && req.user.role !== 'admin')) {
+    if (!story || ((story.status !== 'published' || story.hidden) && story.author.toString() !== req.user._id.toString() && !isModerator(req.user))) {
       return res.status(404).json({ message: 'História não encontrada' });
     }
 
@@ -442,7 +481,7 @@ router.post('/:id/like', auth, async (req, res) => {
   try {
     const story = await Story.findById(req.params.id);
 
-    if (!story) {
+    if (!story || (story.hidden && story.author.toString() !== req.user._id.toString() && !isModerator(req.user))) {
       return res.status(404).json({ message: 'História não encontrada' });
     }
 
@@ -474,7 +513,7 @@ router.post('/:id/favorite', auth, async (req, res) => {
   try {
     const story = await Story.findById(req.params.id);
 
-    if (!story) {
+    if (!story || (story.hidden && story.author.toString() !== req.user._id.toString() && !isModerator(req.user))) {
       return res.status(404).json({ message: 'História não encontrada' });
     }
 

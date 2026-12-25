@@ -80,6 +80,9 @@ const userSchema = new mongoose.Schema({
       default: []
     }
   },
+  // Confirmação de idade mínima feita no cadastro (checkbox); não
+  // guardamos data de nascimento. Contas antigas não têm o campo.
+  ageConfirmedAt: { type: Date },
   resetPasswordTokenHash: { type: String, select: false },
   resetPasswordExpires: { type: Date, select: false },
   isActive: {

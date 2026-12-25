@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { Award, BookOpen, Check, ChevronRight, Edit3, Eye, Feather, Library, Loader2, Palette, Quote, Save, Sparkles, Star, Trophy, UserCheck, UserPlus, Users, X } from "lucide-react";
+import { Award, BookOpen, Check, ChevronRight, Download, Edit3, Eye, Feather, Library, Loader2, Palette, Quote, Save, Sparkles, Star, Trophy, UserCheck, UserPlus, Users, X } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import observatoryTheme from "../assets/profile-themes/observatorio-celeste.webp";
 import { API_ENDPOINTS } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
 import OriginBadge from "../components/OriginBadge";
+import { AgeRatingBadge } from "../components/AgeRating";
 import BadgeIcon from "../components/BadgeIcon";
 import { badgeById, badgeCatalog, maxSelectedBadges, type Gamification } from "../gamification";
 
 type ProfileData = { _id: string; username: string; email?: string; role: "author" | "reader"; profile?: { avatar?: string; bio?: string; backgroundImage?: string; title?: string; favoriteQuote?: { text?: string; source?: string }; selectedBadges?: string[]; badges?: string[]; showcases?: string[]; followers?: ({ _id: string } | string)[]; following?: ({ _id: string } | string)[]; equipped?: { theme?: string; frame?: string; showcase?: string; banner?: string } }; stats?: { storiesRead?: number; storiesCreated?: number; totalReads?: number }; gamification?: Gamification; economy?: { coins?: number; recentReads?: { storyId: string; chapterId: string; readAt: string }[] }; createdAt?: string };
-type StoryPreview = { _id: string; title: string; description: string; image?: string; chapters?: { id: number }[]; views?: number; origin?: string };
+type StoryPreview = { _id: string; title: string; description: string; image?: string; chapters?: { id: number }[]; views?: number; origin?: string; ageRating?: string };
 
 const safeDataUrl = (value?: string) => value?.startsWith("data:") ? value : "";
 // Nomes de exibição dos cosméticos (ids internos nunca aparecem na tela;
@@ -43,6 +44,8 @@ export default function Profile() {
   const [followersCount, setFollowersCount] = useState(0);
   const [followingCount, setFollowingCount] = useState(0);
   const [isFollowing, setIsFollowing] = useState(false);
+  const [exportBusy, setExportBusy] = useState<"" | "json" | "md">("");
+  const [exportFeedback, setExportFeedback] = useState("");
   const [followBusy, setFollowBusy] = useState(false);
   const [followFeedback, setFollowFeedback] = useState("");
 
@@ -123,6 +126,26 @@ export default function Profile() {
     } catch { setFollowFeedback("Não foi possível atualizar. Tente de novo."); }
     finally { setFollowBusy(false); }
   };
+  // Exportação das próprias histórias (JSON/Markdown): a rota autenticada
+  // só devolve obras do dono da sessão, com capítulos completos.
+  const exportStories = async (format: "json" | "md") => {
+    const token = localStorage.getItem("token");
+    if (!token || exportBusy) return;
+    setExportBusy(format); setExportFeedback("");
+    try {
+      const response = await fetch(API_ENDPOINTS.MY_EXPORT(format), { headers: { Authorization: `Bearer ${token}` } });
+      if (!response.ok) throw new Error();
+      const blob = await response.blob();
+      const disposition = response.headers.get("Content-Disposition") || "";
+      const filename = disposition.match(/filename="([^"]+)"/)?.[1] || `universo-historias.${format}`;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url; link.download = filename; link.click();
+      URL.revokeObjectURL(url);
+      setExportFeedback("Arquivo baixado. Guarde onde quiser — suas histórias são suas.");
+    } catch { setExportFeedback("Não foi possível exportar agora. Tente de novo."); }
+    finally { setExportBusy(""); }
+  };
   if (loading) return <div className="grid min-h-screen place-items-center bg-universo-fundo text-slate-300"><Loader2 className="animate-spin" /></div>;
   if (!profile) return <div className="grid min-h-screen place-items-center bg-universo-fundo text-slate-200">{feedback || "Perfil não encontrado."}</div>;
 
@@ -136,10 +159,10 @@ export default function Profile() {
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-[7%] py-16 lg:grid-cols-[1fr_240px]">
         <section className="space-y-5">
           <div className="border-t border-white/20 pt-6"><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="uh-eyebrow text-slate-300">Atividade literária</h2><span className="text-sm text-slate-300">{xpTotal} XP · nível {level}{xpToNextLevel !== undefined ? ` · faltam ${xpToNextLevel} XP para o nível ${level + 1}` : ""}</span></div><div className="mt-4 h-2 overflow-hidden bg-black/35"><div className="h-full bg-[#e8422e]" style={{ width: `${Math.min(100, Math.max(0, xpProgress))}%` }} /></div><p className="mt-3 text-sm text-slate-400">Leia capítulos inéditos (+10 XP e <b className="text-amber-200">5 moedas</b>), comente (+5 XP) e publique capítulos (+25 XP e <b className="text-amber-200">10 moedas</b>) para evoluir e desbloquear conquistas.</p></div>
-          <Showcase title={showcase === "showcase:featured" ? "Pavilhão em destaque" : isAuthor ? "Obras em destaque" : "Estante de leitura"} icon={<BookOpen size={17}/>}><div className="space-y-3">{stories.length ? stories.map((story) => <Link key={story._id} to={`/story/${story._id}`} className="group flex gap-4 border-b border-white/15 py-4 transition hover:border-[#e8422e]/60"><div className="grid h-16 w-12 shrink-0 place-items-center overflow-hidden bg-slate-900 text-xs font-black">{story.image ? <img className="h-full w-full object-cover" src={story.image} alt="" /> : "UH"}</div><div className="min-w-0"><h3 className="flex flex-wrap items-center gap-2 truncate font-bold group-hover:text-slate-100">{story.title}<OriginBadge origin={story.origin} /></h3><p className="mt-1 line-clamp-2 text-sm text-slate-400">{story.description}</p></div><ChevronRight className="ml-auto self-center text-slate-600" size={18}/></Link>) : <Empty owner={isOwner} author={isAuthor} />}</div></Showcase>
+          <Showcase title={showcase === "showcase:featured" ? "Pavilhão em destaque" : isAuthor ? "Obras em destaque" : "Estante de leitura"} icon={<BookOpen size={17}/>}><div className="space-y-3">{stories.length ? stories.map((story) => <Link key={story._id} to={`/story/${story._id}`} className="group flex gap-4 border-b border-white/15 py-4 transition hover:border-[#e8422e]/60"><div className="grid h-16 w-12 shrink-0 place-items-center overflow-hidden bg-slate-900 text-xs font-black">{story.image ? <img className="h-full w-full object-cover" src={story.image} alt="" /> : "UH"}</div><div className="min-w-0"><h3 className="flex flex-wrap items-center gap-2 truncate font-bold group-hover:text-slate-100">{story.title}<OriginBadge origin={story.origin} /><AgeRatingBadge ageRating={story.ageRating} /></h3><p className="mt-1 line-clamp-2 text-sm text-slate-400">{story.description}</p></div><ChevronRight className="ml-auto self-center text-slate-600" size={18}/></Link>) : <Empty owner={isOwner} author={isAuthor} />}</div></Showcase>
           <div className="grid gap-5 md:grid-cols-2"><Showcase title="Citação favorita" icon={<Quote size={17}/>}><blockquote className="min-h-28 border-l-2 border-[#e8422e] py-1 pl-5 font-serif text-lg italic leading-8 text-slate-200">{profile.profile?.favoriteQuote?.text ? <>“{profile.profile.favoriteQuote.text}”<footer className="mt-3 text-xs font-bold text-teal-200">— {profile.profile.favoriteQuote.source || "Pavilhão pessoal"}</footer></> : <span className="text-slate-400">Uma frase marcante pode ficar guardada aqui.</span>}</blockquote></Showcase><Showcase title="Conquistas" icon={<Trophy size={17}/>}><div className="grid grid-cols-4 gap-3">{(badges.length ? badges.map((id) => badgeById(id)).filter(Boolean) : badgeCatalog.slice(0, 4)).map((badge) => { const earned = badges.includes(badge!.id); return <div key={badge!.id} title={badge!.description} className={`grid aspect-square place-items-center border-t p-2 text-center text-xs font-bold ${earned ? "border-[#e8422e]/60 text-slate-100" : "border-white/25 text-slate-300 opacity-80"}`}><BadgeIcon badge={badge!} size={44} /><span>{badge!.name}</span></div>; })}</div><p className="mt-3 text-sm text-slate-300">{earnedBadges.length} de {badgeCatalog.length} conquistas desbloqueadas.{isOwner && earnedBadges.length > 0 ? ` Em "Editar perfil" você escolhe até ${maxSelectedBadges} para exibir aqui.` : ""}</p></Showcase></div>
         </section>
-        <aside className="space-y-10"><div className="border-t border-white/20 pt-6"><p className="uh-eyebrow text-slate-300">Resumo</p><p className="mt-3 text-sm leading-6 text-slate-300">{profile.profile?.bio || "Este pavilhão ainda está recebendo suas primeiras páginas."}</p><div className="mt-5 space-y-3 text-sm"><Stat label="Capítulos lidos" value={profile.stats?.storiesRead || 0} icon={<Library size={16}/>}/><Stat label="Obras" value={profile.stats?.storiesCreated || stories.length} icon={<Feather size={16}/>}/><Stat label="Leituras recebidas" value={profile.stats?.totalReads || 0} icon={<Eye size={16}/>}/><Stat label="Seguidores" value={followersCount} icon={<Users size={16}/>}/><Stat label="Seguindo" value={followingCount} icon={<UserPlus size={16}/>}/></div></div><div className="border-t border-[#e8422e]/50 pt-6"><div className="flex items-center gap-2 font-bold text-amber-100"><Palette size={16}/>Camadas equipadas</div><p className="mt-2 text-sm leading-6 text-slate-300">Sua foto e banner continuam pessoais. Tema, moldura e pavilhão atuam por cima sem apagar sua identidade.</p><ul className="mt-3 space-y-1.5 text-sm text-amber-100"><li><Check size={12} className="mr-1 inline"/>Tema: {cosmeticName(theme)}</li><li><Check size={12} className="mr-1 inline"/>Moldura: {cosmeticName(frame)}</li><li><Check size={12} className="mr-1 inline"/>Pavilhão: {cosmeticName(showcase)}</li>{profile.profile?.equipped?.banner && <li><Check size={12} className="mr-1 inline"/>Banner: {cosmeticName(profile.profile.equipped.banner)}</li>}</ul>{isOwner && <Link to="/customization" className="mt-4 inline-flex w-full items-center justify-center gap-2 border border-white/15 px-3 py-2 text-sm font-bold transition hover:bg-amber-600"><Sparkles size={15}/>Loja de pontos</Link>}</div></aside>
+        <aside className="space-y-10"><div className="border-t border-white/20 pt-6"><p className="uh-eyebrow text-slate-300">Resumo</p><p className="mt-3 text-sm leading-6 text-slate-300">{profile.profile?.bio || "Este pavilhão ainda está recebendo suas primeiras páginas."}</p><div className="mt-5 space-y-3 text-sm"><Stat label="Capítulos lidos" value={profile.stats?.storiesRead || 0} icon={<Library size={16}/>}/><Stat label="Obras" value={profile.stats?.storiesCreated || stories.length} icon={<Feather size={16}/>}/><Stat label="Leituras recebidas" value={profile.stats?.totalReads || 0} icon={<Eye size={16}/>}/><Stat label="Seguidores" value={followersCount} icon={<Users size={16}/>}/><Stat label="Seguindo" value={followingCount} icon={<UserPlus size={16}/>}/></div></div><div className="border-t border-[#e8422e]/50 pt-6"><div className="flex items-center gap-2 font-bold text-amber-100"><Palette size={16}/>Camadas equipadas</div><p className="mt-2 text-sm leading-6 text-slate-300">Sua foto e banner continuam pessoais. Tema, moldura e pavilhão atuam por cima sem apagar sua identidade.</p><ul className="mt-3 space-y-1.5 text-sm text-amber-100"><li><Check size={12} className="mr-1 inline"/>Tema: {cosmeticName(theme)}</li><li><Check size={12} className="mr-1 inline"/>Moldura: {cosmeticName(frame)}</li><li><Check size={12} className="mr-1 inline"/>Pavilhão: {cosmeticName(showcase)}</li>{profile.profile?.equipped?.banner && <li><Check size={12} className="mr-1 inline"/>Banner: {cosmeticName(profile.profile.equipped.banner)}</li>}</ul>{isOwner && <Link to="/customization" className="mt-4 inline-flex w-full items-center justify-center gap-2 border border-white/15 px-3 py-2 text-sm font-bold transition hover:bg-amber-600"><Sparkles size={15}/>Loja de pontos</Link>}</div>{isOwner && <div className="border-t border-white/20 pt-6"><div className="flex items-center gap-2 font-bold text-amber-100"><Download size={16}/>Arquivo pessoal</div><p className="mt-2 text-sm leading-6 text-slate-300">Baixe todas as suas histórias — publicadas e rascunhos, com os capítulos completos — para guardar fora da plataforma.</p><div className="mt-4 grid grid-cols-2 gap-2"><button onClick={() => void exportStories("md")} disabled={Boolean(exportBusy)} className="inline-flex items-center justify-center gap-2 border border-white/15 px-3 py-2 text-sm font-bold transition hover:bg-amber-600 disabled:opacity-50"><Download size={15}/>{exportBusy === "md" ? "Gerando..." : "Markdown"}</button><button onClick={() => void exportStories("json")} disabled={Boolean(exportBusy)} className="inline-flex items-center justify-center gap-2 border border-white/15 px-3 py-2 text-sm font-bold transition hover:bg-amber-600 disabled:opacity-50"><Download size={15}/>{exportBusy === "json" ? "Gerando..." : "JSON"}</button></div>{exportFeedback && <p className="mt-3 text-xs leading-5 text-slate-300">{exportFeedback}</p>}</div>}</aside>
       </div>
     </div></div>
     {editing && (

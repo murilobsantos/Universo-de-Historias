@@ -3,9 +3,11 @@ import { ArrowLeft, Eye, Plus, Save, Trash2 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import CoverField from "../components/CoverField";
 import OriginField from "../components/OriginField";
+import { AgeRatingField, normalizeAgeRating, type AgeRating } from "../components/AgeRating";
 import type { StoryOrigin } from "../components/OriginBadge";
 import { API_ENDPOINTS } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
+import { clearLocalDraft, formatSavedTime, loadLocalDraft, useDraftAutosave } from "../hooks/useDraftAutosave";
 
 type StoryStatus = "draft" | "published" | "archived";
 type Draft = {
@@ -17,6 +19,8 @@ type Draft = {
   chapters: { id: number; title: string; content: string }[];
   status: StoryStatus;
   origin: StoryOrigin;
+  ageRating: AgeRating;
+  hidden?: boolean;
 };
 
 const genres = ["Fantasia", "Aventura", "Ficção Científica", "Suspense", "Mistério", "Romance", "Terror", "Drama"];
@@ -25,7 +29,7 @@ const STATUS_LABEL: Record<StoryStatus, string> = { draft: "封 Selada (rascunho
 export default function EditStory() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [savedStatus, setSavedStatus] = useState<StoryStatus>("draft");
   // Origem como está salva: se já é IA, o selo está travado (catraca).
@@ -36,6 +40,12 @@ export default function EditStory() {
   const [saving, setSaving] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  // Autosave local: alterações ainda não salvas no servidor ficam neste
+  // aparelho (por autor + obra) e são restauradas ao reabrir o editor.
+  const [serverDraft, setServerDraft] = useState<Draft | null>(null);
+  const [restoreChecked, setRestoreChecked] = useState(false);
+  const [restoredAt, setRestoredAt] = useState<string | null>(null);
+  const localKey = user && id ? `uh-editor-draft:editar:${user.id}:${id}` : null;
 
   useEffect(() => {
     if (!id) return;
@@ -53,12 +63,53 @@ export default function EditStory() {
           chapters: data.chapters || [],
           status,
           origin: data.origin === "ai" ? "ai" : "human",
+          ageRating: normalizeAgeRating(data.ageRating),
+          hidden: Boolean(data.hidden),
+        });
+        setServerDraft({
+          title: data.title || "",
+          description: data.description || "",
+          image: data.image || "",
+          genres: data.genres || [],
+          tags: data.tags || [],
+          chapters: data.chapters || [],
+          status,
+          origin: data.origin === "ai" ? "ai" : "human",
         });
         setSavedStatus(status);
         setSavedOrigin(data.origin === "ai" ? "ai" : "human");
       })
       .catch(() => setLoadError("Não foi possível abrir esta obra para edição. Confira se você entrou como o autor dela e se a história ainda existe."));
   }, [id]);
+
+  // Ao abrir: se há alterações locais diferentes da versão do servidor,
+  // elas voltam para a tela (com aviso e opção de descartar).
+  useEffect(() => {
+    if (!serverDraft || restoreChecked || authLoading) return;
+    if (localKey) {
+      const stored = loadLocalDraft<Draft>(localKey);
+      const data = stored?.data;
+      if (stored && data && typeof data.title === "string" && Array.isArray(data.chapters)
+        && JSON.stringify(data) !== JSON.stringify(serverDraft)) {
+        setDraft(data);
+        setRestoredAt(stored.savedAt);
+      }
+    }
+    setRestoreChecked(true);
+  }, [serverDraft, restoreChecked, authLoading, localKey]);
+
+  const autosavedAt = useDraftAutosave<Draft>(
+    localKey || "uh-editor-draft:desligado",
+    draft || serverDraft || { title: "", description: "", image: "", genres: [], tags: [], chapters: [], status: "draft", origin: "human" },
+    Boolean(localKey && draft && restoreChecked),
+    serverDraft || { title: "", description: "", image: "", genres: [], tags: [], chapters: [], status: "draft", origin: "human" }
+  );
+
+  const discardLocalDraft = () => {
+    if (localKey) clearLocalDraft(localKey);
+    if (serverDraft) setDraft(serverDraft);
+    setRestoredAt(null);
+  };
 
   const showMessage = (text: string, kind: "error" | "success" = "error") => {
     setMessage(text);
@@ -86,6 +137,9 @@ export default function EditStory() {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.message || "Não foi possível salvar. Verifique se você é o autor da obra.");
+      if (localKey) clearLocalDraft(localKey);
+      setServerDraft(draft);
+      setRestoredAt(null);
       setSavedStatus(draft.status);
       setSavedOrigin(draft.origin);
       if (draft.status === "published") {
@@ -114,6 +168,7 @@ export default function EditStory() {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.message || "Não foi possível excluir a história.");
+      if (localKey) clearLocalDraft(localKey);
       navigate(user ? `/profile/author/${user.id}` : "/nova");
     } catch (error) {
       showMessage(error instanceof Error ? error.message : "Não foi possível excluir a história.");
@@ -157,7 +212,7 @@ export default function EditStory() {
         </Link>
         <p className="mt-6 text-xs font-bold tracking-[.22em] text-teal-300">OFICINA DO ARTESÃO</p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <div><p className="uh-eyebrow flex items-center gap-4 text-slate-300"><span className="inline-block h-px w-10 bg-[#e8422e]" aria-hidden="true" />Oficina do artesão</p><h1 className="mt-3 text-5xl font-black leading-[0.95]">Editar <span className="uh-mito">história.</span></h1></div>
+          <div><p className="uh-eyebrow flex items-center gap-4 text-slate-300"><span className="inline-block h-px w-10 bg-[#e8422e]" aria-hidden="true" />Oficina do artesão</p><h1 className="mt-3 text-4xl font-black leading-[0.95] sm:text-5xl">Editar <span className="uh-mito">história.</span></h1></div>
           <span className={`rounded-full border px-3 py-1 text-xs font-bold ${savedStatus === "published" ? "border-emerald-300/40 bg-emerald-300/10 text-emerald-200" : "border-amber-300/40 bg-amber-300/10 text-amber-200"}`}>
             {STATUS_LABEL[savedStatus]}
           </span>
@@ -167,6 +222,16 @@ export default function EditStory() {
             </Link>
           )}
         </div>
+
+        {restoredAt && (
+          <p className="mt-6 border-l-2 border-[#e8422e] px-4 py-2 text-sm leading-6 text-slate-300">
+            Alterações não salvas foram restauradas deste aparelho (salvas às {formatSavedTime(restoredAt)}).
+            Elas só valem no servidor depois de salvar.{" "}
+            <button type="button" onClick={discardLocalDraft} className="font-bold underline decoration-[#e8422e] decoration-2 underline-offset-4">
+              Descartar e voltar à versão salva
+            </button>
+          </p>
+        )}
 
         <div className="mt-8 space-y-5 border-t border-white/15 pt-8">
           <Field label="Título">
@@ -184,7 +249,7 @@ export default function EditStory() {
                   type="button"
                   aria-pressed={draft.genres.includes(genre)}
                   onClick={() => setDraft({ ...draft, genres: draft.genres.includes(genre) ? draft.genres.filter((item) => item !== genre) : [...draft.genres, genre] })}
-                  className={`rounded-full border px-3 py-1.5 text-sm ${draft.genres.includes(genre) ? "border-teal-300/50 bg-teal-300/10 text-teal-100" : "border-white/10 text-slate-400"}`}
+                  className={`min-h-[44px] rounded-full border px-4 py-2 text-sm ${draft.genres.includes(genre) ? "border-teal-300/50 bg-teal-300/10 text-teal-100" : "border-white/10 text-slate-400"}`}
                 >
                   {genre}
                 </button>
@@ -192,6 +257,8 @@ export default function EditStory() {
             </div>
           </Field>
           <OriginField value={draft.origin} locked={savedOrigin === "ai"} onChange={(origin) => setDraft({ ...draft, origin })} />
+          <AgeRatingField value={draft.ageRating} onChange={(ageRating) => setDraft({ ...draft, ageRating })} />
+          {draft.hidden && <p className="border-l-2 border-[#e8422e] px-4 py-2 text-sm leading-6 text-slate-300">Esta obra foi <strong>ocultada pela moderação</strong> e não aparece para leitores. Você pode continuar editando; para pedir revisão, fale com a gente pelo <Link to="/contact" className="font-bold underline decoration-[#e8422e] decoration-2 underline-offset-4">contato</Link>.</p>}
           <Field label="Tags (separadas por vírgula)">
             <input
               className="input"
@@ -234,16 +301,16 @@ export default function EditStory() {
         <section className="mt-6 space-y-4">
           <h2 className="text-2xl font-black">Capítulos</h2>
           {draft.chapters.map((chapter, index) => (
-            <article key={chapter.id} className="rounded-2xl border border-white/10 bg-universo-superficie p-5">
+            <article key={chapter.id} className="rounded-2xl border border-white/10 bg-universo-superficie p-4 sm:p-5">
               <div className="flex justify-between gap-4">
-                <input className="input font-bold" value={chapter.title} aria-label={`Título do capítulo ${index + 1}`} onChange={(e) => updateChapter(index, "title", e.target.value)} />
+                <input className="input min-w-0 flex-1 font-bold" value={chapter.title} aria-label={`Título do capítulo ${index + 1}`} onChange={(e) => updateChapter(index, "title", e.target.value)} />
                 <button
                   type="button"
                   disabled={draft.chapters.length === 1}
                   onClick={() => setDraft({ ...draft, chapters: draft.chapters.filter((_, item) => item !== index) })}
                   aria-label={`Excluir capítulo ${index + 1}`}
                   title={draft.chapters.length === 1 ? "A história precisa de ao menos um capítulo" : "Excluir capítulo (vale ao salvar)"}
-                  className="shrink-0 rounded-xl p-3 text-rose-300 hover:bg-rose-500/10 disabled:opacity-30"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-rose-300 hover:bg-rose-500/10 disabled:opacity-30"
                 >
                   <Trash2 size={18} />
                 </button>
@@ -254,7 +321,7 @@ export default function EditStory() {
           <button
             type="button"
             onClick={() => setDraft({ ...draft, chapters: [...draft.chapters, { id: Math.max(0, ...draft.chapters.map((chapter) => chapter.id)) + 1, title: `Capítulo ${draft.chapters.length + 1}`, content: "" }] })}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm font-bold hover:border-teal-300/50"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm font-bold hover:border-teal-300/50 sm:w-auto"
           >
             <Plus size={16} /> Adicionar capítulo
           </button>
@@ -262,7 +329,8 @@ export default function EditStory() {
         </section>
 
         {message && <p className={`mt-5 text-sm ${messageKind === "success" ? "text-emerald-300" : "text-rose-300"}`}>{message}</p>}
-        <button onClick={save} disabled={saving || deleting} className="mt-7 inline-flex items-center gap-2 rounded-xl bg-amber-600 px-5 py-3 text-sm font-bold hover:bg-amber-500 disabled:opacity-60">
+        {autosavedAt && JSON.stringify(draft) !== JSON.stringify(serverDraft) && <p aria-live="polite" className="mt-3 text-xs text-slate-500">Rascunho salvo às {formatSavedTime(autosavedAt)} neste aparelho.</p>}
+        <button onClick={save} disabled={saving || deleting} className="mt-7 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-3.5 text-sm font-bold hover:bg-amber-500 disabled:opacity-60 sm:w-auto">
           <Save size={17} /> {saveLabel}
         </button>
 

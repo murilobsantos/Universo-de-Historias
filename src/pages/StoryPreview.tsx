@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, Loader2, Share2 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { API_ENDPOINTS } from "../services/api";
 import OriginBadge from "../components/OriginBadge";
+import { AgeRatingBadge } from "../components/AgeRating";
 
 // Página de prévia (/previa/:id): destino dos anúncios estilo WebNovel.
 // Mostra o começo do primeiro capítulo, corta no gancho e chama para a
@@ -15,6 +16,7 @@ type PreviewData = {
   description: string;
   image?: string;
   origin?: string;
+  ageRating?: string;
   author?: { _id: string; username: string };
   genres?: string[];
   chapters?: { id: number; title: string; content?: string }[];
@@ -87,6 +89,7 @@ export default function StoryPreview() {
         <p className="uh-eyebrow flex items-center gap-4 text-slate-300"><span className="inline-block h-px w-10 bg-[#e8422e]" aria-hidden="true" />Prévia — o limiar da obra</p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <OriginBadge origin={story.origin} />
+          <AgeRatingBadge ageRating={story.ageRating} />
           {story.genres?.map((genre) => (
             <span key={genre} className="rounded-full border border-teal-300/20 bg-teal-300/10 px-3 py-1 text-xs font-bold text-teal-100">
               {genre}

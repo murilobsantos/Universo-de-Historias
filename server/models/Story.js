@@ -43,6 +43,12 @@ const commentSchema = new mongoose.Schema({
     min: 1,
     max: 5
   },
+  // Ocultado pela moderação (denúncia): some da leitura pública e da
+  // média de avaliação, mas continua no banco para revisão/reexibição.
+  hidden: {
+    type: Boolean,
+    default: false
+  },
   date: {
     type: Date,
     default: Date.now
@@ -107,6 +113,19 @@ const storySchema = new mongoose.Schema({
     enum: ['human', 'ai'],
     default: 'human'
   },
+  // Classificação etária indicativa declarada pelo autor. Obra antiga
+  // sem o campo é exibida como 'Livre' (normalização nas respostas).
+  ageRating: {
+    type: String,
+    enum: ['Livre', '12', '14', '16', '18'],
+    default: 'Livre'
+  },
+  // Ocultada pela moderação (denúncia): fora de listagens e da leitura
+  // pública; autor e moderação continuam vendo. Só a moderação muda.
+  hidden: {
+    type: Boolean,
+    default: false
+  },
   views: {
     type: Number,
     default: 0
@@ -118,7 +137,13 @@ const storySchema = new mongoose.Schema({
   favorites: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
-  }]
+  }],
+  // Capítulos já anunciados a quem favoritou (aviso de capítulo novo).
+  // Evita reavisar em edição/republicação e cobre o capítulo adicionado
+  // ainda em rascunho: ele só é anunciado quando a obra é publicada.
+  // Obra antiga publicada sem o campo é inicializada na primeira edição
+  // (ver PUT /stories/:id), sem avisar os capítulos que já existiam.
+  notifiedChapterIds: [{ type: Number }]
 }, {
   timestamps: true
 });
@@ -133,7 +158,7 @@ storySchema.index({ origin: 1 });
 
 // Método para calcular rating médio
 storySchema.methods.updateAverageRating = function() {
-  const chapterComments = this.comments.filter(c => c.paragraphIndex === -1 && c.rating);
+  const chapterComments = this.comments.filter(c => c.paragraphIndex === -1 && c.rating && !c.hidden);
   if (chapterComments.length === 0) {
     this.ratings.average = 0;
     this.ratings.count = 0;
@@ -165,6 +190,8 @@ storySchema.methods.getPreview = function() {
     status: this.status,
     // Obra antiga sem o campo é humana (ver default do schema).
     origin: this.origin === 'ai' ? 'ai' : 'human',
+    ageRating: ['12', '14', '16', '18'].includes(this.ageRating) ? this.ageRating : 'Livre',
+    hidden: Boolean(this.hidden),
     createdAt: this.createdAt,
     updatedAt: this.updatedAt
   };

@@ -5,7 +5,7 @@ interface User {
   id: string;
   name: string;
   email: string;
-  role: 'reader' | 'author';
+  role: 'reader' | 'author' | 'admin';
   profile: { avatar: string; bio: string };
   stats: { storiesRead: number; storiesCreated: number };
 }
@@ -28,7 +28,7 @@ export interface AuthResult {
 interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => Promise<AuthResult>;
-  register: (name: string, email: string, password: string, role: 'reader' | 'author') => Promise<AuthResult>;
+  register: (name: string, email: string, password: string, role: 'reader' | 'author', ageConfirmed: boolean) => Promise<AuthResult>;
   requestPasswordReset: (email: string) => Promise<AuthResult>;
   resetPassword: (token: string, password: string) => Promise<AuthResult>;
   logout: () => void;
@@ -112,9 +112,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const register = async (name: string, email: string, password: string, role: 'reader' | 'author'): Promise<AuthResult> => {
+  const register = async (name: string, email: string, password: string, role: 'reader' | 'author', ageConfirmed: boolean): Promise<AuthResult> => {
     try {
-      const { ok, status, data } = await postJson(API_ENDPOINTS.REGISTER, { username: name, email, password, role });
+      const { ok, status, data } = await postJson(API_ENDPOINTS.REGISTER, { username: name, email, password, role, ageConfirmed });
       if (ok) return acceptSession(data);
       return { success: false, message: failureMessage(status, data, 'Não foi possível criar sua conta.') };
     } catch {

@@ -26,3 +26,8 @@ id_ed25519
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Backup local e credencial editorial (nunca commitar)
+backups/
+universo-backup-*.json
+.seed-credentials

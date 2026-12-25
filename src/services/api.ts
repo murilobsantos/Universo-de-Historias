@@ -15,6 +15,7 @@ export const API_ENDPOINTS = {
   UPDATE_PROFILE: `${API_BASE_URL}/api/users/profile`,
   MY_FAVORITES: `${API_BASE_URL}/api/users/me/favorites`,
   MY_RECENT_READS: `${API_BASE_URL}/api/users/me/recent-reads`,
+  MY_EXPORT: (format: "json" | "md") => `${API_BASE_URL}/api/users/me/export?format=${format}`,
   FOLLOW_USER: (id: string) => `${API_BASE_URL}/api/users/${id}/follow`,
 
   // Stories
@@ -22,6 +23,12 @@ export const API_ENDPOINTS = {
   STORY_BY_ID: (id: string) => `${API_BASE_URL}/api/stories/${id}`,
   FAVORITE_STORY: (id: string) => `${API_BASE_URL}/api/stories/${id}/favorite`,
 
+  // Denúncias e moderação
+  REPORTS: `${API_BASE_URL}/api/reports`,
+  // Notifications (aviso de capítulo novo para quem favoritou)
+  NOTIFICATIONS: `${API_BASE_URL}/api/notifications`,
+  NOTIFICATION_READ: (id: string) => `${API_BASE_URL}/api/notifications/${id}/read`,
+  NOTIFICATIONS_READ_ALL: `${API_BASE_URL}/api/notifications/read-all`,
   // Health
   HEALTH: `${API_BASE_URL}/api/health`,
 };

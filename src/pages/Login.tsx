@@ -23,6 +23,7 @@ export default function Login() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [feedbackOk, setFeedbackOk] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -53,6 +54,9 @@ export default function Login() {
     if (mode === "register" && !acceptedTerms) {
       return fail("Para criar a conta, aceite os Termos e a Política de Privacidade.");
     }
+    if (mode === "register" && !ageConfirmed) {
+      return fail("Para criar a conta, confirme que você tem 13 anos ou mais.");
+    }
 
     setSubmitting(true);
     try {
@@ -62,7 +66,7 @@ export default function Login() {
         return;
       }
       if (mode === "register") {
-        const result = await register(name.trim(), email.trim(), password, role);
+        const result = await register(name.trim(), email.trim(), password, role, ageConfirmed);
         if (!result.success) fail(result.message || "Não foi possível criar sua conta.");
         return;
       }
@@ -130,7 +134,8 @@ export default function Login() {
               {mode !== "forgot" && <label className="block text-sm font-medium text-[#3a3c33]">{mode === "reset" ? "Nova senha" : "Senha"}<div className="relative mt-2"><LockKeyhole className="absolute left-4 top-3.5 text-slate-500" size={18}/><input type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={8} className="w-full rounded-xl border border-[#12140f]/20 bg-slate-900/70 py-3 pl-11 pr-12 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20" placeholder="Mínimo de 8 caracteres" required /><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"} className="absolute right-3 top-3 rounded-lg p-0.5 text-[#575b45] hover:text-white">{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div></label>}
               {(mode === "register" || mode === "reset") && <label className="block text-sm font-medium text-[#3a3c33]">Confirmar senha<div className="relative mt-2"><LockKeyhole className="absolute left-4 top-3.5 text-slate-500" size={18}/><input type={showPassword ? "text" : "password"} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" minLength={8} className="w-full rounded-xl border border-[#12140f]/20 bg-slate-900/70 py-3 pl-11 pr-12 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20" placeholder="Repita a senha" required /></div></label>}
               {mode === "login" && <div className="text-right"><button type="button" onClick={() => switchMode("forgot")} className="text-sm font-semibold text-teal-300 hover:text-teal-200">Esqueci minha senha</button></div>}
-              {mode === "register" && <label className="flex items-start gap-3 text-sm text-[#575b45]"><input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} className="mt-1 h-4 w-4 accent-amber-600" /><span>Li e aceito os <Link to="/terms" target="_blank" className="font-semibold text-teal-300 hover:text-teal-200">Termos e a Política de Privacidade</Link>.</span></label>}
+              {mode === "register" && <label className="flex items-start gap-3 text-sm text-[#575b45]"><input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} className="mt-1 h-4 w-4 accent-amber-600" /><span>Li e aceito os <Link to="/termos" target="_blank" className="font-semibold text-teal-300 hover:text-teal-200">Termos de uso</Link>, as <Link to="/regras" target="_blank" className="font-semibold text-teal-300 hover:text-teal-200">Regras de publicação</Link> e a <Link to="/privacidade" target="_blank" className="font-semibold text-teal-300 hover:text-teal-200">Política de Privacidade</Link>.</span></label>}
+              {mode === "register" && <label className="flex items-start gap-3 text-sm text-[#575b45]"><input type="checkbox" checked={ageConfirmed} onChange={(event) => setAgeConfirmed(event.target.checked)} className="mt-1 h-4 w-4 accent-amber-600" /><span>Confirmo que tenho <strong>13 anos ou mais</strong>. Não pedimos nem guardamos sua data de nascimento.</span></label>}
               {feedback && <p role="alert" className={`rounded-xl border px-4 py-3 text-sm ${feedbackOk ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100" : "border-rose-400/30 bg-rose-400/10 text-rose-100"}`}>{feedback}</p>}
               <button disabled={submitting} className="w-full rounded-xl bg-gradient-to-r from-amber-600 to-orange-500 px-4 py-3.5 font-bold text-white shadow-lg shadow-amber-950/50 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60">{submitting ? "Aguarde..." : mode === "login" ? "Entrar no Universo" : mode === "register" ? `Criar conta de ${isAuthor ? "autor" : "leitor"}` : mode === "forgot" ? "Enviar link de recuperação" : "Redefinir senha"}</button>
             </form>
