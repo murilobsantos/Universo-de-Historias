@@ -22,6 +22,16 @@ const queryClient = new QueryClient({
 });
 
 if (typeof window !== "undefined") {
+  // Chunk stale após deploy: aba antiga pede asset que não existe mais.
+  // Recarrega uma vez para pegar o bundle novo; guard com timestamp evita loop.
+  window.addEventListener("vite:preloadError", (event) => {
+    const KEY = "uh-chunk-reload";
+    const last = Number(sessionStorage.getItem(KEY) || 0);
+    if (Date.now() - last < 60_000) return; // já recarregou: deixa o erro aparecer
+    event.preventDefault();
+    sessionStorage.setItem(KEY, String(Date.now()));
+    window.location.reload();
+  });
   // --- Inicializa o Google Analytics ---
   initGA();
   // --- Fim GA ---
