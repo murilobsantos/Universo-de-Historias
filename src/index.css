@@ -330,8 +330,48 @@ input.input:focus, textarea.input:focus {
   .uh-card:hover .uh-card-capa { transform: scale(1.03); }
 }
 
+/* Modal "Editar pavilhão": folha de papel editorial sobre a tinta.
+   Campos como linhas de escrita, foco em fio vermelhão, selo e
+   ideograma fantasma — o mesmo sistema das faixas, sem caixa genérica. */
+@keyframes uh-modal-veu { from { opacity: 0; } to { opacity: 1; } }
+@keyframes uh-modal-folha {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.uh-modal-veu { animation: uh-modal-veu 220ms ease both; }
+.uh-modal-folha { animation: uh-modal-folha 340ms var(--uh-curva-suave) both; }
+
+.uh-campo {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgb(18 20 15 / 0.32);
+  background: transparent;
+  padding: 0.55rem 0.1rem;
+  color: #12140f;
+  outline: none;
+  transition: border-color var(--uh-duracao-rapida) ease;
+}
+.uh-campo::placeholder {
+  font-family: var(--uh-fonte-serifada);
+  font-style: italic;
+  color: #6f6d64;
+}
+.uh-campo:focus { border-bottom-color: var(--uh-vermelhao); }
+/* Textarea pautada: linhas de caderno sob o texto, fio a fio. */
+textarea.uh-campo {
+  line-height: 1.9;
+  background-image: repeating-linear-gradient(
+    transparent, transparent calc(1.9em - 1px),
+    rgb(18 20 15 / 0.14) calc(1.9em - 1px), rgb(18 20 15 / 0.14) 1.9em
+  );
+  background-position: 0 0.35rem;
+  resize: vertical;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .uh-hero-canvas { transition: none; }
+  .uh-modal-veu, .uh-modal-folha { animation: none; }
+  .uh-campo { transition: none; }
   [data-animar="true"] .uh-reveal { opacity: 1; transform: none; transition: none; }
   .uh-enso::before, .uh-card .uh-card-ideograma, .uh-card .uh-card-capa { transition: none; }
   .uh-selo, .uh-deriva, [data-primeira="true"] .uh-linha > span { animation: none; }

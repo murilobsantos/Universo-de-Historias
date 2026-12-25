@@ -142,15 +142,126 @@ export default function Profile() {
         <aside className="space-y-10"><div className="border-t border-white/20 pt-6"><p className="uh-eyebrow text-slate-300">Resumo</p><p className="mt-3 text-sm leading-6 text-slate-300">{profile.profile?.bio || "Este pavilhão ainda está recebendo suas primeiras páginas."}</p><div className="mt-5 space-y-3 text-sm"><Stat label="Capítulos lidos" value={profile.stats?.storiesRead || 0} icon={<Library size={16}/>}/><Stat label="Obras" value={profile.stats?.storiesCreated || stories.length} icon={<Feather size={16}/>}/><Stat label="Leituras recebidas" value={profile.stats?.totalReads || 0} icon={<Eye size={16}/>}/><Stat label="Seguidores" value={followersCount} icon={<Users size={16}/>}/><Stat label="Seguindo" value={followingCount} icon={<UserPlus size={16}/>}/></div></div><div className="border-t border-[#e8422e]/50 pt-6"><div className="flex items-center gap-2 font-bold text-amber-100"><Palette size={16}/>Camadas equipadas</div><p className="mt-2 text-sm leading-6 text-slate-300">Sua foto e banner continuam pessoais. Tema, moldura e pavilhão atuam por cima sem apagar sua identidade.</p><ul className="mt-3 space-y-1.5 text-sm text-amber-100"><li><Check size={12} className="mr-1 inline"/>Tema: {cosmeticName(theme)}</li><li><Check size={12} className="mr-1 inline"/>Moldura: {cosmeticName(frame)}</li><li><Check size={12} className="mr-1 inline"/>Pavilhão: {cosmeticName(showcase)}</li>{profile.profile?.equipped?.banner && <li><Check size={12} className="mr-1 inline"/>Banner: {cosmeticName(profile.profile.equipped.banner)}</li>}</ul>{isOwner && <Link to="/customization" className="mt-4 inline-flex w-full items-center justify-center gap-2 border border-white/15 px-3 py-2 text-sm font-bold transition hover:bg-amber-600"><Sparkles size={15}/>Loja de pontos</Link>}</div></aside>
       </div>
     </div></div>
-    {editing && <div className="fixed inset-0 z-[70] grid place-items-center overflow-y-auto bg-universo-sobreposicao/85 p-4"><div className="my-6 w-full max-w-xl border border-white/10 bg-[#171913] p-6 shadow-2xl"><div className="flex items-center justify-between"><div><p className="text-xs font-bold tracking-widest text-teal-200">IDENTIDADE PESSOAL</p><h2 className="mt-1 text-2xl font-black">Editar pavilhão</h2></div><button onClick={() => setEditing(false)} className="p-2 text-slate-400 hover:text-white"><X/></button></div><p className="mt-3 text-sm text-slate-400">Estes dados nunca substituem os cosméticos equipados: a moldura segue sobre o avatar e o tema continua ao redor dos painéis.</p><div className="mt-5 space-y-4"><Field label="Título de perfil"><input className="input" maxLength={48} value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} placeholder="Ex.: Poeta da madrugada" /></Field><Field label="Bio"><textarea className="input" rows={3} value={draft.bio} onChange={e => setDraft({ ...draft, bio: e.target.value })}/></Field><UploadField label="Avatar pessoal" value={draft.avatar} previewClass="h-16 w-16 rounded-full" onFile={(file) => readFile(file, "avatar")} /><UploadField label="Banner pessoal" value={draft.backgroundImage} previewClass="h-16 w-28" onFile={(file) => readFile(file, "backgroundImage")} /><Field label="Citação favorita"><textarea className="input" rows={2} maxLength={280} value={draft.quote} onChange={e => setDraft({ ...draft, quote: e.target.value })} placeholder="Uma frase de uma obra da plataforma" /></Field><Field label="Origem da citação"><input className="input" maxLength={100} value={draft.quoteSource} onChange={e => setDraft({ ...draft, quoteSource: e.target.value })} placeholder="Título da história" /></Field><Field label={`Conquistas em exibição (até ${maxSelectedBadges})`}><div className="grid grid-cols-2 gap-2">{badgeCatalog.map((badge) => { const earned = earnedBadges.includes(badge.id); const selected = draft.selectedBadges.includes(badge.id); return <button key={badge.id} type="button" disabled={!earned} onClick={() => toggleBadge(badge.id)} title={badge.description} className={`flex items-center gap-2 border p-2 text-left text-xs font-bold transition ${selected ? "border-amber-300/60 bg-amber-300/15 text-amber-100" : "border-white/10 bg-white/5 text-slate-300"} ${earned ? "hover:border-amber-300/40" : "cursor-not-allowed opacity-70"}`}><BadgeIcon badge={badge} size={32} /><span>{badge.name}<span className="block font-normal text-slate-300">{earned ? (selected ? "Em exibição" : "Toque para exibir") : badge.description}</span></span>{selected && <Check size={14} className="ml-auto shrink-0"/>}</button>; })}</div></Field>{feedback && <p className="text-sm text-rose-300">{feedback}</p>}<button onClick={save} disabled={saving} className="inline-flex w-full items-center justify-center gap-2 bg-amber-600 px-4 py-3 font-bold transition hover:bg-amber-500 disabled:opacity-50"><Save size={16}/>{saving ? "Salvando..." : "Salvar perfil"}</button></div></div></div>}
+    {editing && (
+      <div className="uh-modal-veu fixed inset-0 z-[70] grid place-items-center overflow-y-auto bg-universo-sobreposicao/85 p-4">
+        <div className="uh-modal-folha uh-faixa-papel uh-pergaminho relative my-6 w-full max-w-2xl overflow-hidden p-7 sm:p-10">
+          <span className="uh-ideograma -right-4 -top-10 text-[11rem]" aria-hidden="true">書</span>
+          <div className="relative">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="uh-eyebrow flex items-center gap-3 text-[#575b45]">
+                  <span className="inline-block h-px w-8 bg-[#e8422e]" aria-hidden="true" />
+                  Identidade pessoal
+                </p>
+                <h2 className="mt-3 text-4xl font-black sm:text-5xl">
+                  Editar <span className="uh-mito">pavilhão</span>
+                </h2>
+              </div>
+              <div className="flex shrink-0 items-start gap-3">
+                <span className="uh-selo hidden h-9 w-9 text-base font-bold sm:grid" aria-hidden="true">史</span>
+                <button onClick={() => setEditing(false)} aria-label="Fechar" className="p-1.5 text-[#575b45] transition hover:text-[#b02e1e]">
+                  <X />
+                </button>
+              </div>
+            </div>
+            <p className="mt-4 max-w-md text-sm leading-6 text-[#3a3c33]">
+              Estes dados nunca substituem os cosméticos equipados: a moldura segue sobre o avatar e o tema continua ao redor dos painéis.
+            </p>
+
+            <div className="mt-9 space-y-8">
+              <Field label="Título de perfil">
+                <input className="uh-campo" maxLength={48} value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} placeholder="Ex.: Poeta da madrugada" />
+              </Field>
+              <Field label="Bio">
+                <textarea className="uh-campo" rows={3} value={draft.bio} onChange={e => setDraft({ ...draft, bio: e.target.value })} placeholder="Quem escreve neste pavilhão?" />
+              </Field>
+
+              <div className="grid gap-8 border-t border-[#12140f]/15 pt-8 sm:grid-cols-2">
+                <UploadField label="Avatar pessoal" ideograma="像" value={draft.avatar} previewClass="h-20 w-20 rounded-full" onFile={(file) => readFile(file, "avatar")} />
+                <UploadField label="Banner pessoal" ideograma="幅" value={draft.backgroundImage} previewClass="h-20 w-36" onFile={(file) => readFile(file, "backgroundImage")} />
+              </div>
+
+              <div className="space-y-8 border-t border-[#12140f]/15 pt-8">
+                <Field label="Citação favorita">
+                  <textarea className="uh-campo font-serif text-lg italic" rows={2} maxLength={280} value={draft.quote} onChange={e => setDraft({ ...draft, quote: e.target.value })} placeholder="Uma frase de uma obra da plataforma" />
+                </Field>
+                <Field label="Origem da citação">
+                  <input className="uh-campo" maxLength={100} value={draft.quoteSource} onChange={e => setDraft({ ...draft, quoteSource: e.target.value })} placeholder="Título da história" />
+                </Field>
+              </div>
+
+              <div className="border-t border-[#12140f]/15 pt-8">
+                <Field label={`Conquistas em exibição (até ${maxSelectedBadges})`}>
+                  <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+                    {badgeCatalog.map((badge) => {
+                      const earned = earnedBadges.includes(badge.id);
+                      const selected = draft.selectedBadges.includes(badge.id);
+                      return (
+                        <button key={badge.id} type="button" disabled={!earned} onClick={() => toggleBadge(badge.id)} title={badge.description}
+                          className={`flex items-center gap-3 border p-3 text-left text-xs font-bold transition ${selected ? "border-[#e8422e] bg-[#e8422e]/10 text-[#12140f]" : "border-[#12140f]/20 text-[#3a3c33]"} ${earned ? "hover:border-[#e8422e]/70" : "cursor-not-allowed opacity-55"}`}>
+                          <BadgeIcon badge={badge} size={32} />
+                          <span>{badge.name}
+                            <span className="block font-normal text-[#575b45]">{earned ? (selected ? "Em exibição" : "Toque para exibir") : badge.description}</span>
+                          </span>
+                          {selected && <Check size={15} className="ml-auto shrink-0 text-[#b02e1e]" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Field>
+              </div>
+
+              {feedback && <p className="text-sm font-bold text-[#b02e1e]">{feedback}</p>}
+
+              <div className="flex flex-col-reverse gap-3 border-t border-[#12140f]/15 pt-7 sm:flex-row sm:items-center sm:justify-between">
+                <button onClick={() => setEditing(false)} className="px-2 py-2 text-sm font-bold text-[#575b45] transition hover:text-[#b02e1e]">
+                  Voltar sem salvar
+                </button>
+                <button onClick={save} disabled={saving} className="inline-flex items-center justify-center gap-2 bg-[#12140f] px-8 py-3.5 font-bold text-[#f4efe1] transition hover:bg-[#e8422e] disabled:opacity-50">
+                  <Save size={16} />{saving ? "Salvando..." : "Salvar perfil"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
   </main>;
 }
 function Showcase({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) { return <section className="border-t border-white/20 pt-6"><h2 className="uh-eyebrow mb-6 flex items-center gap-3 text-slate-300">{icon}{title}</h2>{children}</section>; }
 function Stat({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) { return <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2 text-slate-400">{icon}{label}</span><b className="uh-numeral text-xl">{value}</b></div>; }
 function Empty({ owner, author }: { owner: boolean; author: boolean }) { return <div className="border border-dashed border-white/15 p-7 text-center text-sm text-slate-500">{author ? "Suas obras publicadas aparecerão neste pavilhão." : "As leituras recentes aparecerão conforme você explorar a comunidade."}{owner && author && <Link to="/nova" className="mx-auto mt-4 flex w-fit items-center gap-2 text-teal-200"><Feather size={15}/>Criar história</Link>}</div>; }
-// Upload no sistema visual: botão de fio fino + prévia, sem o botão
-// nativo "Escolher arquivo" destoando do pavilhão.
-function UploadField({ label, value, previewClass, onFile }: { label: string; value: string; previewClass: string; onFile: (file: File) => void }) {
-  return <div className="text-sm font-bold text-slate-200">{label}<div className="mt-2 flex items-center gap-4">{value ? <img src={value} alt={`Prévia: ${label}`} className={`${previewClass} shrink-0 border border-white/20 object-cover`} /> : <span className={`${previewClass} grid shrink-0 place-items-center border border-dashed border-white/25 text-xs font-normal text-slate-400`}>sem imagem</span>}<label className="inline-flex cursor-pointer items-center gap-2 border border-white/25 px-4 py-2 text-sm font-bold transition hover:border-[#e8422e] hover:text-slate-100"><Edit3 size={15}/>{value ? "Trocar imagem" : "Escolher imagem"}<input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={e => e.target.files?.[0] && onFile(e.target.files[0])} /></label></div></div>;
+// Upload no sistema visual: moldura tracejada com ideograma quando
+// vazio, prévia quando há imagem, botão de fio fino — sem o botão
+// nativo "Escolher arquivo" destoando da folha.
+function UploadField({ label, ideograma, value, previewClass, onFile }: { label: string; ideograma: string; value: string; previewClass: string; onFile: (file: File) => void }) {
+  return (
+    <div>
+      <p className="uh-eyebrow text-[#575b45]">{label}</p>
+      <div className="mt-3 flex items-center gap-4">
+        {value ? (
+          <img src={value} alt={`Prévia: ${label}`} className={`${previewClass} shrink-0 border border-[#12140f]/25 object-cover`} />
+        ) : (
+          <span className={`${previewClass} grid shrink-0 place-items-center border border-dashed border-[#12140f]/35 text-center`}>
+            <span>
+              <span className="block font-serif text-2xl leading-none text-[#12140f]/30" aria-hidden="true">{ideograma}</span>
+              <span className="mt-1 block font-serif text-xs italic text-[#6f6d64]">sem imagem</span>
+            </span>
+          </span>
+        )}
+        <label className="inline-flex cursor-pointer items-center gap-2 border border-[#12140f]/35 px-4 py-2 text-sm font-bold text-[#12140f] transition hover:border-[#e8422e] hover:text-[#b02e1e]">
+          <Edit3 size={15} />{value ? "Trocar imagem" : "Escolher imagem"}
+          <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={e => e.target.files?.[0] && onFile(e.target.files[0])} />
+        </label>
+      </div>
+    </div>
+  );
 }
-function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block text-sm font-bold text-slate-200">{label}<div className="mt-2">{children}</div></label>; }
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="uh-eyebrow text-[#575b45]">{label}</span>
+      <div className="mt-1.5">{children}</div>
+    </label>
+  );
+}
