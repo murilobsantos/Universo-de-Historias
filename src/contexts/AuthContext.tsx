@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { API_ENDPOINTS } from '../services/api';
+import { trackSignupCompleted } from '../visitorAnalytics';
 
 interface User {
   id: string;
@@ -115,7 +116,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const register = async (name: string, email: string, password: string, role: 'reader' | 'author', ageConfirmed: boolean): Promise<AuthResult> => {
     try {
       const { ok, status, data } = await postJson(API_ENDPOINTS.REGISTER, { username: name, email, password, role, ageConfirmed });
-      if (ok) return acceptSession(data);
+      if (ok) {
+        // Funil anônimo: registra que este navegador concluiu um cadastro,
+        // sem vincular o evento à conta criada.
+        trackSignupCompleted();
+        return acceptSession(data);
+      }
       return { success: false, message: failureMessage(status, data, 'Não foi possível criar sua conta.') };
     } catch {
       return { success: false, message: 'Não foi possível falar com o servidor. Confira sua conexão e tente de novo.' };

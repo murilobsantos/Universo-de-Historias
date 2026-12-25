@@ -23,12 +23,14 @@ const Favorites = lazy(() => import('./pages/Favorites'));
 const About = lazy(() => import('./pages/About'));
 const TermsAndPrivacy = lazy(() => import('./pages/TermsAndPrivacy'));
 const AdminReports = lazy(() => import('./pages/AdminReports'));
+const AdminAnalytics = lazy(() => import('./pages/AdminAnalytics'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Support = lazy(() => import('./pages/Support'));
 const Founders = lazy(() => import('./pages/Founders'));
 const Maintenance = lazy(() => import('./pages/Maintenance'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 import Header from './components/Header';
+import { trackPageview } from './visitorAnalytics';
 import Footer from './components/Footer';
 
 const PAGE_TITLES: Record<string, string> = {
@@ -45,6 +47,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/termos': 'Termos de uso · Universo de Histórias',
   '/privacidade': 'Privacidade · Universo de Histórias',
   '/admin/denuncias': 'Moderação — denúncias · Universo de Histórias',
+  '/admin/analytics': 'Funil de leitura · Universo de Histórias',
   '/contact': 'Contato · Universo de Histórias',
   '/support': 'Apoiar o projeto · Universo de Histórias',
   '/founders': 'Fundadores · Universo de Histórias',
@@ -55,25 +58,9 @@ function App() {
   const location = useLocation();
 
   useEffect(() => {
-    // Analytics próprio e anônimo: não bloqueia render, falha em silêncio.
-    try {
-      const payload = JSON.stringify({
-        path: location.pathname,
-        referrer: document.referrer || '',
-      });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon('/api/track', new Blob([payload], { type: 'application/json' }));
-      } else {
-        fetch('/api/track', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: payload,
-          keepalive: true,
-        }).catch(() => {});
-      }
-    } catch {
-      // silencioso por design
-    }
+    // Analytics próprio e anônimo (visitorId aleatório + origem/UTM):
+    // não bloqueia render, falha em silêncio. Ver visitorAnalytics.ts.
+    trackPageview(location.pathname);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -120,6 +107,7 @@ function App() {
             <Route path="/termos" element={<TermsAndPrivacy pagina="termos" />} />
             <Route path="/privacidade" element={<TermsAndPrivacy pagina="privacidade" />} />
             <Route path="/admin/denuncias" element={<AdminReports />} />
+            <Route path="/admin/analytics" element={<AdminAnalytics />} />
             <Route path="/contact" element={<Contact />} />
           <Route path="/support" element={<Support />} />
           <Route path="/founders" element={<Founders />} />

@@ -80,7 +80,9 @@ const PRIVACIDADE: Secao[] = [
     "Denúncias guardam quem denunciou, o motivo e o detalhe enviado, visíveis apenas para a moderação — nunca publicamente.",
   ]],
   ["02", "Analytics anônimo", [
-    "Contamos visitas de forma anônima para saber o que é lido: caminho da página, site de origem, tipo de aparelho e data. Não guardamos IP, impressão digital do navegador nem identificador de usuário nessas contagens.",
+    "Contamos visitas de forma anônima para saber o que é lido e se quem chega volta: caminho da página, site ou campanha de origem (parâmetros UTM do link, quando existem), tipo de aparelho e data. Também registramos, de forma agregada, quantos visitantes abrem uma história, iniciam um capítulo, concluem cadastro e retornam em outro dia.",
+    "Para contar visitantes únicos sem identificar ninguém, o navegador guarda um identificador anônimo de medição: um código aleatório gerado no seu aparelho (localStorage), sem relação com seu nome, e-mail ou conta. Não guardamos IP nem impressão digital do navegador nessas contagens, e o identificador não é usado para publicidade nem compartilhado com terceiros — a finalidade é só estatística, para o projeto saber se está alcançando leitores.",
+    "Se você limpar os dados do navegador, o identificador some e você volta a contar como visitante novo. Apagar a conta não depende dele: ele não sabe quem você é.",
   ]],
   ["03", "Compartilhamento", [
     "Não vendemos nem compartilhamos seus dados pessoais com terceiros, exceto quando exigido por lei ou para operar serviços essenciais (hospedagem, banco de dados e envio de e-mail de recuperação de senha).",
