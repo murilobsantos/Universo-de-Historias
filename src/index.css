@@ -8,6 +8,7 @@
  * Faixas full-bleed de corte seco, cantos retos, fio 1px e vazio.
  */
 :root {
+  color-scheme: dark;
   --uh-papel: #efe9d8;
   --uh-papel-claro: #f3efe2;
   --uh-creme: #f4efe1;
@@ -73,6 +74,13 @@
 }
 
 * { box-sizing: border-box; }
+
+/* Barra de rolagem na tinta do site (a branca nativa destoava). */
+html { scrollbar-color: #3a3c33 #12140f; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #12140f; }
+::-webkit-scrollbar-thumb { background: #3a3c33; border: 2px solid #12140f; }
+::-webkit-scrollbar-thumb:hover { background: #575b45; }
 
 body {
   margin: 0;
@@ -224,13 +232,15 @@ input.input:focus, textarea.input:focus {
   opacity: 0;
   transition: opacity var(--uh-duracao-rapida) ease;
 }
-.uh-card:hover .uh-card-ideograma,
-.uh-card:focus-visible .uh-card-ideograma,
-.uh-card:active .uh-card-ideograma { opacity: 1; }
+.uh-card:focus-visible .uh-card-ideograma { opacity: 1; }
 .uh-card .uh-card-capa { transition: filter var(--uh-duracao-rapida) ease; }
-.uh-card:hover .uh-card-capa,
-.uh-card:focus-visible .uh-card-capa,
-.uh-card:active .uh-card-capa { filter: brightness(0.72) saturate(0.8); }
+.uh-card:focus-visible .uh-card-capa { filter: brightness(0.72) saturate(0.8); }
+/* Hover só onde existe hover de verdade: no toque, o :hover gruda e o
+   ideograma 開 ficava sobre a capa parecendo erro de carregamento. */
+@media (hover: hover) {
+  .uh-card:hover .uh-card-ideograma { opacity: 1; }
+  .uh-card:hover .uh-card-capa { filter: brightness(0.72) saturate(0.8); }
+}
 .uh-card:focus-visible { outline: 2px solid var(--uh-vermelhao); outline-offset: 3px; }
 
 /* Leitura: página de papel claro, corpo serifado. */
@@ -312,11 +322,13 @@ input.input:focus, textarea.input:focus {
 /* Hover do card: capa respira (zoom leve, contida pelo overflow
    hidden existente) e o fio fino acende em vermelhão. */
 .uh-card { transition: border-color 320ms ease; }
-.uh-card:hover, .uh-card:focus-visible, .uh-card:active { border-color: var(--uh-vermelhao); }
+.uh-card:focus-visible { border-color: var(--uh-vermelhao); }
 .uh-card .uh-card-capa { transition: filter var(--uh-duracao-rapida) ease, transform 450ms var(--uh-curva-suave); }
-.uh-card:hover .uh-card-capa,
-.uh-card:focus-visible .uh-card-capa,
-.uh-card:active .uh-card-capa { transform: scale(1.03); }
+.uh-card:focus-visible .uh-card-capa { transform: scale(1.03); }
+@media (hover: hover) {
+  .uh-card:hover { border-color: var(--uh-vermelhao); }
+  .uh-card:hover .uh-card-capa { transform: scale(1.03); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .uh-hero-canvas { transition: none; }
@@ -326,6 +338,5 @@ input.input:focus, textarea.input:focus {
   [data-animar="true"] .uh-cascata { opacity: 1; transform: none; transition: none; }
   .uh-card { transition: none; }
   .uh-card:hover .uh-card-capa,
-  .uh-card:focus-visible .uh-card-capa,
-  .uh-card:active .uh-card-capa { transform: none; }
+  .uh-card:focus-visible .uh-card-capa { transform: none; }
 }

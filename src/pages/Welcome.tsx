@@ -7,6 +7,10 @@ import useStories from "../hooks/useStories";
 
 export default function Welcome() {
   const { stories, totalStories, loading, error } = useStories();
+  // Números reais do arquivo (listagem atual): capítulos somados e
+  // autores distintos, no lugar do "∞ mundos / 1 universo" decorativo.
+  const totalCapitulos = stories.reduce((soma, story) => soma + story.chapters.length, 0);
+  const totalAutores = new Set(stories.map((story) => story.author)).size;
   const navigate = useNavigate();
   const paginaRef = useReveal<HTMLElement>();
   const heroConteudoRef = useRef<HTMLDivElement>(null);
@@ -104,7 +108,7 @@ export default function Welcome() {
             <span className="uh-linha"><span>Encontre seu próximo</span></span>
             <span className="uh-linha"><span className="uh-mito" style={{ "--uh-linha-atraso": "140ms" } as React.CSSProperties}>universo.</span></span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">
+          <p className="mt-6 max-w-xl bg-gradient-to-r from-[#12140f]/85 via-[#12140f]/60 to-transparent px-4 py-3 text-lg leading-8 text-slate-100 [text-shadow:0_1px_12px_rgba(18,20,15,0.9)]">
             Leia, publique e construa um pavilhão que conte quem você é. Cada história é uma página nova no pergaminho.
           </p>
           <div className="mt-10 flex items-center gap-6">
@@ -120,8 +124,8 @@ export default function Welcome() {
           </div>
           <div className="mt-16 grid max-w-xl grid-cols-3 gap-6 border-t border-white/15 pt-6 text-left">
             <Mini icon={<BookOpen />} value={totalStories} label="histórias" />
-            <Mini icon={<Feather />} value="∞" label="mundos" />
-            <Mini icon={<Sparkles />} value="1" label="universo" />
+            <Mini icon={<Feather />} value={totalCapitulos} label="capítulos" />
+            <Mini icon={<Sparkles />} value={totalAutores} label="autores" />
           </div>
         </div>
       </section>

@@ -15,8 +15,11 @@ interface StoryCardProps {
 
 /*
  * Card sem caixa (ver DESIGN.md): capa de canto reto deslocada, numeral
- * serifado na calha, fio fino embaixo. Hover/foco/toque acende: a capa
- * escurece e o ideograma 開 (aberto/publicado) surge em vermelhão.
+ * serifado na calha, fio fino embaixo. Capa em 2/3 (proporção das capas
+ * 512x768) para o título impresso não ser cortado. Hover (só onde há
+ * hover de verdade) ou foco acende: a capa escurece e o ideograma 開
+ * (aberto/publicado) surge em vermelhão; no toque ele não aparece,
+ * para não parecer erro de carregamento.
  */
 const StoryCard: React.FC<StoryCardProps> = ({ title, description, image, origin, indice, genero, onClick }) => {
   return (
@@ -37,10 +40,10 @@ const StoryCard: React.FC<StoryCardProps> = ({ title, description, image, origin
         <div className="min-w-0 flex-1">
           <div className="relative -mr-2 overflow-hidden sm:-mr-4">
             <img
-              src={image || 'https://picsum.photos/seed/default/800/600'}
-              onError={(event) => { event.currentTarget.src = 'https://picsum.photos/seed/default/800/600'; }}
+              src={image || 'https://picsum.photos/seed/default/512/768'}
+              onError={(event) => { event.currentTarget.src = 'https://picsum.photos/seed/default/512/768'; }}
               alt={title}
-              className="uh-card-capa aspect-[4/3] w-full object-cover"
+              className="uh-card-capa aspect-[2/3] w-full object-cover"
               loading="lazy"
             />
             <span
