@@ -45,11 +45,14 @@ router.get('/', optionalAuth, async (req, res) => {
       title: { title: 1 }
     };
 
+    // Teto de pagina: sem isso, ?limit=100000 despeja o catalogo inteiro.
+    const safeLimit = Math.min(Math.max(parseInt(limit, 10) || 12, 1), 50);
+    const safePage = Math.max(parseInt(page, 10) || 1, 1);
     const stories = await Story.find(query)
       .populate('author', 'username profile.avatar')
       .sort(sortOptions[sort] || sortOptions.popularity)
-      .limit(limit * 1)
-      .skip((page - 1) * limit)
+      .limit(safeLimit)
+      .skip((safePage - 1) * safeLimit)
       .select('title description image author genres tags ratings popularity chapters origin createdAt updatedAt');
 
     const total = await Story.countDocuments(query);
@@ -57,10 +60,10 @@ router.get('/', optionalAuth, async (req, res) => {
     res.json({
       stories: stories.map(story => story.getPreview()),
       pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
+        page: safePage,
+        limit: safeLimit,
         total,
-        pages: Math.ceil(total / limit)
+        pages: Math.ceil(total / safeLimit)
       }
     });
   } catch (error) {
@@ -83,8 +86,10 @@ router.get('/:id', optionalAuth, async (req, res) => {
 
     // Incrementar visualizações só em obra publicada e se não for o autor
     if (story.status === 'published' && !isOwner) {
+      // $inc atomico sem tocar updatedAt: save() fazia a obra parecer
+      // atualizada so por ser lida e perdia views simultaneas.
+      await Story.updateOne({ _id: story._id }, { $inc: { views: 1 } }, { timestamps: false });
       story.views += 1;
-      await story.save();
     }
 
     // Obra antiga sem o campo é humana; normaliza só na resposta.
@@ -113,6 +118,7 @@ router.get('/:id/chapters/:chapterId', optionalAuth, async (req, res) => {
 });
 
 router.post('/:id/chapters/:chapterId/read', auth, async (req, res) => {
+  try {
   // A obra/capítulo precisa existir e estar publicada: sem isso, ids
   // inventados viravam moedas/XP infinitos.
   const story = await Story.findById(req.params.id).select('author status chapters').catch(() => null);
@@ -151,6 +157,10 @@ router.post('/:id/chapters/:chapterId/read', auth, async (req, res) => {
     newBadges,
     gamification: gamification.publicGamification(req.user),
   });
+  } catch (error) {
+    console.error('Erro ao registrar leitura:', error);
+    return res.status(500).json({ message: 'Erro interno do servidor' });
+  }
 });
 
 // Criar nova história (apenas autores)

@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /login
+Disallow: /nova
+Disallow: /editar/
+Disallow: /favorites
+Disallow: /customization
+
+Sitemap: https://universohistorias.vercel.app/sitemap.xml

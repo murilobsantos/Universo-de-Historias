@@ -10,6 +10,7 @@ const analyticsRoutes = require('./routes/analytics');
 dotenv.config();
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 const requiredEnvironment = ['MONGODB_URI', 'JWT_SECRET'];
 const missingEnvironment = requiredEnvironment.filter((name) => !process.env[name]);

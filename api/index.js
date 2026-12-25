@@ -13,6 +13,9 @@ const {
 } = require('../server/utils/dbDiagnostics');
 
 const app = express();
+// Atras do proxy da Vercel: sem isso req.ip e o IP do proxy e o
+// rate-limit de login vira um balde unico para todo mundo.
+app.set('trust proxy', 1);
 
 // Timeouts pensados para função serverless (limite curto por invocação):
 // seleção/conexão em 4s permitem um retry único dentro do orçamento,

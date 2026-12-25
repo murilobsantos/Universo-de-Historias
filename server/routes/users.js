@@ -147,6 +147,7 @@ router.post('/profile/customization/equip', auth, async (req, res) => {
 });
 
 router.post('/profile/customization/purchase', auth, async (req, res) => {
+  try {
   const item = catalog[req.body.itemId];
   if (!item) return res.status(400).json({ message: 'Item indisponível' });
   const economy = req.user.economy || { coins: 100, readChapters: [] };
@@ -158,6 +159,10 @@ router.post('/profile/customization/purchase', auth, async (req, res) => {
   req.user.profile.inventory = [...inventory, req.body.itemId];
   await req.user.save();
   return res.json({ coins: economy.coins, inventory: req.user.profile.inventory });
+  } catch (error) {
+    console.error('Erro na compra de personalização:', error);
+    return res.status(500).json({ message: 'Não foi possível concluir a compra' });
+  }
 });
 
 // Obter perfil público de usuário
@@ -194,10 +199,12 @@ router.get('/:id/stories', optionalAuth, async (req, res) => {
       query.status = status;
     }
 
+    const safeLimit = Math.min(Math.max(parseInt(limit, 10) || 10, 1), 50);
+    const safePage = Math.max(parseInt(page, 10) || 1, 1);
     const stories = await Story.find(query)
       .sort({ createdAt: -1 })
-      .limit(limit * 1)
-      .skip((page - 1) * limit)
+      .limit(safeLimit)
+      .skip((safePage - 1) * safeLimit)
       .select('title description image genres tags ratings popularity chapters origin createdAt updatedAt status');
 
     const total = await Story.countDocuments(query);
@@ -205,10 +212,10 @@ router.get('/:id/stories', optionalAuth, async (req, res) => {
     res.json({
       stories: stories.map(story => story.getPreview()),
       pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
+        page: safePage,
+        limit: safeLimit,
         total,
-        pages: Math.ceil(total / limit)
+        pages: Math.ceil(total / safeLimit)
       }
     });
   } catch (error) {

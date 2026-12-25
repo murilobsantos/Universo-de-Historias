@@ -14,8 +14,11 @@ export const initGA = () => {
     document.head.appendChild(script);
 
     window.dataLayer = window.dataLayer || [];
-    function gtag(...args: any[]) {
-      window.dataLayer.push(args);
+    // O gtag.js espera o objeto `arguments`, nao um array comum:
+    // push(args) faz o Google ignorar os eventos silenciosamente.
+    function gtag() {
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer.push(arguments);
     }
     gtag("js", new Date());
     gtag("config", "G-PL0XL85PHG");

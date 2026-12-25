@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import {
   Routes,
   Route,
@@ -7,26 +7,26 @@ import {
 } from 'react-router-dom';
 import Welcome from './pages/Welcome';
 import { AnimatePresence, motion } from 'framer-motion';
-import Home from './pages/Home';
-import Category from './pages/Category';
-import StoryDetail from './pages/StoryDetail';
-import StoryPreview from './pages/StoryPreview';
-import ChapterReader from './pages/ChapterReader';
-import NewStory from './pages/NewStory';
-import EditStory from './pages/EditStory';
-import Login from './pages/Login';
-import Reader from './pages/Reader';
-import Profile from './pages/Profile';
-import CustomizationShop from './pages/CustomizationShop';
-import SearchResults from './pages/SearchResults';
-import Favorites from './pages/Favorites';
-import About from './pages/About';
-import TermsAndPrivacy from './pages/TermsAndPrivacy';
-import Contact from './pages/Contact';
-import Support from './pages/Support';
-import Founders from './pages/Founders';
-import Maintenance from './pages/Maintenance';
-import NotFound from './pages/NotFound';
+const Home = lazy(() => import('./pages/Home'));
+const Category = lazy(() => import('./pages/Category'));
+const StoryDetail = lazy(() => import('./pages/StoryDetail'));
+const StoryPreview = lazy(() => import('./pages/StoryPreview'));
+const ChapterReader = lazy(() => import('./pages/ChapterReader'));
+const NewStory = lazy(() => import('./pages/NewStory'));
+const EditStory = lazy(() => import('./pages/EditStory'));
+const Login = lazy(() => import('./pages/Login'));
+const Reader = lazy(() => import('./pages/Reader'));
+const Profile = lazy(() => import('./pages/Profile'));
+const CustomizationShop = lazy(() => import('./pages/CustomizationShop'));
+const SearchResults = lazy(() => import('./pages/SearchResults'));
+const Favorites = lazy(() => import('./pages/Favorites'));
+const About = lazy(() => import('./pages/About'));
+const TermsAndPrivacy = lazy(() => import('./pages/TermsAndPrivacy'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Support = lazy(() => import('./pages/Support'));
+const Founders = lazy(() => import('./pages/Founders'));
+const Maintenance = lazy(() => import('./pages/Maintenance'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 import Header from './components/Header';
 import Footer from './components/Footer';
 
@@ -92,6 +92,7 @@ function App() {
           exit={{ opacity: 0, x: 100 }}
           transition={{ duration: 0.3 }}
         >
+          <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center text-sm text-slate-400">Abrindo o arquivo…</div>}>
           <Routes location={location}>
             <Route path="/" element={<Navigate to="/welcome" />} />
             <Route path="/welcome" element={<Welcome />} />
@@ -120,6 +121,7 @@ function App() {
             <Route path="/profile/reader/:id" element={<Profile />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </motion.div>
       </AnimatePresence>
       <Footer />

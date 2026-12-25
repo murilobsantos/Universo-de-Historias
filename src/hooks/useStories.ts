@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Story, Chapter, Author } from "../types/story";
 import { API_ENDPOINTS } from "../services/api";
 
-const fetchStories = async (): Promise<Story[]> => {
+const fetchStories = async (): Promise<{ stories: Story[]; total: number }> => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
   let response: Response;
@@ -31,21 +31,26 @@ const fetchStories = async (): Promise<Story[]> => {
     tags: Array.isArray(story.tags) ? story.tags : [],
     ratings: typeof story.ratings === 'object' && story.ratings !== null ? story.ratings : { average: 0, count: 0 },
     comments: Array.isArray(story.comments) ? story.comments : [],
-    popularity: typeof story.views === 'number' ? story.views : 0,
+    // A listagem envia `popularity` (nao `views`): usar views zerava a ordenacao.
+    popularity: typeof story.popularity === 'number' ? story.popularity : (typeof story.views === 'number' ? story.views : 0),
     origin: story.origin === 'ai' ? 'ai' : 'human'
   }));
 
-  return mappedStories;
+  const total = typeof data.pagination?.total === 'number' ? data.pagination.total : mappedStories.length;
+  return { stories: mappedStories, total };
 };
 
 const useStories = () => {
   const queryClient = useQueryClient();
 
-  const { data: stories = [], isLoading: loading, error } = useQuery({
+  const { data, isLoading: loading, error } = useQuery({
     queryKey: ['stories'],
     queryFn: fetchStories,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
+
+  const stories = data?.stories ?? [];
+  const totalStories = data?.total ?? stories.length;
 
   const addStory = (title: string, description: string, image: string, author: string, genres: string[], tags: string[], chapters: Chapter[]) => {
     // This is now handled by NewStory component directly via API
@@ -78,7 +83,7 @@ const useStories = () => {
     queryClient.invalidateQueries({ queryKey: ['stories'] });
   };
 
-  return { stories, loading, error, addStory, getRecommendations, getTopStories, refreshStories };
+  return { stories, totalStories, loading, error, addStory, getRecommendations, getTopStories, refreshStories };
 };
 
 export default useStories;

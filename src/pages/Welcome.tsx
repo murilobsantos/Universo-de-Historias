@@ -6,7 +6,7 @@ import useReveal from "../hooks/useReveal";
 import useStories from "../hooks/useStories";
 
 export default function Welcome() {
-  const { stories, loading, error } = useStories();
+  const { stories, totalStories, loading, error } = useStories();
   const navigate = useNavigate();
   const paginaRef = useReveal<HTMLElement>();
   const heroConteudoRef = useRef<HTMLDivElement>(null);
@@ -119,7 +119,7 @@ export default function Welcome() {
             </div>
           </div>
           <div className="mt-16 grid max-w-xl grid-cols-3 gap-6 border-t border-white/15 pt-6 text-left">
-            <Mini icon={<BookOpen />} value={stories.length} label="histórias" />
+            <Mini icon={<BookOpen />} value={totalStories} label="histórias" />
             <Mini icon={<Feather />} value="∞" label="mundos" />
             <Mini icon={<Sparkles />} value="1" label="universo" />
           </div>

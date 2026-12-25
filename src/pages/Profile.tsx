@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Award, BookOpen, Check, ChevronRight, Edit3, Eye, Feather, Library, Loader2, Palette, Quote, Save, Sparkles, Star, Trophy, UserCheck, UserPlus, Users, X } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import observatoryTheme from "../assets/profile-themes/observatorio-celeste.png";
+import observatoryTheme from "../assets/profile-themes/observatorio-celeste.webp";
 import { API_ENDPOINTS } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
 import OriginBadge from "../components/OriginBadge";

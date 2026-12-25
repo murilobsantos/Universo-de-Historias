@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { API_ENDPOINTS } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
-import observatoryTheme from "../assets/profile-themes/observatorio-celeste.png";
+import observatoryTheme from "../assets/profile-themes/observatorio-celeste.webp";
 
 const catalog = [
   { id: "theme:cosmic", type: "Tema", name: "Cosmos profundo", description: "A paleta-base do seu pavilhão.", cost: 0, icon: <Palette/>, gradient: "from-amber-700 to-teal-600" },

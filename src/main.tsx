@@ -9,8 +9,6 @@ import { initGA } from "./Analytics";
 import ErrorBoundary from "./components/ErrorBoundary";
 import "./index.css";
 
-console.log("Starting main.tsx script");
-
 // Create a client
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -24,13 +22,10 @@ const queryClient = new QueryClient({
 });
 
 if (typeof window !== "undefined") {
-  console.log("Window is defined, initializing GA");
   // --- Inicializa o Google Analytics ---
   initGA();
   // --- Fim GA ---
 }
-
-console.log("Rendering React app");
 
 try {
   const rootElement = document.getElementById("root");
@@ -57,7 +52,6 @@ try {
       </ErrorBoundary>
     </React.StrictMode>
   );
-  console.log("React app rendered");
 } catch (error) {
   console.error("Error during ReactDOM.render:", error);
 }
