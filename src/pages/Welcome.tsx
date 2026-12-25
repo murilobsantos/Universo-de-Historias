@@ -123,9 +123,9 @@ export default function Welcome() {
             </div>
           </div>
           <div className="mt-16 grid max-w-xl grid-cols-3 gap-6 border-t border-white/15 pt-6 text-left">
-            <Mini icon={<BookOpen />} value={totalStories} label="histórias" />
-            <Mini icon={<Feather />} value={totalCapitulos} label="capítulos" />
-            <Mini icon={<Sparkles />} value={totalAutores} label="autores" />
+            <Mini icon={<BookOpen />} value={totalStories} label={totalStories === 1 ? "história" : "histórias"} />
+            <Mini icon={<Feather />} value={totalCapitulos} label={totalCapitulos === 1 ? "capítulo" : "capítulos"} />
+            <Mini icon={<Sparkles />} value={totalAutores} label={totalAutores === 1 ? "autor" : "autores"} />
           </div>
         </div>
       </section>
