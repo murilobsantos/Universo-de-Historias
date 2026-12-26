@@ -1,9 +1,9 @@
 const mongoose = require('mongoose');
 
-// Aviso in-app para o leitor (sino no header). Hoje só existe um tipo:
-// capítulo novo numa história favoritada. storyTitle/chapterTitle são
-// retratos do momento do aviso — a lista continua legível mesmo se a
-// obra for renomeada ou removida depois.
+// Aviso in-app para o leitor (sino no header). Tipos: capítulo novo
+// (história favoritada ou autor seguido) e obra nova de autor seguido.
+// storyTitle/chapterTitle/authorName são retratos do momento do aviso —
+// a lista continua legível mesmo se a obra for renomeada ou removida.
 const notificationSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
@@ -13,7 +13,7 @@ const notificationSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['new_chapter'],
+    enum: ['new_chapter', 'new_story'],
     required: true
   },
   story: {
@@ -22,8 +22,10 @@ const notificationSchema = new mongoose.Schema({
     required: true
   },
   storyTitle: { type: String, required: true },
-  chapterId: { type: Number, required: true },
+  // Nulo em 'new_story' (o aviso é da obra, não de um capítulo).
+  chapterId: { type: Number, default: null },
   chapterTitle: { type: String, default: '' },
+  authorName: { type: String, default: '' },
   readAt: { type: Date, default: null }
 }, {
   timestamps: true

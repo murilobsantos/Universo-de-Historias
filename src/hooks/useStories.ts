@@ -60,19 +60,25 @@ const useStories = () => {
     queryClient.invalidateQueries({ queryKey: ['stories'] });
   };
 
+  // Outras histórias para continuar lendo: primeiro as de gênero/tag
+  // em comum, completando com as mais populares — com catálogo pequeno,
+  // "continue no Universo" nunca pode voltar vazio só por falta de match.
   const getRecommendations = (storyId: string | number, currentAuthor?: Author): Story[] => {
     const story = stories.find(s => s.id === storyId);
-    if (!story) return [];
-    const matchingGenres = story.genres || [];
-    const matchingTags = story.tags || [];
-    let recommended = stories
-      .filter(s => s.id !== storyId && (
+    const matchingGenres = story?.genres || [];
+    const matchingTags = story?.tags || [];
+    const others = stories.filter(s => s.id !== storyId);
+    const matching = others
+      .filter(s =>
         s.genres?.some(g => matchingGenres.includes(g)) ||
         s.tags?.some(t => matchingTags.includes(t))
-      ))
+      )
+      .sort((a, b) => b.popularity - a.popularity);
+    const rest = others
+      .filter(s => !matching.includes(s))
       .sort((a, b) => b.popularity - a.popularity);
 
-    return recommended.slice(0, 4);
+    return [...matching, ...rest].slice(0, 4);
   };
 
   const getTopStories = (): Story[] => {

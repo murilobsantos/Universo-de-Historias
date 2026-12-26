@@ -5,6 +5,7 @@ const Story = require('../models/Story');
 const User = require('../models/User');
 const { auth } = require('../middleware/auth');
 const { isModerator, requireModerator } = require('../utils/moderation');
+const { rateLimit } = require('../utils/rateLimit');
 
 const router = express.Router();
 
@@ -30,7 +31,11 @@ router.post('/', auth, async (req, res) => {
       return res.status(400).json({ message: 'História inválida.' });
     }
 
-    // Teto simples contra spam de denúncias: 20 por hora por conta.
+    // Teto contra spam de denúncias: 20 por hora por conta (barreira
+    // no Mongo + contagem das denúncias reais da última hora).
+    if (!(await rateLimit(`report:${req.user._id}`, 20, 60 * 60 * 1000))) {
+      return res.status(429).json({ message: 'Muitas denúncias em pouco tempo. Aguarde um pouco e tente de novo.' });
+    }
     const recent = await Report.countDocuments({
       reporter: req.user._id,
       createdAt: { $gte: new Date(Date.now() - 60 * 60 * 1000) }

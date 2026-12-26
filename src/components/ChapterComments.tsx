@@ -26,6 +26,9 @@ export type ChapterComment = {
 type Props = {
   storyId: string;
   chapterId: number;
+  // Pergunta opcional do autor para este capítulo, exibida sobre a
+  // conversa como gancho de comentário.
+  authorQuestion?: string;
   // Todos os comentários da história, já carregados pelo leitor junto com a
   // obra (evita um segundo GET /stories/:id, que contaria outra visualização).
   initialComments: ChapterComment[];
@@ -65,7 +68,7 @@ function Stars({ value }: { value: number }) {
   );
 }
 
-export default function ChapterComments({ storyId, chapterId, initialComments }: Props) {
+export default function ChapterComments({ storyId, chapterId, initialComments, authorQuestion }: Props) {
   const { user, loading: authLoading } = useAuth();
   const [comments, setComments] = useState<ChapterComment[]>(() =>
     initialComments
@@ -146,6 +149,15 @@ export default function ChapterComments({ storyId, chapterId, initialComments }:
         Comentários do capítulo
         <span className="text-sm font-bold text-slate-500">({comments.length})</span>
       </h2>
+
+      {authorQuestion?.trim() && (
+        <figure className="mt-6 border-l-2 border-[#e8422e] px-4 py-1">
+          <figcaption className="uh-eyebrow text-slate-400">Pergunta do autor</figcaption>
+          <blockquote className="mt-2 font-serif text-xl italic leading-8 text-slate-100">
+            {authorQuestion.trim()}
+          </blockquote>
+        </figure>
+      )}
 
       {error && (
         <p role="alert" className="mt-4 rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm font-bold text-red-200">

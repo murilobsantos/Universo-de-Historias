@@ -25,6 +25,7 @@ router.get('/', auth, async (req, res) => {
         storyTitle: notification.storyTitle,
         chapterId: notification.chapterId,
         chapterTitle: notification.chapterTitle,
+        authorName: notification.authorName || '',
         readAt: notification.readAt,
         createdAt: notification.createdAt
       }))

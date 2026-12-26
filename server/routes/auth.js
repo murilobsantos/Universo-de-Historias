@@ -2,47 +2,12 @@ const express = require('express');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
-const RateLimit = require('../models/RateLimit');
+const { rateLimit, clientKey } = require('../utils/rateLimit');
 const { auth } = require('../middleware/auth');
 const { sendPasswordResetEmail } = require('../utils/email');
 
 const router = express.Router();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-// Rate-limit no Mongo: em serverless cada instancia tem memoria propria,
-// entao a contagem local nao segurava forca bruta entre invocacoes.
-// Se o banco falhar, cai para a contagem em memoria (nunca trava o login
-// legitimo por falha da barreira).
-const attempts = new Map();
-function rateLimitMemory(key, max, windowMs) {
-  const now = Date.now();
-  const entry = attempts.get(key) || { count: 0, resetAt: now + windowMs };
-  if (now > entry.resetAt) { entry.count = 0; entry.resetAt = now + windowMs; }
-  entry.count += 1;
-  attempts.set(key, entry);
-  return entry.count <= max;
-}
-async function rateLimit(key, max, windowMs) {
-  try {
-    const now = new Date();
-    const active = await RateLimit.findOneAndUpdate(
-      { key, resetAt: { $gt: now } },
-      { $inc: { count: 1 } },
-      { new: true },
-    );
-    if (active) return active.count <= max;
-    await RateLimit.findOneAndUpdate(
-      { key },
-      { $set: { count: 1, resetAt: new Date(now.getTime() + windowMs) } },
-      { upsert: true },
-    );
-    return true;
-  } catch (error) {
-    console.error('Rate-limit no banco falhou, usando memoria:', error.message);
-    return rateLimitMemory(key, max, windowMs);
-  }
-}
-const clientKey = (req, scope, email) => `${scope}:${req.ip || 'unknown'}:${email || ''}`;
 
 function requireJwtSecret(res) {
   if (process.env.JWT_SECRET) return true;

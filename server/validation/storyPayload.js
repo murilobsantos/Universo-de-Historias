@@ -7,6 +7,12 @@ const AGE_RATINGS = Object.freeze(['Livre', '12', '14', '16', '18']);
 
 function validateStoryPayload(payload = {}) {
   const { title, description, chapters, genres = [] } = payload;
+  // Pergunta do autor por capítulo: opcional, texto curto.
+  if (Array.isArray(chapters) && chapters.some((chapter) =>
+    chapter?.authorQuestion !== undefined
+    && (typeof chapter.authorQuestion !== 'string' || chapter.authorQuestion.trim().length > 300))) {
+    return 'A pergunta do autor pode ter no máximo 300 caracteres.';
+  }
   if (payload.ageRating !== undefined && !AGE_RATINGS.includes(payload.ageRating)) {
     return 'Classificação etária inválida. Escolha Livre, 12, 14, 16 ou 18.';
   }

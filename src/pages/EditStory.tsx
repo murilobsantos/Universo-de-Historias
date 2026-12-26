@@ -16,7 +16,7 @@ type Draft = {
   image: string;
   genres: string[];
   tags: string[];
-  chapters: { id: number; title: string; content: string }[];
+  chapters: { id: number; title: string; content: string; authorQuestion?: string }[];
   status: StoryStatus;
   origin: StoryOrigin;
   ageRating: AgeRating;
@@ -75,6 +75,8 @@ export default function EditStory() {
           chapters: data.chapters || [],
           status,
           origin: data.origin === "ai" ? "ai" : "human",
+          ageRating: normalizeAgeRating(data.ageRating),
+          hidden: Boolean(data.hidden),
         });
         setSavedStatus(status);
         setSavedOrigin(data.origin === "ai" ? "ai" : "human");
@@ -100,9 +102,9 @@ export default function EditStory() {
 
   const autosavedAt = useDraftAutosave<Draft>(
     localKey || "uh-editor-draft:desligado",
-    draft || serverDraft || { title: "", description: "", image: "", genres: [], tags: [], chapters: [], status: "draft", origin: "human" },
+    draft || serverDraft || { title: "", description: "", image: "", genres: [], tags: [], chapters: [], status: "draft" as StoryStatus, origin: "human" as StoryOrigin, ageRating: "Livre" as AgeRating },
     Boolean(localKey && draft && restoreChecked),
-    serverDraft || { title: "", description: "", image: "", genres: [], tags: [], chapters: [], status: "draft", origin: "human" }
+    serverDraft || { title: "", description: "", image: "", genres: [], tags: [], chapters: [], status: "draft" as StoryStatus, origin: "human" as StoryOrigin, ageRating: "Livre" as AgeRating }
   );
 
   const discardLocalDraft = () => {
@@ -193,7 +195,7 @@ export default function EditStory() {
     );
   }
 
-  const updateChapter = (index: number, key: "title" | "content", value: string) =>
+  const updateChapter = (index: number, key: "title" | "content" | "authorQuestion", value: string) =>
     setDraft({ ...draft, chapters: draft.chapters.map((chapter, current) => (current === index ? { ...chapter, [key]: value } : chapter)) });
   const statusChanged = draft.status !== savedStatus;
   const saveLabel = saving
@@ -316,6 +318,10 @@ export default function EditStory() {
                 </button>
               </div>
               <textarea className="input mt-3" rows={8} value={chapter.content} onChange={(e) => updateChapter(index, "content", e.target.value)} />
+              <label className="mt-3 block text-sm font-bold">
+                Pergunta do autor <span className="font-normal text-slate-400">(opcional — aparece sobre os comentários do capítulo)</span>
+                <input className="input mt-2 font-normal" maxLength={300} value={chapter.authorQuestion || ""} placeholder="Ex.: você perdoaria o mestre depois disso?" onChange={(e) => updateChapter(index, "authorQuestion", e.target.value)} />
+              </label>
             </article>
           ))}
           <button

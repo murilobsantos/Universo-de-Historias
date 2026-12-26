@@ -16,7 +16,7 @@ export const initGA = () => {
     window.dataLayer = window.dataLayer || [];
     // O gtag.js espera o objeto `arguments`, nao um array comum:
     // push(args) faz o Google ignorar os eventos silenciosamente.
-    function gtag() {
+    function gtag(..._args: unknown[]) {
       // eslint-disable-next-line prefer-rest-params
       window.dataLayer.push(arguments);
     }

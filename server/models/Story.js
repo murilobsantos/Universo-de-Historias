@@ -13,6 +13,14 @@ const chapterSchema = new mongoose.Schema({
   content: {
     type: String,
     default: ''
+  },
+  // Pergunta opcional do autor exibida sobre os comentários do
+  // capítulo ("o que você achou da escolha dele?") — gancho de conversa.
+  authorQuestion: {
+    type: String,
+    default: '',
+    trim: true,
+    maxlength: 300
   }
 });
 
@@ -143,7 +151,14 @@ const storySchema = new mongoose.Schema({
   // ainda em rascunho: ele só é anunciado quando a obra é publicada.
   // Obra antiga publicada sem o campo é inicializada na primeira edição
   // (ver PUT /stories/:id), sem avisar os capítulos que já existiam.
-  notifiedChapterIds: [{ type: Number }]
+  notifiedChapterIds: [{ type: Number }],
+  // Obra já anunciada aos seguidores do autor (aviso de obra nova).
+  // Evita reanunciar em arquivar/republicar; obra antiga publicada sem
+  // o campo é marcada na primeira edição sem disparar aviso.
+  workAnnounced: {
+    type: Boolean,
+    default: false
+  }
 }, {
   timestamps: true
 });

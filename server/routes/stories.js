@@ -6,7 +6,8 @@ const { validateStoryPayload } = require('../validation/storyPayload');
 const gamification = require('../gamification');
 const { resolveOriginForCreate, resolveOriginForUpdate, originFilter } = require('../validation/storyOrigin');
 const { isModerator } = require('../utils/moderation');
-const { notifyNewChapters } = require('../utils/notifications');
+const { notifyNewChapters, notifyNewStory } = require('../utils/notifications');
+const { rateLimit } = require('../utils/rateLimit');
 const router = express.Router();
 
 // Obter todas as histórias (com paginação e filtros)
@@ -98,6 +99,7 @@ router.get('/:id', optionalAuth, async (req, res) => {
     // Obra antiga sem o campo é humana; normaliza só na resposta.
     const payload = story.toObject();
     delete payload.notifiedChapterIds;
+    delete payload.workAnnounced;
     if (payload.origin !== 'ai') payload.origin = 'human';
     if (!['12', '14', '16', '18'].includes(payload.ageRating)) payload.ageRating = 'Livre';
     // Comentário ocultado pela moderação só aparece para a moderação.
@@ -194,7 +196,9 @@ router.post('/', auth, requireRole(['author', 'admin']), async (req, res) => {
       status: status === 'published' ? 'published' : 'draft',
       origin,
       ageRating,
-      notifiedChapterIds: status === 'published' ? chapters.map((chapter) => chapter.id) : [],      author: req.user._id
+      notifiedChapterIds: status === 'published' ? chapters.map((chapter) => chapter.id) : [],
+      workAnnounced: status === 'published',
+      author: req.user._id
     });
 
     await story.save();
@@ -203,6 +207,16 @@ router.post('/', auth, requireRole(['author', 'admin']), async (req, res) => {
     req.user.stats.storiesCreated += 1;
     const gains = gamification.awardPublication(req.user, story);
     await req.user.save();
+
+    // Obra que já nasce publicada é anunciada aos seguidores do autor.
+    // Falha no aviso não derruba a publicação.
+    if (story.status === 'published') {
+      try {
+        await notifyNewStory(story);
+      } catch (notifyError) {
+        console.error('Falha ao avisar obra nova:', notifyError);
+      }
+    }
 
     res.status(201).json({ ...story.toObject(), gamification: gains });
   } catch (error) {
@@ -258,7 +272,13 @@ router.put('/:id', auth, async (req, res) => {
     // na primeira edição). Capítulo adicionado em rascunho é anunciado
     // quando a obra sai do rascunho; republicar sem capítulo novo, não.
     let newChapters = [];
+    // Estreia da obra (rascunho/arquivada -> publicada pela primeira
+    // vez): seguidor recebe aviso de obra nova. Obra antiga já
+    // publicada sem workAnnounced é marcada sem disparar aviso.
+    const isNewWork = story.status === 'published'
+      && prevStatus !== 'published' && !story.workAnnounced;
     if (story.status === 'published') {
+      story.workAnnounced = true;
       const announced = story.notifiedChapterIds?.length
         ? story.notifiedChapterIds
         : (prevStatus === 'published' ? prevChapterIds : []);
@@ -284,14 +304,17 @@ router.put('/:id', auth, async (req, res) => {
       }
     }
 
-    // Aviso de capítulo novo para quem favoritou (in-app; e-mail só com
-    // Resend configurado). Falha no aviso não derruba a publicação.
-    if (newChapters.length) {
-      try {
-        await notifyNewChapters(story, newChapters);
-      } catch (notifyError) {
-        console.error('Falha ao avisar capítulo novo:', notifyError);
+    // Aviso para quem favoritou e quem segue o autor (in-app; e-mail
+    // só com Resend configurado). Falha no aviso não derruba a
+    // publicação.
+    try {
+      if (newChapters.length) {
+        await notifyNewChapters(story, newChapters, { newWork: isNewWork });
+      } else if (isNewWork) {
+        await notifyNewStory(story);
       }
+    } catch (notifyError) {
+      console.error('Falha ao avisar publicação:', notifyError);
     }
 
     res.json({ ...story.toObject(), gamification: gains });
@@ -345,6 +368,10 @@ router.post('/:id/comments', auth, async (req, res) => {
     }
     if (text.trim().length > 2000) {
       return res.status(400).json({ message: 'O comentário pode ter no máximo 2000 caracteres.' });
+    }
+    // Teto contra spam de comentários: 30 em 10 minutos por conta.
+    if (!(await rateLimit(`comment:${req.user._id}`, 30, 10 * 60 * 1000))) {
+      return res.status(429).json({ message: 'Muitos comentários em pouco tempo. Aguarde um pouco e tente de novo.' });
     }
 
     const parsedParagraphIndex = Number(paragraphIndex);

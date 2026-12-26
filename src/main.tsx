@@ -48,12 +48,7 @@ try {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <DarkModeProvider>
-                <BrowserRouter
-                  future={{
-                    v7_relativeSplatPath: true,
-                    v7_startTransition: true,
-                  }}
-                >
+                <BrowserRouter>
                   <App />
                 </BrowserRouter>
             </DarkModeProvider>

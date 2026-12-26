@@ -3,6 +3,7 @@ const PageView = require('../models/PageView');
 const User = require('../models/User');
 const Story = require('../models/Story');
 const { auth } = require('../middleware/auth');
+const { rateLimit, clientKey } = require('../utils/rateLimit');
 
 const router = express.Router();
 
@@ -63,6 +64,12 @@ router.post('/track', async (req, res) => {
     const path = rawPath.split('?')[0].split('#')[0].slice(0, 300);
     if (!path.startsWith('/') || path.startsWith('//') || path.startsWith('/api/')) {
       return res.status(400).json({ ok: false, message: 'path inválido' });
+    }
+    // Teto generoso por IP contra flood de pageviews falsos. Acima
+    // dele, responde ok sem registrar: analytics nunca quebra a
+    // experiência de quem está navegando de verdade.
+    if (!(await rateLimit(clientKey(req, 'track', ''), 600, 5 * 60 * 1000))) {
+      return res.status(202).json({ ok: true });
     }
     await PageView.create({
       path,
@@ -147,7 +154,10 @@ async function buildFunnel(sinceDate) {
           $or: [{ utmSource: { $type: 'string', $ne: '' } }, { referrerHost: { $type: 'string', $ne: '' } }],
         },
       },
-      { $sort: { createdAt: 1 } },
+      // _id desempata eventos do mesmo milissegundo na ordem de
+      // inserção: sem isso o "primeiro toque" podia pegar um evento
+      // seguinte, sem UTM, e a origem perdia medium/campaign.
+      { $sort: { createdAt: 1, _id: 1 } },
       {
         $group: {
           _id: '$visitorId',
