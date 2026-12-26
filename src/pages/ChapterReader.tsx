@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Coins, Heart, Loader2, Moon, Sun, UserCheck, UserPlus } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API_ENDPOINTS } from "../services/api";
@@ -11,6 +11,7 @@ import { useAuth } from "../contexts/AuthContext";
 import useStories from "../hooks/useStories";
 import { ganchoDaHistoria } from "../data/ganchos";
 import { useSeo } from "../hooks/useSeo";
+import useReveal from "../hooks/useReveal";
 
 type Story = {
   _id: string;
@@ -41,6 +42,7 @@ const includesUser = (list: (string | { _id: string })[] | undefined, userId?: s
 
 export default function ChapterReader() {
   const { id, chapterId } = useParams<{ id: string; chapterId: string }>();
+  const revelar = useReveal<HTMLElement>();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { getRecommendations } = useStories();
@@ -163,16 +165,16 @@ export default function ChapterReader() {
   const toggleButton = (active: boolean) =>
     `inline-flex min-h-[44px] items-center gap-2 border px-4 py-2 text-sm font-bold transition disabled:opacity-50 ${
       active
-        ? "border-[#e8422e] text-[#b02e1e]"
+        ? "uh-carimbado border-[#e8422e] text-[#b02e1e]"
         : "border-[#12140f]/30 text-[#3a3c33] hover:border-[#e8422e] hover:text-[#12140f]"
     }`;
 
   return (
-    <main className="min-h-screen bg-universo-fundo">
+    <main ref={revelar} className="min-h-screen bg-universo-fundo">
       <div className="uh-progresso-leitura" style={{ width: `${progress * 100}%` }} aria-hidden="true" />
       <div className={`uh-leitura relative overflow-hidden px-[7%] py-12 sm:py-20 ${prefs.dark ? "uh-leitura-escura" : ""}`}>
         <span className="uh-ideograma right-[2%] top-4 text-[10rem]" style={{ color: "rgb(18 20 15 / 0.05)" }} aria-hidden="true">書</span>
-        <article className="relative mx-auto max-w-3xl">
+        <article key={chapter.id} className="uh-capitulo-entra relative mx-auto max-w-3xl">
           <Link to={`/story/${story._id}`} className="uh-eyebrow inline-flex items-center gap-2 text-[#6f6d64] hover:text-[#12140f]">
             <ArrowLeft size={16} />Voltar para {story.title}
           </Link>
@@ -204,7 +206,7 @@ export default function ChapterReader() {
             {chapter.content.split("\n").filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
           </div>
           {story.author?.profile?.pixKey && (
-            <div className="flex flex-col items-start gap-3 border-t border-[#12140f]/20 py-8 sm:flex-row sm:items-center sm:justify-between">
+            <div className="uh-reveal flex flex-col items-start gap-3 border-t border-[#12140f]/20 py-8 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm leading-6 text-[#3a3c33]">
                 Gostou do capítulo? Apoie <strong>{story.author.username}</strong> direto via Pix —{" "}
                 <span className="font-bold text-[#b02e1e]">100% vai pro autor</span>, o Universo não fica com nada.
@@ -229,7 +231,7 @@ export default function ChapterReader() {
             )}
           </nav>
           {!isOwnStory && (
-            <div className="mt-8 flex flex-col items-start gap-3 border-t border-[#12140f]/20 py-8 sm:flex-row sm:items-center sm:justify-between">
+            <div className="uh-reveal mt-8 flex flex-col items-start gap-3 border-t border-[#12140f]/20 py-8 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm leading-6 text-[#3a3c33]">
                 {next
                   ? "Quer saber quando sair o próximo capítulo?"
@@ -256,12 +258,13 @@ export default function ChapterReader() {
       <section className="px-[7%] py-16 text-slate-100">
         <div className="mx-auto max-w-3xl">
           {recommendations.length > 0 && (
-            <div className="pb-14">
+            <div className="uh-reveal pb-14">
               <p className="uh-eyebrow flex items-center gap-4 text-slate-400">
                 <span className="inline-block h-px w-10 bg-[#e8422e]" aria-hidden="true" />Continue no Universo
               </p>
               <div className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-3">
                 {recommendations.map((item, index) => (
+                  <div key={item.id} className="uh-cascata" style={{ "--uh-reveal-atraso": `${index * 80}ms` } as React.CSSProperties}>
                   <StoryCard
                     key={item.id}
                     indice={index}
@@ -276,6 +279,7 @@ export default function ChapterReader() {
                     tropes={ganchoDaHistoria(item.id)?.tropes}
                     onClick={() => navigate(`/story/${item.id}`)}
                   />
+                  </div>
                 ))}
               </div>
             </div>

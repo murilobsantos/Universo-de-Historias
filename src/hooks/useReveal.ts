@@ -1,26 +1,28 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 /**
- * Reveal de scroll sem biblioteca: elementos com .uh-reveal dentro do
- * contêiner aparecem (opacidade + subida) ao entrar na tela.
+ * Reveal de scroll sem biblioteca: elementos com .uh-reveal ou
+ * .uh-cascata dentro do contêiner aparecem (opacidade + subida) ao
+ * entrar na tela. Atraso em cascata opcional via
+ * style={{ "--uh-reveal-atraso": "120ms" }}.
  *
  * Acessibilidade/progressivo: o estado escondido só existe depois que
  * este hook confirma suporte e ausência de prefers-reduced-motion
  * (atributo data-animar="true"). Sem JS, sem IntersectionObserver ou
  * com movimento reduzido, o conteúdo fica visível direto.
- * Atraso em cascata opcional via style={{ "--uh-reveal-atraso": "120ms" }}.
+ *
+ * O contêiner pode montar depois (página que espera dados) e os
+ * alvos podem chegar depois dele (listas assíncronas): o ref é
+ * callback e um MutationObserver passa a observar alvos novos.
  */
 export default function useReveal<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
+  const [raiz, setRaiz] = useState<T | null>(null);
+  const ref = useCallback((elemento: T | null) => setRaiz(elemento), []);
 
   useEffect(() => {
-    const raiz = ref.current;
     if (!raiz) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!("IntersectionObserver" in window)) return;
-
-    const alvos = Array.from(raiz.querySelectorAll<HTMLElement>(".uh-reveal"));
-    if (!alvos.length) return;
 
     raiz.dataset.animar = "true";
     const observador = new IntersectionObserver(
@@ -32,14 +34,31 @@ export default function useReveal<T extends HTMLElement>() {
           }
         }
       },
-      { threshold: 0.18, rootMargin: "0px 0px -8% 0px" },
+      // Threshold baixo: seção mais alta que a tela também revela,
+      // assim que o topo dela entra.
+      { threshold: 0.05, rootMargin: "0px 0px -8% 0px" },
     );
-    alvos.forEach((alvo) => observador.observe(alvo));
+
+    const observarNovos = () => {
+      raiz
+        .querySelectorAll<HTMLElement>(".uh-reveal, .uh-cascata")
+        .forEach((alvo) => {
+          if (alvo.dataset.uhObservado || alvo.classList.contains("uh-visivel")) return;
+          alvo.dataset.uhObservado = "true";
+          observador.observe(alvo);
+        });
+    };
+    observarNovos();
+
+    const mutacoes = new MutationObserver(observarNovos);
+    mutacoes.observe(raiz, { childList: true, subtree: true });
+
     return () => {
+      mutacoes.disconnect();
       observador.disconnect();
       delete raiz.dataset.animar;
     };
-  }, []);
+  }, [raiz]);
 
   return ref;
 }

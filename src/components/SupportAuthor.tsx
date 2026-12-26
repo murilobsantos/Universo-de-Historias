@@ -98,7 +98,7 @@ export default function SupportAuthor({
               </label>
               <button
                 onClick={() => void copy()}
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 bg-[#12140f] px-6 py-3.5 font-bold text-[#f4efe1] transition hover:bg-[#e8422e]"
+                className={`mt-5 inline-flex w-full items-center justify-center gap-2 px-6 py-3.5 font-bold text-[#f4efe1] transition ${copied ? "uh-copiado bg-[#e8422e]" : "bg-[#12140f] hover:bg-[#e8422e]"}`}
               >
                 {copied ? <Check size={16} /> : <Copy size={16} />}
                 {copied ? "Chave copiada" : "Copiar chave Pix"}

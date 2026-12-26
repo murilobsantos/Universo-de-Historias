@@ -115,15 +115,15 @@ export default function NotificationBell() {
         aria-expanded={open}
         className="relative grid h-11 w-11 place-items-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-slate-100"
       >
-        <Bell size={19} />
+        <Bell size={19} className={unread > 0 ? "uh-sino-balanco" : undefined} />
         {unread > 0 && (
-          <span className="absolute right-1 top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-[#e8422e] px-1 text-[11px] font-black leading-none text-white">
+          <span className="uh-sino-selo absolute right-1 top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-[#e8422e] px-1 text-[11px] font-black leading-none text-white">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] border border-white/15 bg-[#171913] shadow-2xl">
+        <div className="uh-painel-entra absolute right-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] border border-white/15 bg-[#171913] shadow-2xl">
           <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
             <p className="uh-eyebrow text-slate-300">Avisos</p>
             {unread > 0 && (

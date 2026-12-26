@@ -429,3 +429,94 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .uh-progresso-leitura, .uh-skip-link { transition: none; }
 }
+
+/* Movimento leve (2026-12-26): a linguagem do portfólio de referência
+   traduzida pra papel/tinta/selo — entrada de página como folha que
+   assenta, fio vermelhão que cresce, carimbo ao confirmar, sino que
+   balança uma vez e descansa. Só transform/opacity; hover só onde há
+   hover; tudo desligado com prefers-reduced-motion no fim da seção. */
+
+/* Transição de rota: fade + subida curta, sem deslocar de lado. */
+@keyframes uh-pagina {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.uh-pagina { animation: uh-pagina 380ms var(--uh-curva-suave) both; }
+
+/* Botões: resposta tátil discreta ao pressionar. */
+button { transition: transform 140ms var(--uh-curva-suave); }
+button:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+
+/* Menu: fio vermelhão crescendo sob o item (hover e página atual). */
+.uh-nav-link { position: relative; padding-bottom: 0.35rem; }
+.uh-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: var(--uh-vermelhao);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 320ms var(--uh-curva-suave);
+}
+.uh-nav-link.uh-nav-ativo::after { transform: scaleX(1); }
+@media (hover: hover) {
+  .uh-nav-link:hover::after { transform: scaleX(1); }
+}
+
+/* Painéis que abrem (avisos, menu móvel): folha descendo poucos px. */
+@keyframes uh-painel-entra {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.uh-painel-entra { animation: uh-painel-entra 240ms var(--uh-curva-suave) both; }
+
+/* Sino com novidade: balança no começo do ciclo e descansa o resto;
+   o selo de contagem respira de leve. Nada piscando sem parar. */
+@keyframes uh-sino-balanco {
+  0%, 18%, 100% { transform: rotate(0); }
+  4% { transform: rotate(10deg); }
+  8% { transform: rotate(-8deg); }
+  12% { transform: rotate(5deg); }
+}
+.uh-sino-balanco {
+  transform-origin: 50% 0;
+  animation: uh-sino-balanco 4.5s ease-in-out infinite;
+}
+@keyframes uh-sino-selo {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+.uh-sino-selo { animation: uh-sino-selo 1.6s ease-in-out infinite alternate; }
+
+/* Confirmação como carimbo: favoritar, seguir, equipar, copiar.
+   Desce um pouco maior e assenta — o mesmo gesto do selo 史. */
+@keyframes uh-carimbado {
+  from { transform: scale(1.14) rotate(-1.5deg); }
+  to { transform: scale(1) rotate(0); }
+}
+.uh-carimbado { animation: uh-carimbado 450ms var(--uh-curva-suave) both; }
+.uh-copiado svg { animation: uh-carimbado 450ms var(--uh-curva-suave) both; }
+
+/* Loja: item levanta de leve e a arte respira dentro da moldura. */
+.uh-loja-item { transition: transform 320ms var(--uh-curva-suave), border-color 320ms ease; }
+.uh-loja-arte { transition: transform 600ms var(--uh-curva-suave); }
+@media (hover: hover) {
+  .uh-loja-item:hover { transform: translateY(-4px); border-color: rgb(232 66 46 / 0.55); }
+  .uh-loja-item:hover .uh-loja-arte { transform: scale(1.05); }
+}
+
+/* Leitura: o capítulo assenta na folha ao abrir/trocar. */
+@keyframes uh-capitulo-entra {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.uh-capitulo-entra { animation: uh-capitulo-entra 550ms var(--uh-curva-suave) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .uh-pagina, .uh-painel-entra, .uh-sino-balanco, .uh-sino-selo,
+  .uh-carimbado, .uh-copiado svg, .uh-capitulo-entra { animation: none; }
+  button, .uh-nav-link::after, .uh-loja-item, .uh-loja-arte { transition: none; }
+  button:active:not(:disabled),
+  .uh-loja-item:hover, .uh-loja-item:hover .uh-loja-arte { transform: none; }
+}

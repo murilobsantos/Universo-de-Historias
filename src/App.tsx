@@ -6,7 +6,6 @@ import {
   useLocation,
 } from 'react-router-dom';
 import Welcome from './pages/Welcome';
-import { AnimatePresence, motion } from 'framer-motion';
 const Home = lazy(() => import('./pages/Home'));
 const Category = lazy(() => import('./pages/Category'));
 const StoryDetail = lazy(() => import('./pages/StoryDetail'));
@@ -77,16 +76,13 @@ function App() {
     <>
       <a href="#conteudo" className="uh-skip-link">Pular para o conteúdo</a>
       <Header />
-      <AnimatePresence mode="wait">
-        <motion.div
+      {/* Transição de rota leve: folha que assenta (fade + subida
+          curta, .uh-pagina), sem biblioteca e sem esperar saída. */}
+        <div
           key={location.pathname}
           id="conteudo"
           tabIndex={-1}
-          className="min-h-screen pt-16"
-          initial={{ opacity: 0, x: -100 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 100 }}
-          transition={{ duration: 0.3 }}
+          className="uh-pagina min-h-screen pt-16"
         >
           <Suspense fallback={<div className="flex min-h-[60vh] items-center justify-center text-sm text-slate-400">Abrindo o arquivo…</div>}>
           <Routes location={location}>
@@ -124,8 +120,7 @@ function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
-        </motion.div>
-      </AnimatePresence>
+        </div>
       <Footer />
     </>
   );

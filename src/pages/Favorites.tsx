@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Heart, HeartOff, Loader2 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import useReveal from '../hooks/useReveal';
 import { Link, useNavigate } from 'react-router-dom';
 import StoryCard from '../components/StoryCard';
 import { useAuth } from '../contexts/AuthContext';
@@ -19,6 +19,7 @@ type FavoriteStory = {
 const FALLBACK_COVER = 'https://via.placeholder.com/400x200?text=Capa';
 
 function Favorites() {
+  const revelar = useReveal<HTMLElement>();
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [stories, setStories] = useState<FavoriteStory[]>([]);
@@ -86,7 +87,7 @@ function Favorites() {
   };
 
   return (
-    <main className="min-h-screen bg-universo-fundo p-4 text-slate-100 sm:p-8">
+    <main ref={revelar} className="min-h-screen bg-universo-fundo p-4 text-slate-100 sm:p-8">
       <div className="mx-auto max-w-6xl">
         <p className="text-center text-xs font-bold tracking-[.2em] text-orange-300">SUA BIBLIOTECA</p>
         <h1 className="mt-2 text-center text-3xl font-black sm:text-4xl">Histórias favoritas</h1>
@@ -131,16 +132,12 @@ function Favorites() {
             </button>
           </div>
         ) : (
-          <motion.div
-            className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-8 md:grid-cols-3 lg:grid-cols-4"
-            initial="hidden"
-            animate="visible"
-            variants={{ hidden: { opacity: 1 }, visible: { opacity: 1, transition: { staggerChildren: 0.1 } } }}
-          >
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-8 md:grid-cols-3 lg:grid-cols-4">
             {stories.map((story, i) => (
-              <motion.div
+              <div
                 key={`favorite-${story._id}`}
-                variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }}
+                className="uh-cascata"
+                style={{ '--uh-reveal-atraso': `${(i % 4) * 80}ms` } as React.CSSProperties}
               >
                 <StoryCard
                   indice={i}
@@ -160,9 +157,9 @@ function Favorites() {
                   <HeartOff size={16} />
                   {removingId === story._id ? 'Removendo...' : 'Remover dos favoritos'}
                 </button>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
         )}
       </div>
     </main>

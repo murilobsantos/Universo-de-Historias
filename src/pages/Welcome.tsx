@@ -5,6 +5,7 @@ import StoryCard from "../components/StoryCard";
 import useReveal from "../hooks/useReveal";
 import useStories from "../hooks/useStories";
 import { HISTORIA_DA_SEMANA_ID, ganchoDaHistoria } from "../data/ganchos";
+import Contador from "../components/Contador";
 
 export default function Welcome() {
   const { stories, totalStories, loading, error } = useStories();
@@ -265,7 +266,7 @@ export default function Welcome() {
 function Mini({ icon, value, label }: { icon: React.ReactNode; value: string | number; label: string }) {
   return (
     <div>
-      <strong className="uh-numeral block text-3xl text-slate-100">{value}</strong>
+      <strong className="uh-numeral block text-3xl text-slate-100">{typeof value === "number" ? <Contador valor={value}/> : value}</strong>
       <span className="uh-eyebrow mt-1 block text-slate-500">{label}</span>
     </div>
   );
