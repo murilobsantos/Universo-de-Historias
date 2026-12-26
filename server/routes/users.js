@@ -247,6 +247,109 @@ router.post('/profile/customization/purchase', auth, async (req, res) => {
   }
 });
 
+
+// Pavilhão compartilhável por nome: /autor/:username no front.
+// Inclui a chave Pix (opt-in público) porque o botão de apoio também
+// vive nessa página; e-mail/economia continuam fora.
+router.get('/by-username/:username', async (req, res) => {
+  try {
+    const username = String(req.params.username || '').trim();
+    if (!username || username.length > 50) {
+      return res.status(404).json({ message: 'Usuário não encontrado' });
+    }
+    const user = await User.findOne({
+      username: new RegExp(`^${username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+    })
+      .populate('profile.followers', 'username profile.avatar')
+      .populate('profile.following', 'username profile.avatar');
+    if (!user) return res.status(404).json({ message: 'Usuário não encontrado' });
+    const payload = user.getPublicProfile(false);
+    if (user.profile?.pixKey) payload.profile.pixKey = user.profile.pixKey;
+    return res.json(payload);
+  } catch (error) {
+    console.error('Erro ao buscar autor por nome:', error);
+    return res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Dashboard mínimo do autor: só o dono vê os próprios números.
+// Leituras = views da obra + leituras por capítulo (contador novo;
+// capítulos antigos começam do zero nesse recorte).
+router.get('/me/dashboard', auth, async (req, res) => {
+  try {
+    const stories = await Story.find({ author: req.user._id })
+      .sort({ updatedAt: -1 })
+      .populate('comments.user', 'username profile.avatar')
+      .select('title image status hidden views favorites likes chapters comments ratings createdAt updatedAt');
+    const now = Date.now();
+    const perStory = stories.map((story) => {
+      const chapters = (story.chapters || []).map((chapter) => ({
+        id: chapter.id,
+        title: chapter.title,
+        reads: chapter.reads || 0,
+        publishAt: chapter.publishAt || null,
+        scheduled: Boolean(chapter.publishAt && new Date(chapter.publishAt).getTime() > now),
+      }));
+      return {
+        _id: story._id,
+        title: story.title,
+        image: story.image,
+        status: story.status,
+        hidden: Boolean(story.hidden),
+        views: story.views || 0,
+        chapterReads: chapters.reduce((sum, chapter) => sum + chapter.reads, 0),
+        favorites: (story.favorites || []).length,
+        likes: (story.likes || []).length,
+        comments: (story.comments || []).filter((comment) => !comment.hidden).length,
+        rating: story.ratings?.average || 0,
+        chapters,
+        updatedAt: story.updatedAt,
+      };
+    });
+    const topChapters = perStory
+      .flatMap((story) => story.chapters.map((chapter) => ({
+        storyId: story._id, storyTitle: story.title, ...chapter,
+      })))
+      .sort((a, b) => b.reads - a.reads)
+      .slice(0, 5);
+    const recentComments = stories
+      .flatMap((story) => (story.comments || [])
+        .filter((comment) => !comment.hidden)
+        .map((comment) => ({
+          _id: comment._id,
+          storyId: story._id,
+          storyTitle: story.title,
+          chapterId: comment.chapterId,
+          text: comment.text,
+          rating: comment.rating || null,
+          date: comment.date,
+          user: comment.user && typeof comment.user === 'object'
+            ? { _id: comment.user._id, username: comment.user.username }
+            : null,
+        })))
+      .sort((a, b) => new Date(b.date) - new Date(a.date))
+      .slice(0, 8);
+    return res.json({
+      totals: {
+        stories: perStory.length,
+        published: perStory.filter((story) => story.status === 'published').length,
+        views: perStory.reduce((sum, story) => sum + story.views, 0),
+        chapterReads: perStory.reduce((sum, story) => sum + story.chapterReads, 0),
+        favorites: perStory.reduce((sum, story) => sum + story.favorites, 0),
+        likes: perStory.reduce((sum, story) => sum + story.likes, 0),
+        comments: perStory.reduce((sum, story) => sum + story.comments, 0),
+        followers: (req.user.profile?.followers || []).length,
+      },
+      stories: perStory,
+      topChapters,
+      recentComments,
+    });
+  } catch (error) {
+    console.error('Erro ao montar dashboard do autor:', error);
+    return res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
 // Obter perfil público de usuário
 router.get('/:id', async (req, res) => {
   try {
@@ -296,7 +399,7 @@ router.get('/:id/stories', optionalAuth, async (req, res) => {
     const total = await Story.countDocuments(query);
 
     res.json({
-      stories: stories.map(story => story.getPreview()),
+      stories: stories.map(story => story.getPreview(isOwner || req.user?.role === 'admin')),
       pagination: {
         page: safePage,
         limit: safeLimit,

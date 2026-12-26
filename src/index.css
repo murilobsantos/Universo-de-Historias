@@ -382,3 +382,50 @@ textarea.uh-campo {
   .uh-card:hover .uh-card-capa,
   .uh-card:focus-visible .uh-card-capa { transform: none; }
 }
+
+/* Acessibilidade incremental: skip-link e foco visível consistente. */
+.uh-skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--uh-vermelhao);
+  color: #fff;
+  padding: 0.7rem 1.1rem;
+  font-weight: 700;
+  transition: top 160ms ease;
+}
+.uh-skip-link:focus { top: 1rem; }
+a:focus-visible, button:focus-visible, input:focus-visible,
+textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--uh-vermelhao);
+  outline-offset: 3px;
+}
+
+/* Modo leitura: tema escuro sobre a folha de papel do capítulo.
+   Sobrescreve as cores fixas do artigo sem tocar no restante. */
+.uh-leitura-escura {
+  background: #12140f;
+  color: #e8e2d0;
+}
+.uh-leitura-escura .uh-leitura-corpo { color: #e8e2d0; }
+.uh-leitura-escura h1,
+.uh-leitura-escura .text-\[\#12140f\] { color: #f4efe1 !important; }
+.uh-leitura-escura .text-\[\#3a3c33\] { color: #c9c4b2 !important; }
+.uh-leitura-escura .text-\[\#6f6d64\] { color: #9a968a !important; }
+.uh-leitura-escura .border-\[\#12140f\]\/20 { border-color: rgb(244 239 225 / 0.22) !important; }
+.uh-leitura-escura .border-\[\#12140f\]\/30 { border-color: rgb(244 239 225 / 0.35) !important; }
+
+/* Barra de progresso de leitura (sem animação com reduced-motion). */
+.uh-progresso-leitura {
+  position: fixed;
+  top: 4rem;
+  left: 0;
+  height: 3px;
+  background: var(--uh-vermelhao);
+  z-index: 60;
+  transition: width 80ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .uh-progresso-leitura, .uh-skip-link { transition: none; }
+}

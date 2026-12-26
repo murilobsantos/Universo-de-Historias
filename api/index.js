@@ -6,7 +6,8 @@ const storyRoutes = require('../server/routes/stories');
 const userRoutes = require('../server/routes/users');
 const analyticsRoutes = require('../server/routes/analytics');
 const reportRoutes = require('../server/routes/reports');
-const notificationRoutes = require('../server/routes/notifications');const {
+const notificationRoutes = require('../server/routes/notifications');
+const clientErrorRoutes = require('../server/routes/clientErrors');const {
   inspectMongoUri,
   sanitizeMongoError,
   classifyError,
@@ -123,6 +124,14 @@ app.get('/api/health', async (_req, res) => {
     mongodbUri: Boolean(process.env.MONGODB_URI),
     jwtSecret: Boolean(process.env.JWT_SECRET),
     email: Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM),
+    // Sem expor valores: 'reader-ready' = domínio próprio verificado no
+    // remetente; 'owner-only' = remetente de teste do Resend (só chega
+    // ao dono da conta); 'not-configured' = sem chave/remetente.
+    emailMode: !(process.env.RESEND_API_KEY && process.env.EMAIL_FROM)
+      ? 'not-configured'
+      : /@resend\.dev>?\s*$/i.test(process.env.EMAIL_FROM.trim())
+        ? 'owner-only'
+        : 'reader-ready',
   };
   const diagnostics = {
     uri: inspectMongoUri(process.env.MONGODB_URI),
@@ -176,7 +185,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/stories', storyRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/reports', reportRoutes);
-app.use('/api/notifications', notificationRoutes);app.use('/api', analyticsRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/client-errors', clientErrorRoutes);app.use('/api', analyticsRoutes);
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ message: 'Rota não encontrada' });

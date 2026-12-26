@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
       "source": "/story/:id",
       "has": [
         {
@@ -10,6 +14,17 @@
         }
       ],
       "destination": "/api/og-story?id=:id"
+    },
+    {
+      "source": "/autor/:username",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|WhatsApp|TelegramBot|Discordbot|Slackbot|LinkedInBot|Pinterest|redditbot).*"
+        }
+      ],
+      "destination": "/api/og-author?username=:username"
     },
     {
       "source": "/api/(.*)",
@@ -25,6 +40,12 @@
       "maxDuration": 30
     },
     "api/og-story.js": {
+      "maxDuration": 15
+    },
+    "api/sitemap.js": {
+      "maxDuration": 15
+    },
+    "api/og-author.js": {
       "maxDuration": 15
     }
   },

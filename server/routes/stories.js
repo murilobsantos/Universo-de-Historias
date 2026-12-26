@@ -10,6 +10,16 @@ const { notifyNewChapters, notifyNewStory } = require('../utils/notifications');
 const { rateLimit } = require('../utils/rateLimit');
 const router = express.Router();
 
+const BOT_UA = /bot|crawler|spider|slurp|facebookexternalhit|whatsapp|telegram|discord|slack|twitter|linkedin|pinterest|reddit/i;
+const chapterDue = (chapter, now = Date.now()) =>
+  !chapter?.publishAt || new Date(chapter.publishAt).getTime() <= now;
+// Cliente nunca define o contador de leituras; agendamento vazio vira null.
+const sanitizeChapters = (chapters, previous = []) => (chapters || []).map((chapter) => ({
+  ...chapter,
+  reads: previous.find((item) => item.id === chapter.id)?.reads || 0,
+  publishAt: chapter.publishAt ? new Date(chapter.publishAt) : null,
+}));
+
 // Obter todas as histórias (com paginação e filtros)
 router.get('/', optionalAuth, async (req, res) => {
   try {
@@ -102,6 +112,10 @@ router.get('/:id', optionalAuth, async (req, res) => {
     delete payload.workAnnounced;
     if (payload.origin !== 'ai') payload.origin = 'human';
     if (!['12', '14', '16', '18'].includes(payload.ageRating)) payload.ageRating = 'Livre';
+    // Capítulo agendado (futuro) só aparece para autor/moderação.
+    if (!canSeeHidden) {
+      payload.chapters = (payload.chapters || []).filter((chapter) => chapterDue(chapter));
+    }
     // Comentário ocultado pela moderação só aparece para a moderação.
     if (!isModerator(req.user)) {
       payload.comments = (payload.comments || []).filter((comment) => !comment.hidden);
@@ -122,7 +136,19 @@ router.get('/:id/chapters/:chapterId', optionalAuth, async (req, res) => {
     }
 
     const chapter = story.chapters.find((item) => item.id === Number(req.params.chapterId));
-    if (!chapter) return res.status(404).json({ message: 'Capítulo não encontrado' });
+    if (!chapter || (!chapterDue(chapter) && !isOwner && !isModerator(req.user))) {
+      return res.status(404).json({ message: 'Capítulo não encontrado' });
+    }
+    // Leitura do capítulo pro dashboard do autor: público, sem contar
+    // o próprio autor nem bots de compartilhamento/busca.
+    if (story.status === 'published' && !isOwner && !BOT_UA.test(req.headers['user-agent'] || '')) {
+      await Story.updateOne(
+        { _id: story._id, 'chapters.id': chapter.id },
+        { $inc: { 'chapters.$.reads': 1 } },
+        { timestamps: false },
+      );
+      chapter.reads = (chapter.reads || 0) + 1;
+    }
     return res.json(chapter);
   } catch (error) {
     return res.status(400).json({ message: 'Identificador de história inválido' });
@@ -134,7 +160,7 @@ router.post('/:id/chapters/:chapterId/read', auth, async (req, res) => {
   // A obra/capítulo precisa existir e estar publicada: sem isso, ids
   // inventados viravam moedas/XP infinitos.
   const story = await Story.findById(req.params.id).select('author status hidden chapters').catch(() => null);
-  const chapterExists = story?.chapters.some((chapter) => chapter.id === Number(req.params.chapterId));
+  const chapterExists = story?.chapters.some((chapter) => chapter.id === Number(req.params.chapterId) && (chapterDue(chapter) || story.author.toString() === req.user._id.toString()));
   if (!story || !chapterExists || ((story.status !== 'published' || story.hidden) && story.author.toString() !== req.user._id.toString())) {
     return res.status(404).json({ message: 'Capítulo não encontrado' });
   }
@@ -189,14 +215,14 @@ router.post('/', auth, requireRole(['author', 'admin']), async (req, res) => {
     const story = new Story({
       title: title.trim(),
       description: (description || '').trim(),
-      chapters,
+      chapters: sanitizeChapters(chapters),
       genres,
       tags,
       image,
       status: status === 'published' ? 'published' : 'draft',
       origin,
       ageRating,
-      notifiedChapterIds: status === 'published' ? chapters.map((chapter) => chapter.id) : [],
+      notifiedChapterIds: status === 'published' ? chapters.filter((chapter) => chapterDue(chapter)).map((chapter) => chapter.id) : [],
       workAnnounced: status === 'published',
       author: req.user._id
     });
@@ -260,6 +286,9 @@ router.put('/:id', auth, async (req, res) => {
       updates.origin = resolved.origin;
     }
     if (typeof updates.image === 'string' && !updates.image.trim()) delete updates.image;
+    if (updates.chapters !== undefined) {
+      updates.chapters = sanitizeChapters(updates.chapters, story.chapters || []);
+    }
     const merged = { ...story.toObject(), ...updates };
     const validationError = validateStoryPayload(merged);
     if (validationError) return res.status(400).json({ message: validationError });
@@ -282,7 +311,7 @@ router.put('/:id', auth, async (req, res) => {
       const announced = story.notifiedChapterIds?.length
         ? story.notifiedChapterIds
         : (prevStatus === 'published' ? prevChapterIds : []);
-      newChapters = story.chapters.filter((chapter) => !announced.includes(chapter.id));
+      newChapters = story.chapters.filter((chapter) => chapterDue(chapter) && !announced.includes(chapter.id));
       story.notifiedChapterIds = [...new Set([
         ...announced,
         ...newChapters.map((chapter) => chapter.id)
@@ -401,7 +430,7 @@ router.post('/:id/comments', auth, async (req, res) => {
       return res.status(404).json({ message: 'História não encontrada' });
     }
 
-    if (parsedChapterId !== null && !story.chapters.some((chapter) => chapter.id === parsedChapterId)) {
+    if (parsedChapterId !== null && !story.chapters.some((chapter) => chapter.id === parsedChapterId && (chapterDue(chapter) || story.author.toString() === req.user._id.toString()))) {
       return res.status(404).json({ message: 'Capítulo não encontrado' });
     }
 

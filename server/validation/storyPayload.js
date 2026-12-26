@@ -13,6 +13,12 @@ function validateStoryPayload(payload = {}) {
     && (typeof chapter.authorQuestion !== 'string' || chapter.authorQuestion.trim().length > 300))) {
     return 'A pergunta do autor pode ter no máximo 300 caracteres.';
   }
+  // Agendamento por capítulo: data válida ou vazio/nulo (sem agendar).
+  if (Array.isArray(chapters) && chapters.some((chapter) =>
+    chapter?.publishAt !== undefined && chapter?.publishAt !== null && chapter?.publishAt !== ''
+    && Number.isNaN(new Date(chapter.publishAt).getTime()))) {
+    return 'Data de agendamento de capítulo inválida.';
+  }
   if (payload.ageRating !== undefined && !AGE_RATINGS.includes(payload.ageRating)) {
     return 'Classificação etária inválida. Escolha Livre, 12, 14, 16 ou 18.';
   }

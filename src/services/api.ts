@@ -11,6 +11,8 @@ export const API_ENDPOINTS = {
   // Users
   USERS: `${API_BASE_URL}/api/users`,
   USER_BY_ID: (id: string) => `${API_BASE_URL}/api/users/${id}`,
+  USER_BY_USERNAME: (username: string) => `${API_BASE_URL}/api/users/by-username/${encodeURIComponent(username)}`,
+  MY_DASHBOARD: `${API_BASE_URL}/api/users/me/dashboard`,
   PROFILE: `${API_BASE_URL}/api/users/profile`,
   UPDATE_PROFILE: `${API_BASE_URL}/api/users/profile`,
   MY_FAVORITES: `${API_BASE_URL}/api/users/me/favorites`,

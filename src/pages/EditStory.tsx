@@ -16,7 +16,7 @@ type Draft = {
   image: string;
   genres: string[];
   tags: string[];
-  chapters: { id: number; title: string; content: string; authorQuestion?: string }[];
+  chapters: { id: number; title: string; content: string; authorQuestion?: string; publishAt?: string | null }[];
   status: StoryStatus;
   origin: StoryOrigin;
   ageRating: AgeRating;
@@ -26,6 +26,13 @@ type Draft = {
 const genres = ["Fantasia", "Aventura", "Ficção Científica", "Suspense", "Mistério", "Romance", "Terror", "Drama"];
 const STATUS_LABEL: Record<StoryStatus, string> = { draft: "封 Selada (rascunho)", published: "開 Aberta (publicada)", archived: "Arquivada" };
 
+const toLocalInput = (iso?: string | null) => {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
 export default function EditStory() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -195,7 +202,7 @@ export default function EditStory() {
     );
   }
 
-  const updateChapter = (index: number, key: "title" | "content" | "authorQuestion", value: string) =>
+  const updateChapter = (index: number, key: "title" | "content" | "authorQuestion" | "publishAt", value: string) =>
     setDraft({ ...draft, chapters: draft.chapters.map((chapter, current) => (current === index ? { ...chapter, [key]: value } : chapter)) });
   const statusChanged = draft.status !== savedStatus;
   const saveLabel = saving
@@ -318,6 +325,10 @@ export default function EditStory() {
                 </button>
               </div>
               <textarea className="input mt-3" rows={8} value={chapter.content} onChange={(e) => updateChapter(index, "content", e.target.value)} />
+              <label className="mt-3 block text-sm font-bold">
+                Agendar publicação <span className="font-normal text-slate-400">(opcional — capítulo futuro fica oculto até a data e é anunciado ao salvar depois dela; vazio publica já)</span>
+                <input type="datetime-local" className="input mt-2 font-normal" value={toLocalInput(chapter.publishAt)} onChange={(e) => updateChapter(index, "publishAt", e.target.value ? new Date(e.target.value).toISOString() : "")} />
+              </label>
               <label className="mt-3 block text-sm font-bold">
                 Pergunta do autor <span className="font-normal text-slate-400">(opcional — aparece sobre os comentários do capítulo)</span>
                 <input className="input mt-2 font-normal" maxLength={300} value={chapter.authorQuestion || ""} placeholder="Ex.: você perdoaria o mestre depois disso?" onChange={(e) => updateChapter(index, "authorQuestion", e.target.value)} />

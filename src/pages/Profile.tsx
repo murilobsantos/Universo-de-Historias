@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Award, BookOpen, Check, ChevronRight, Download, Edit3, Eye, Feather, Library, Loader2, Palette, Quote, Save, Sparkles, Star, Trophy, UserCheck, UserPlus, Users, X } from "lucide-react";
+import { Award, BookOpen, Check, ChevronRight, Download, Edit3, Eye, Feather, Heart, Library, Loader2, MessageCircle, Palette, Quote, Save, Share2, Sparkles, Star, Trophy, UserCheck, UserPlus, Users, X } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import observatoryTheme from "../assets/profile-themes/observatorio-celeste.webp";
 import { API_ENDPOINTS } from "../services/api";
@@ -7,10 +7,18 @@ import { useAuth } from "../contexts/AuthContext";
 import OriginBadge from "../components/OriginBadge";
 import { AgeRatingBadge } from "../components/AgeRating";
 import BadgeIcon from "../components/BadgeIcon";
+import SupportAuthor from "../components/SupportAuthor";
+import { useSeo } from "../hooks/useSeo";
 import { badgeById, badgeCatalog, maxSelectedBadges, type Gamification } from "../gamification";
 
 type ProfileData = { _id: string; username: string; email?: string; role: "author" | "reader"; profile?: { avatar?: string; bio?: string; pixKey?: string; backgroundImage?: string; title?: string; favoriteQuote?: { text?: string; source?: string }; selectedBadges?: string[]; badges?: string[]; showcases?: string[]; followers?: ({ _id: string } | string)[]; following?: ({ _id: string } | string)[]; equipped?: { theme?: string; frame?: string; showcase?: string; banner?: string } }; stats?: { storiesRead?: number; storiesCreated?: number; totalReads?: number }; gamification?: Gamification; economy?: { coins?: number; recentReads?: { storyId: string; chapterId: string; readAt: string }[] }; createdAt?: string };
 type StoryPreview = { _id: string; title: string; description: string; image?: string; chapters?: { id: number }[]; views?: number; origin?: string; ageRating?: string };
+type Dashboard = {
+  totals: { stories: number; published: number; views: number; chapterReads: number; favorites: number; likes: number; comments: number; followers: number };
+  stories: { _id: string; title: string; status: string; views: number; chapterReads: number; favorites: number; comments: number }[];
+  topChapters: { storyId: string; storyTitle: string; id: number; title: string; reads: number; scheduled: boolean }[];
+  recentComments: { _id: string; storyId: string; storyTitle: string; chapterId: number | null; text: string; date: string; user: { username: string } | null }[];
+};
 
 const safeDataUrl = (value?: string) => value?.startsWith("data:") ? value : "";
 // Nomes de exibição dos cosméticos (ids internos nunca aparecem na tela;
@@ -31,7 +39,7 @@ const cosmeticName = (id: string) =>
 const defaultTheme = "linear-gradient(116deg, #171913 0%, #12140f 45%, #171913 100%)";
 
 export default function Profile() {
-  const { id } = useParams<{ id: string }>();
+  const { id, username } = useParams<{ id: string; username: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [profile, setProfile] = useState<ProfileData | null>(null);
@@ -48,14 +56,17 @@ export default function Profile() {
   const [exportFeedback, setExportFeedback] = useState("");
   const [followBusy, setFollowBusy] = useState(false);
   const [followFeedback, setFollowFeedback] = useState("");
+  const [dashboard, setDashboard] = useState<Dashboard | null>(null);
+  const [shareFeedback, setShareFeedback] = useState("");
 
-  useEffect(() => { if (!id) return; void loadProfile(); }, [id]);
+  useEffect(() => { if (!id && !username) return; void loadProfile(); }, [id, username]);
   const loadProfile = async () => {
     setLoading(true);
     try {
-      const [profileResponse, storiesResponse] = await Promise.all([fetch(API_ENDPOINTS.USER_BY_ID(id!)), fetch(`${API_ENDPOINTS.USERS}/${id}/stories?limit=5`)]);
+      const profileResponse = await fetch(username ? API_ENDPOINTS.USER_BY_USERNAME(username) : API_ENDPOINTS.USER_BY_ID(id!));
       if (!profileResponse.ok) throw new Error();
       const loaded: ProfileData = await profileResponse.json();
+      const storiesResponse = await fetch(`${API_ENDPOINTS.USERS}/${loaded._id}/stories?limit=5`);
       setProfile(loaded);
       setDraft({ bio: loaded.profile?.bio || "", avatar: safeDataUrl(loaded.profile?.avatar), backgroundImage: safeDataUrl(loaded.profile?.backgroundImage), title: loaded.profile?.title || "", quote: loaded.profile?.favoriteQuote?.text || "", quoteSource: loaded.profile?.favoriteQuote?.source || "", pixKey: loaded.profile?.pixKey || "", selectedBadges: loaded.gamification?.selectedBadges || loaded.profile?.selectedBadges || [] });
       if (storiesResponse.ok) setStories((await storiesResponse.json()).stories || []);
@@ -63,6 +74,37 @@ export default function Profile() {
     finally { setLoading(false); }
   };
   const isOwner = Boolean(user && profile && (String(user.id) === String(profile._id) || user.email === profile.email));
+  useEffect(() => {
+    if (!isOwner) return;
+    const token = localStorage.getItem("token");
+    if (!token) return;
+    fetch(API_ENDPOINTS.MY_DASHBOARD, { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => { if (data) setDashboard(data); })
+      .catch(() => undefined);
+  }, [isOwner]);
+  useSeo(profile ? {
+    title: `${profile.username} · Universo de Histórias`,
+    description: profile.profile?.bio || `${profile.username} no Universo de Histórias — obras, capítulos e apoio direto ao autor.`,
+    canonicalPath: `/autor/${encodeURIComponent(profile.username)}`,
+    type: "profile",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: profile.username,
+      url: `https://universohistorias.vercel.app/autor/${encodeURIComponent(profile.username)}`,
+      ...(profile.profile?.bio ? { description: profile.profile.bio } : {}),
+    },
+  } : {});
+  const shareProfile = async () => {
+    if (!profile) return;
+    const url = `${window.location.origin}/autor/${encodeURIComponent(profile.username)}`;
+    try {
+      if (navigator.share) { await navigator.share({ title: `${profile.username} · Universo de Histórias`, url }); return; }
+      await navigator.clipboard.writeText(url);
+      setShareFeedback("Link do pavilhão copiado.");
+    } catch { setShareFeedback(url); }
+  };
   const theme = profile?.profile?.equipped?.theme || "theme:cosmic";
   const frame = profile?.profile?.equipped?.frame || "frame:aurora";
   const showcase = profile?.profile?.equipped?.showcase || "showcase:library";
@@ -154,10 +196,56 @@ export default function Profile() {
       <section className="relative overflow-hidden" style={portraitStyle}><span className="uh-ideograma right-[2%] top-2 text-[10rem]" aria-hidden="true">書</span>
         <div className="relative mx-auto flex min-h-72 w-full max-w-6xl flex-col justify-end bg-gradient-to-t from-universo-veu via-universo-veu/42 to-transparent px-[7%] pb-10 pt-24">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div className="flex items-end gap-4"><div className={`relative h-28 w-28 shrink-0 p-1.5 ${frameArt[frame] ? "" : frameStyle}`}><div className="grid h-full w-full place-items-center overflow-hidden rounded-full border-4 border-universo-painel bg-slate-800 text-3xl font-black">{avatar ? <img src={avatar} alt="Avatar" className="h-full w-full object-cover" /> : initials}</div>{frameArt[frame] && <img src={frameArt[frame]} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-contain" />}</div><div><p className="uh-eyebrow flex items-center gap-3 text-slate-300"><span className="inline-block h-px w-8 bg-[#e8422e]" aria-hidden="true"/>{isAuthor ? "Artesão" : "Leitor"} · nível {level}</p><h1 className="mt-3 text-5xl font-black sm:text-6xl">{name}</h1><p className="mt-1 text-sm text-slate-300">{profile.profile?.title || (isAuthor ? "Cronista em ascensão" : "Explorador de histórias")}</p></div></div>{isOwner ? <button onClick={() => setEditing(true)} className="inline-flex items-center justify-center gap-2 border border-white/20 bg-slate-950/50 px-4 py-2 text-sm font-bold transition hover:bg-amber-600"><Edit3 size={16}/>Editar perfil</button> : <div className="flex flex-col items-start gap-2 sm:items-end"><button onClick={() => void toggleFollow()} disabled={followBusy} className={`inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-bold transition disabled:opacity-50 ${isFollowing ? "border border-teal-300/50 bg-teal-400/10 text-teal-100 hover:border-rose-300/60 hover:text-rose-100" : "bg-amber-600 hover:bg-amber-500"}`}>{isFollowing ? <UserCheck size={16}/> : <UserPlus size={16}/>}{followBusy ? "Atualizando..." : isFollowing ? "Seguindo" : user ? "Seguir" : "Entrar para seguir"}</button>{followFeedback && <p className="text-xs text-rose-200">{followFeedback}</p>}</div>}</div>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <button onClick={() => void shareProfile()} className="inline-flex min-h-[44px] items-center gap-2 border border-white/25 px-4 py-2 text-sm font-bold transition hover:border-[#e8422e]"><Share2 size={16}/>Compartilhar pavilhão</button>
+            {!isOwner && profile.profile?.pixKey && <SupportAuthor authorName={profile.username} pixKey={profile.profile.pixKey} />}
+            {shareFeedback && <span className="text-xs text-slate-300">{shareFeedback}</span>}
+          </div>
         </div>
       </section>
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-[7%] py-16 lg:grid-cols-[1fr_240px]">
         <section className="space-y-5">
+          {isOwner && dashboard && (
+            <section className="border-t border-[#e8422e]/50 pt-6" aria-label="Painel do autor">
+              <h2 className="uh-eyebrow flex items-center gap-3 text-slate-300"><Eye size={17}/>Painel do autor <span className="normal-case tracking-normal text-slate-500">(só você vê)</span></h2>
+              <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+                <Stat label="Leituras de capítulo" value={dashboard.totals.chapterReads} icon={<BookOpen size={16}/>}/>
+                <Stat label="Visitas às obras" value={dashboard.totals.views} icon={<Eye size={16}/>}/>
+                <Stat label="Favoritos" value={dashboard.totals.favorites} icon={<Heart size={16}/>}/>
+                <Stat label="Seguidores" value={dashboard.totals.followers} icon={<Users size={16}/>}/>
+                <Stat label="Comentários" value={dashboard.totals.comments} icon={<MessageCircle size={16}/>}/>
+                <Stat label="Curtidas" value={dashboard.totals.likes} icon={<Star size={16}/>}/>
+                <Stat label="Obras publicadas" value={dashboard.totals.published} icon={<Feather size={16}/>}/>
+              </div>
+              {dashboard.topChapters.some((chapter) => chapter.reads > 0) && (
+                <div className="mt-7">
+                  <p className="uh-eyebrow text-slate-400">Capítulos mais lidos</p>
+                  <ul className="mt-3 divide-y divide-white/10">
+                    {dashboard.topChapters.filter((chapter) => chapter.reads > 0).map((chapter) => (
+                      <li key={`${chapter.storyId}-${chapter.id}`} className="flex items-baseline justify-between gap-4 py-2.5 text-sm">
+                        <Link to={`/story/${chapter.storyId}/chapter/${chapter.id}`} className="min-w-0 truncate font-semibold hover:text-slate-100">{chapter.title} <span className="font-normal text-slate-500">· {chapter.storyTitle}</span></Link>
+                        <b className="uh-numeral shrink-0 text-lg">{chapter.reads}</b>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {dashboard.recentComments.length > 0 && (
+                <div className="mt-7">
+                  <p className="uh-eyebrow text-slate-400">Comentários recentes nas suas obras</p>
+                  <ul className="mt-3 space-y-3">
+                    {dashboard.recentComments.map((comment) => (
+                      <li key={comment._id} className="border-l-2 border-[#e8422e]/60 pl-4 text-sm leading-6 text-slate-300">
+                        <span className="line-clamp-2">“{comment.text}”</span>
+                        <span className="text-xs text-slate-500">{comment.user?.username || "Leitor"} · {comment.storyTitle} · {new Date(comment.date).toLocaleDateString("pt-BR")}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <p className="mt-5 text-xs leading-5 text-slate-500">Leituras de capítulo contam a partir de agora (autor e bots fora); visitas às obras são o contador histórico da página da história.</p>
+            </section>
+          )}
           <div className="border-t border-white/20 pt-6"><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="uh-eyebrow text-slate-300">Atividade literária</h2><span className="text-sm text-slate-300">{xpTotal} XP · nível {level}{xpToNextLevel !== undefined ? ` · faltam ${xpToNextLevel} XP para o nível ${level + 1}` : ""}</span></div><div className="mt-4 h-2 overflow-hidden bg-black/35"><div className="h-full bg-[#e8422e]" style={{ width: `${Math.min(100, Math.max(0, xpProgress))}%` }} /></div><p className="mt-3 text-sm text-slate-400">Leia capítulos inéditos (+10 XP e <b className="text-amber-200">5 moedas</b>), comente (+5 XP) e publique capítulos (+25 XP e <b className="text-amber-200">10 moedas</b>) para evoluir e desbloquear conquistas.</p></div>
           <Showcase title={showcase === "showcase:featured" ? "Pavilhão em destaque" : isAuthor ? "Obras em destaque" : "Estante de leitura"} icon={<BookOpen size={17}/>}><div className="space-y-3">{stories.length ? stories.map((story) => <Link key={story._id} to={`/story/${story._id}`} className="group flex gap-4 border-b border-white/15 py-4 transition hover:border-[#e8422e]/60"><div className="grid h-16 w-12 shrink-0 place-items-center overflow-hidden bg-slate-900 text-xs font-black">{story.image ? <img className="h-full w-full object-cover" src={story.image} alt="" /> : "UH"}</div><div className="min-w-0"><h3 className="flex flex-wrap items-center gap-2 truncate font-bold group-hover:text-slate-100">{story.title}<OriginBadge origin={story.origin} /><AgeRatingBadge ageRating={story.ageRating} /></h3><p className="mt-1 line-clamp-2 text-sm text-slate-400">{story.description}</p></div><ChevronRight className="ml-auto self-center text-slate-600" size={18}/></Link>) : <Empty owner={isOwner} author={isAuthor} />}</div></Showcase>
           <div className="grid gap-5 md:grid-cols-2"><Showcase title="Citação favorita" icon={<Quote size={17}/>}><blockquote className="min-h-28 border-l-2 border-[#e8422e] py-1 pl-5 font-serif text-lg italic leading-8 text-slate-200">{profile.profile?.favoriteQuote?.text ? <>“{profile.profile.favoriteQuote.text}”<footer className="mt-3 text-xs font-bold text-teal-200">— {profile.profile.favoriteQuote.source || "Pavilhão pessoal"}</footer></> : <span className="text-slate-400">Uma frase marcante pode ficar guardada aqui.</span>}</blockquote></Showcase><Showcase title="Conquistas" icon={<Trophy size={17}/>}><div className="grid grid-cols-4 gap-3">{(badges.length ? badges.map((id) => badgeById(id)).filter(Boolean) : badgeCatalog.slice(0, 4)).map((badge) => { const earned = badges.includes(badge!.id); return <div key={badge!.id} title={badge!.description} className={`grid aspect-square place-items-center border-t p-2 text-center text-xs font-bold ${earned ? "border-[#e8422e]/60 text-slate-100" : "border-white/25 text-slate-300 opacity-80"}`}><BadgeIcon badge={badge!} size={44} /><span>{badge!.name}</span></div>; })}</div><p className="mt-3 text-sm text-slate-300">{earnedBadges.length} de {badgeCatalog.length} conquistas desbloqueadas.{isOwner && earnedBadges.length > 0 ? ` Em "Editar perfil" você escolhe até ${maxSelectedBadges} para exibir aqui.` : ""}</p></Showcase></div>

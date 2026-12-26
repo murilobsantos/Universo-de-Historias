@@ -21,6 +21,19 @@ const chapterSchema = new mongoose.Schema({
     default: '',
     trim: true,
     maxlength: 300
+  },
+  // Leituras deste capítulo (contador do dashboard do autor).
+  // Incrementado na leitura pública; autor e bots não contam.
+  reads: {
+    type: Number,
+    default: 0
+  },
+  // Agendamento opcional: capítulo futuro fica oculto para leitores
+  // (autor/moderação veem) e só é anunciado quando vence e a obra é
+  // salva de novo — publicação preguiçosa, sem cron.
+  publishAt: {
+    type: Date,
+    default: null
   }
 });
 
@@ -186,7 +199,10 @@ storySchema.methods.updateAverageRating = function() {
 };
 
 // Método para obter preview
-storySchema.methods.getPreview = function() {
+storySchema.methods.getPreview = function(includeScheduled = false) {
+  const now = Date.now();
+  const visibleChapters = (this.chapters || []).filter((chapter) =>
+    includeScheduled || !chapter.publishAt || new Date(chapter.publishAt).getTime() <= now);
   return {
     _id: this._id,
     title: this.title,
@@ -197,8 +213,8 @@ storySchema.methods.getPreview = function() {
     tags: this.tags,
     ratings: this.ratings,
       popularity: this.popularity,
-      chapterCount: (this.chapters || []).length,
-      chapters: (this.chapters || []).map((chapter) => ({
+      chapterCount: visibleChapters.length,
+      chapters: visibleChapters.map((chapter) => ({
         id: chapter.id,
         title: chapter.title
       })),

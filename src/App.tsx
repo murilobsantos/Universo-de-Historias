@@ -68,16 +68,20 @@ function App() {
     document.title = PAGE_TITLES[location.pathname]
       || (location.pathname.startsWith('/previa/') ? 'Prévia · Universo de Histórias'
         : location.pathname.startsWith('/story/') ? 'História · Universo de Histórias'
+        : location.pathname.startsWith('/autor/') ? 'Pavilhão do autor · Universo de Histórias'
         : location.pathname.startsWith('/profile/') ? 'Perfil · Universo de Histórias'
         : location.pathname.startsWith('/category/') ? 'Categoria · Universo de Histórias'
         : 'Universo de Histórias');
   }, [location.pathname]);
   return (
     <>
+      <a href="#conteudo" className="uh-skip-link">Pular para o conteúdo</a>
       <Header />
       <AnimatePresence mode="wait">
         <motion.div
           key={location.pathname}
+          id="conteudo"
+          tabIndex={-1}
           className="min-h-screen pt-16"
           initial={{ opacity: 0, x: -100 }}
           animate={{ opacity: 1, x: 0 }}
@@ -114,6 +118,7 @@ function App() {
           {import.meta.env.VITE_MAINTENANCE_MODE === 'true' && (
             <Route path="/maintenance" element={<Maintenance />} />
           )}
+            <Route path="/autor/:username" element={<Profile />} />
             <Route path="/profile/author/:id" element={<Profile />} />
             <Route path="/profile/reader/:id" element={<Profile />} />
             <Route path="*" element={<NotFound />} />

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Coins, Heart, Loader2, UserCheck, UserPlus } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Coins, Heart, Loader2, Moon, Sun, UserCheck, UserPlus } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API_ENDPOINTS } from "../services/api";
 import ChapterComments, { type ChapterComment } from "../components/ChapterComments";
@@ -10,6 +10,7 @@ import { badgeById } from "../gamification";
 import { useAuth } from "../contexts/AuthContext";
 import useStories from "../hooks/useStories";
 import { ganchoDaHistoria } from "../data/ganchos";
+import { useSeo } from "../hooks/useSeo";
 
 type Story = {
   _id: string;
@@ -20,6 +21,20 @@ type Story = {
   favorites?: (string | { _id: string })[];
 };
 type Chapter = { id: number; title: string; content: string; authorQuestion?: string };
+
+type ReadingPrefs = { fontStep: number; lineStep: number; dark: boolean };
+const FONT_SIZES = [1, 1.125, 1.25, 1.375];
+const LINE_HEIGHTS = [1.6, 1.85, 2.05];
+const loadPrefs = (): ReadingPrefs => {
+  try {
+    const raw = JSON.parse(localStorage.getItem("uh-leitura-prefs") || "{}");
+    return {
+      fontStep: Math.min(3, Math.max(0, Number(raw.fontStep ?? 1))),
+      lineStep: Math.min(2, Math.max(0, Number(raw.lineStep ?? 1))),
+      dark: Boolean(raw.dark),
+    };
+  } catch { return { fontStep: 1, lineStep: 1, dark: false }; }
+};
 
 const includesUser = (list: (string | { _id: string })[] | undefined, userId?: string) =>
   Boolean(userId && (list || []).some((entry) => String(typeof entry === "string" ? entry : entry._id) === String(userId)));
@@ -37,6 +52,36 @@ export default function ChapterReader() {
   const [following, setFollowing] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
   const [followFeedback, setFollowFeedback] = useState("");
+  const [prefs, setPrefs] = useState<ReadingPrefs>(loadPrefs);
+  const [progress, setProgress] = useState(0);
+  const updatePrefs = (next: ReadingPrefs) => {
+    setPrefs(next);
+    try { localStorage.setItem("uh-leitura-prefs", JSON.stringify(next)); } catch { /* sem persistência */ }
+  };
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [chapter?.id]);
+  useSeo(story && chapter ? {
+    title: `${chapter.title} · ${story.title} · Universo de Histórias`,
+    description: `Leia ${chapter.title}, capítulo de ${story.title}${story.author ? `, de ${story.author.username}` : ""}, no Universo de Histórias. Sem criar conta.`,
+    canonicalPath: `/story/${story._id}/chapter/${chapter.id}`,
+    type: "article",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "Chapter",
+      name: chapter.title,
+      position: story.chapters.findIndex((item) => item.id === chapter.id) + 1,
+      isPartOf: { "@type": "Book", name: story.title, url: `https://universohistorias.vercel.app/story/${story._id}` },
+      ...(story.author ? { author: { "@type": "Person", name: story.author.username, url: `https://universohistorias.vercel.app/autor/${encodeURIComponent(story.author.username)}` } } : {}),
+      inLanguage: "pt-BR",
+    },
+  } : {});
 
   useEffect(() => {
     if (!id || !chapterId) return;
@@ -124,7 +169,8 @@ export default function ChapterReader() {
 
   return (
     <main className="min-h-screen bg-universo-fundo">
-      <div className="uh-leitura relative overflow-hidden px-[7%] py-12 sm:py-20">
+      <div className="uh-progresso-leitura" style={{ width: `${progress * 100}%` }} aria-hidden="true" />
+      <div className={`uh-leitura relative overflow-hidden px-[7%] py-12 sm:py-20 ${prefs.dark ? "uh-leitura-escura" : ""}`}>
         <span className="uh-ideograma right-[2%] top-4 text-[10rem]" style={{ color: "rgb(18 20 15 / 0.05)" }} aria-hidden="true">書</span>
         <article className="relative mx-auto max-w-3xl">
           <Link to={`/story/${story._id}`} className="uh-eyebrow inline-flex items-center gap-2 text-[#6f6d64] hover:text-[#12140f]">
@@ -146,7 +192,15 @@ export default function ChapterReader() {
               </p>
             )}
           </header>
-          <div className="uh-leitura-corpo mx-auto max-w-2xl py-12">
+          <div className="mt-8 flex flex-wrap items-center gap-2" role="group" aria-label="Preferências de leitura">
+            <button type="button" aria-label="Diminuir fonte" disabled={prefs.fontStep === 0} onClick={() => updatePrefs({ ...prefs, fontStep: prefs.fontStep - 1 })} className="min-h-[44px] border border-[#12140f]/30 px-3 text-sm font-bold opacity-80 transition hover:opacity-100 disabled:opacity-30">A−</button>
+            <button type="button" aria-label="Aumentar fonte" disabled={prefs.fontStep === FONT_SIZES.length - 1} onClick={() => updatePrefs({ ...prefs, fontStep: prefs.fontStep + 1 })} className="min-h-[44px] border border-[#12140f]/30 px-3 text-base font-bold opacity-80 transition hover:opacity-100 disabled:opacity-30">A+</button>
+            <button type="button" aria-label="Alternar espaçamento entre linhas" aria-pressed={prefs.lineStep === LINE_HEIGHTS.length - 1} onClick={() => updatePrefs({ ...prefs, lineStep: (prefs.lineStep + 1) % LINE_HEIGHTS.length })} className="min-h-[44px] border border-[#12140f]/30 px-3 text-sm font-bold opacity-80 transition hover:opacity-100">Entrelinha</button>
+            <button type="button" aria-label={prefs.dark ? "Ler em papel claro" : "Ler em tema escuro"} aria-pressed={prefs.dark} onClick={() => updatePrefs({ ...prefs, dark: !prefs.dark })} className="inline-flex min-h-[44px] items-center gap-2 border border-[#12140f]/30 px-3 text-sm font-bold opacity-80 transition hover:opacity-100">
+              {prefs.dark ? <Sun size={15} /> : <Moon size={15} />}{prefs.dark ? "Papel" : "Escuro"}
+            </button>
+          </div>
+          <div className="uh-leitura-corpo mx-auto max-w-2xl py-12" style={{ fontSize: `${FONT_SIZES[prefs.fontStep]}rem`, lineHeight: LINE_HEIGHTS[prefs.lineStep] }}>
             {chapter.content.split("\n").filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
           </div>
           {story.author?.profile?.pixKey && (

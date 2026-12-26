@@ -15,6 +15,8 @@ export interface Chapter {
   title: string;
   content: string;
   authorQuestion?: string;
+  publishAt?: string | null;
+  reads?: number;
 }
 
 export interface Story {

@@ -7,6 +7,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { initGA } from "./Analytics";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { installClientErrorReporting } from "./clientErrors";
 import "./index.css";
 
 // Create a client
@@ -32,6 +33,7 @@ if (typeof window !== "undefined") {
     sessionStorage.setItem(KEY, String(Date.now()));
     window.location.reload();
   });
+  installClientErrorReporting();
   // --- Inicializa o Google Analytics ---
   initGA();
   // --- Fim GA ---
