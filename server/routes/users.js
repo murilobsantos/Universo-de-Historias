@@ -13,7 +13,16 @@ const catalog = {
   'showcase:featured': { cost: 90 },
   'banner:biblioteca-noturna': { cost: 75, name: 'Biblioteca noturna' },
   'frame:bambu-ameixeira': { cost: 80, name: 'Bambu e ameixeira' },
-  'banner:pavilhao-nuvens': { cost: 90, name: 'Pavilhão nas nuvens' }
+  'banner:pavilhao-nuvens': { cost: 90, name: 'Pavilhão nas nuvens' },
+  // Coleção Papel e Tinta (2026-12-26)
+  'theme:papel-tinta': { cost: 45, name: 'Papel e tinta' },
+  'frame:carvao': { cost: 50, name: 'Moldura de carvão' },
+  'frame:pinheiro-lua': { cost: 80, name: 'Pinheiro e lua' },
+  'banner:vale-nevoa': { cost: 85, name: 'Vale da névoa' },
+  'banner:rio-lanternas': { cost: 95, name: 'Rio das lanternas' },
+  'seal:vermelhao': { cost: 40, name: 'Selo vermelhão' },
+  'seal:tinta': { cost: 55, name: 'Selo de tinta' },
+  'showcase:arquivo': { cost: 70, name: 'Arquivo do cronista' }
 };
 
 const router = express.Router();
@@ -213,7 +222,7 @@ router.put('/profile', auth, async (req, res) => {
 router.post('/profile/customization/equip', auth, async (req, res) => {
   try {
     const { itemId } = req.body;
-    if (typeof itemId !== 'string' || !/^(theme|frame|showcase|banner):[a-z-]+$/.test(itemId)) {
+    if (typeof itemId !== 'string' || !/^(theme|frame|showcase|banner|seal):[a-z-]+$/.test(itemId)) {
       return res.status(400).json({ message: 'Item de personalização inválido' });
     }
     const [category] = itemId.split(':');

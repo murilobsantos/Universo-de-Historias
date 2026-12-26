@@ -50,7 +50,8 @@ const userSchema = new mongoose.Schema({
       theme: { type: String, default: 'theme:cosmic' },
       frame: { type: String, default: 'frame:aurora' },
       showcase: { type: String, default: 'showcase:library' },
-      banner: { type: String, default: '' }
+      banner: { type: String, default: '' },
+      seal: { type: String, default: '' }
     },
     theme: {
       type: String,

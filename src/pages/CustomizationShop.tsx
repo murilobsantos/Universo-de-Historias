@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { API_ENDPOINTS } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
 import observatoryTheme from "../assets/profile-themes/observatorio-celeste.webp";
+import papelTintaTheme from "../assets/profile-themes/papel-e-tinta.webp";
 
 const catalog = [
   { id: "theme:cosmic", type: "Tema", name: "Cosmos profundo", description: "A paleta-base do seu pavilhão.", cost: 0, icon: <Palette/>, gradient: "from-[#232a20] via-[#171913] to-[#0d0f0b]", ideograma: "宙" },
@@ -15,6 +16,14 @@ const catalog = [
   { id: "frame:bambu-ameixeira", type: "Moldura", name: "Bambu e ameixeira", description: "Bambu e flores de ameixeira em tinta ao redor do seu avatar.", cost: 80, icon: <Shield/>, gradient: "from-teal-800 to-amber-700", artwork: "/assets/frames/moldura-bambu-ameixeira.png" },
   { id: "banner:pavilhao-nuvens", type: "Banner", name: "Pavilhão nas nuvens", description: "Pavilhão sobre o mar de nuvens como fundo do cabeçalho do perfil.", cost: 90, icon: <Sparkles/>, gradient: "from-teal-700 to-amber-600", artwork: "/assets/banners/pavilhao-nuvens.webp" },
   { id: "showcase:featured", type: "Pavilhão", name: "Em destaque", description: "Priorize sua obra ou leitura favorita.", cost: 90, icon: <Sparkles/>, gradient: "from-[#33241a] via-[#1e2019] to-[#12140f]", ideograma: "星" },
+  { id: "seal:vermelhao", type: "Selo", name: "Selo vermelhão", description: "O carimbo 史 em vermelhão ao lado do seu nome no pavilhão.", cost: 40, icon: <Sparkles/>, gradient: "from-[#3a1d16] via-[#241a12] to-[#171913]", ideograma: "史" },
+  { id: "theme:papel-tinta", type: "Tema", name: "Papel e tinta", description: "Enso de tinta sobre papel de arroz nas laterais do seu perfil.", cost: 45, icon: <Palette/>, gradient: "from-[#2c2a20] via-[#1e2019] to-[#12140f]", artwork: papelTintaTheme },
+  { id: "frame:carvao", type: "Moldura", name: "Moldura de carvão", description: "Anel de tinta e carvão ao redor do avatar, sem brilho.", cost: 50, icon: <Shield/>, gradient: "from-[#232a20] via-[#14160f] to-[#0d0f0b]", ideograma: "炭" },
+  { id: "seal:tinta", type: "Selo", name: "Selo de tinta", description: "O carimbo 書 em tinta esverdeada ao lado do seu nome.", cost: 55, icon: <Sparkles/>, gradient: "from-[#1e2a22] via-[#171913] to-[#0d0f0b]", ideograma: "書" },
+  { id: "showcase:arquivo", type: "Pavilhão", name: "Arquivo do cronista", description: "Sua vitrine como arquivo de pergaminhos do cronista.", cost: 70, icon: <Sparkles/>, gradient: "from-[#2e2417] via-[#1e2019] to-[#12140f]", ideograma: "卷" },
+  { id: "frame:pinheiro-lua", type: "Moldura", name: "Pinheiro e lua", description: "Galhos de pinheiro em tinta e a lua cheia ao redor do avatar.", cost: 80, icon: <Shield/>, gradient: "from-[#1d2b24] via-[#171913] to-[#0d0f0b]", artwork: "/assets/frames/moldura-pinheiro-lua.webp" },
+  { id: "banner:vale-nevoa", type: "Banner", name: "Vale da névoa", description: "Vale de montanhas em tinta e névoa como fundo do cabeçalho.", cost: 85, icon: <Sparkles/>, gradient: "from-[#2a332a] via-[#1e2019] to-[#12140f]", artwork: "/assets/banners/vale-da-nevoa.webp" },
+  { id: "banner:rio-lanternas", type: "Banner", name: "Rio das lanternas", description: "Rio noturno de lanternas e lua cheia no cabeçalho do perfil.", cost: 95, icon: <Sparkles/>, gradient: "from-[#14201f] via-[#10140f] to-[#0d0f0b]", artwork: "/assets/banners/rio-das-lanternas.webp" },
 ];
 
 export default function CustomizationShop() {

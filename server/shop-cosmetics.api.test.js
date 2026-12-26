@@ -1,0 +1,92 @@
+// Testes da coleção Papel e Tinta da Oficina do Pavilhão (Mongo em memória).
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'teste-loja';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const express = require('express');
+const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
+const { MongoMemoryServer } = require('mongodb-memory-server');
+
+const User = require('./models/User');
+const usersRouter = require('./routes/users');
+
+let mongo;
+let server;
+let baseUrl;
+let token;
+
+async function request(path, { method = 'GET', body } = {}) {
+  const response = await fetch(`${baseUrl}${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return { status: response.status, data: await response.json().catch(() => ({})) };
+}
+
+test.before(async () => {
+  mongo = await MongoMemoryServer.create();
+  await mongoose.connect(mongo.getUri());
+  const user = await User.create({
+    username: 'leitora_loja', email: 'leitora_loja@teste.local',
+    password: 'senha-de-teste', economy: { coins: 200, readChapters: [] },
+  });
+  token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET);
+  const app = express();
+  app.use(express.json());
+  app.use('/api/users', usersRouter);
+  server = app.listen(0);
+  baseUrl = `http://127.0.0.1:${server.address().port}`;
+});
+
+test.after(async () => {
+  server.close();
+  await mongoose.disconnect();
+  await mongo.stop();
+});
+
+test('compra e equipa selo novo (categoria seal)', async () => {
+  const buy = await request('/api/users/profile/customization/purchase', {
+    method: 'POST', body: { itemId: 'seal:vermelhao' },
+  });
+  assert.equal(buy.status, 200);
+  assert.equal(buy.data.coins, 160);
+  assert.ok(buy.data.inventory.includes('seal:vermelhao'));
+
+  const equip = await request('/api/users/profile/customization/equip', {
+    method: 'POST', body: { itemId: 'seal:vermelhao' },
+  });
+  assert.equal(equip.status, 200);
+  assert.equal(equip.data.equipped.seal, 'seal:vermelhao');
+});
+
+test('compra banner novo e recusa recompra e item inexistente', async () => {
+  const buy = await request('/api/users/profile/customization/purchase', {
+    method: 'POST', body: { itemId: 'banner:rio-lanternas' },
+  });
+  assert.equal(buy.status, 200);
+  assert.equal(buy.data.coins, 65);
+
+  const again = await request('/api/users/profile/customization/purchase', {
+    method: 'POST', body: { itemId: 'banner:rio-lanternas' },
+  });
+  assert.equal(again.status, 409);
+
+  const bogus = await request('/api/users/profile/customization/purchase', {
+    method: 'POST', body: { itemId: 'seal:inexistente' },
+  });
+  assert.equal(bogus.status, 400);
+});
+
+test('sem moedas não compra e equipar sem possuir é recusado', async () => {
+  const poor = await request('/api/users/profile/customization/purchase', {
+    method: 'POST', body: { itemId: 'banner:vale-nevoa' },
+  });
+  assert.equal(poor.status, 400);
+
+  const equip = await request('/api/users/profile/customization/equip', {
+    method: 'POST', body: { itemId: 'frame:pinheiro-lua' },
+  });
+  assert.equal(equip.status, 403);
+});
