@@ -40,7 +40,20 @@ const catalog = {
   'banner:duelo-lago-gelado': { cost: 145, name: 'Duelo no lago congelado' },
   'seal:vermelhao': { cost: 40, name: 'Selo vermelhão' },
   'seal:tinta': { cost: 55, name: 'Selo de tinta' },
-  'showcase:arquivo': { cost: 70, name: 'Arquivo do cronista' }
+  'showcase:arquivo': { cost: 70, name: 'Arquivo do cronista' },
+  // Coleção animada leve (variantes vivas, 2026-12-26)
+  'banner:espadachim-lua-vivo': { cost: 170, name: 'Espadachim sob a lua — vivo' },
+  'banner:dragao-tempestade-vivo': { cost: 220, name: 'Dragão da tempestade — vivo' },
+  'banner:fenix-bordos-vivo': { cost: 205, name: 'Fênix dos bordos — viva' },
+  'banner:templo-cerejeiras-vivo': { cost: 155, name: 'Templo das cerejeiras — vivo' },
+  'banner:rio-lanternas-vivo': { cost: 145, name: 'Rio das lanternas — vivo' },
+  'banner:lobo-lua-vivo': { cost: 190, name: 'Lobo sob a lua — vivo' },
+  'banner:observatorio-via-lactea-vivo': { cost: 175, name: 'Observatório da Via Láctea — vivo' },
+  'banner:chuva-rua-antiga-vivo': { cost: 160, name: 'Chuva na rua antiga — viva' },
+  'seal:enso-vivo': { cost: 110, name: 'Selo enso — vivo' },
+  'seal:vermelhao-vivo': { cost: 85, name: 'Selo vermelhão — vivo' },
+  'frame:pinheiro-lua-vivo': { cost: 130, name: 'Pinheiro e lua — viva' },
+  'frame:carvao-vivo': { cost: 95, name: 'Moldura de carvão — viva' },
 };
 
 const router = express.Router();

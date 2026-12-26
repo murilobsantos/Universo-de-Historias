@@ -520,3 +520,130 @@ button:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
   button:active:not(:disabled),
   .uh-loja-item:hover, .uh-loja-item:hover .uh-loja-arte { transform: none; }
 }
+
+/* Personalizações animadas leves (2026-12-26): movimento CSS sobre a
+   arte estática, estilo banner vivo — névoa, brasas, pétalas, chuva,
+   neve, estrelas, lanternas, relâmpago, brilho de selo e fio de luz
+   na moldura. Só transform/opacity; pausa fora da tela
+   (uh-anim-pausado, via IntersectionObserver) e desliga com
+   prefers-reduced-motion. */
+.uh-animado {
+  position: absolute; inset: 0; overflow: hidden;
+  pointer-events: none; border-radius: inherit;
+}
+.uh-anim-pausado, .uh-anim-pausado *, .uh-anim-pausado::before, .uh-anim-pausado::after {
+  animation-play-state: paused !important;
+}
+/* Brilho de luz deslizando sobre banners (não nos selos pequenos). */
+.uh-anim-nevoa::after, .uh-anim-relampago::after, .uh-anim-brasas::after,
+.uh-anim-petalas::after, .uh-anim-lanternas::after, .uh-anim-neve::after,
+.uh-anim-estrelas::after, .uh-anim-chuva::after {
+  content: ""; position: absolute; inset: -20% -60%;
+  background: linear-gradient(105deg, transparent 42%, rgb(244 239 225 / 0.13) 50%, transparent 58%);
+  transform: translateX(-55%);
+  animation: uh-anim-brilho 9s ease-in-out infinite;
+}
+@keyframes uh-anim-brilho {
+  0%, 55% { transform: translateX(-55%); }
+  85%, 100% { transform: translateX(55%); }
+}
+.uh-particula {
+  position: absolute; border-radius: 9999px; opacity: 0;
+  will-change: transform, opacity;
+}
+/* Sobem: brasas e lanternas. */
+@keyframes uh-anim-sobe {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 0.9; }
+  85% { opacity: 0.55; }
+  100% { transform: translate3d(var(--uh-deriva, 0), -46vh, 0); opacity: 0; }
+}
+.uh-anim-brasas .uh-particula, .uh-anim-lanternas .uh-particula {
+  bottom: -3%; animation: uh-anim-sobe linear infinite;
+}
+.uh-anim-brasas .uh-particula {
+  background: #ffb15e; box-shadow: 0 0 6px 2px rgb(232 66 46 / 0.55);
+}
+.uh-anim-lanternas .uh-particula {
+  background: #ffd98a; box-shadow: 0 0 10px 4px rgb(255 190 90 / 0.5);
+}
+/* Caem: pétalas (com balanço e giro), neve (lenta) e chuva (rápida). */
+@keyframes uh-anim-cai {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.85; }
+  90% { opacity: 0.6; }
+  100% { transform: translate3d(var(--uh-deriva, 0), 46vh, 0) rotate(260deg); opacity: 0; }
+}
+.uh-anim-petalas .uh-particula, .uh-anim-neve .uh-particula, .uh-anim-chuva .uh-particula {
+  top: -4%; animation: uh-anim-cai linear infinite;
+}
+.uh-anim-petalas .uh-particula {
+  background: rgb(244 194 200 / 0.9); border-radius: 70% 0 70% 0;
+}
+.uh-anim-neve .uh-particula { background: rgb(244 239 225 / 0.95); }
+.uh-anim-chuva .uh-particula {
+  background: linear-gradient(rgb(200 220 235 / 0), rgb(200 220 235 / 0.75));
+  border-radius: 0;
+}
+/* Estrelas cintilam no lugar. */
+@keyframes uh-anim-cintila {
+  0%, 100% { transform: scale(0.6); opacity: 0.15; }
+  50% { transform: scale(1.25); opacity: 0.95; }
+}
+.uh-anim-estrelas .uh-particula {
+  background: #f4efe1; box-shadow: 0 0 6px 2px rgb(244 239 225 / 0.6);
+  animation: uh-anim-cintila ease-in-out infinite;
+}
+/* Névoa: duas faixas borradas derivando em sentidos opostos. */
+.uh-anim-nevoa::before {
+  content: ""; position: absolute; left: -30%; right: -30%; bottom: 6%; height: 42%;
+  background:
+    radial-gradient(45% 90% at 30% 60%, rgb(244 239 225 / 0.20), transparent 70%),
+    radial-gradient(40% 80% at 72% 40%, rgb(244 239 225 / 0.16), transparent 70%);
+  filter: blur(6px);
+  animation: uh-anim-nevoa 14s ease-in-out infinite alternate;
+}
+@keyframes uh-anim-nevoa {
+  from { transform: translateX(-4%); opacity: 0.65; }
+  to { transform: translateX(4%); opacity: 1; }
+}
+/* Relâmpago: clarão breve e raro, o resto do ciclo em silêncio. */
+.uh-anim-relampago::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(70% 90% at 68% 18%, rgb(210 225 255 / 0.55), transparent 65%);
+  opacity: 0;
+  animation: uh-anim-relampago 7s linear infinite;
+}
+@keyframes uh-anim-relampago {
+  0%, 86%, 89%, 92%, 100% { opacity: 0; }
+  87.5% { opacity: 0.85; }
+  90.5% { opacity: 0.5; }
+}
+/* Selo vivo: brilho respirando + fio de luz varrendo o carimbo. */
+.uh-anim-brilho::before {
+  content: ""; position: absolute; inset: -30% -70%;
+  background: linear-gradient(105deg, transparent 40%, rgb(244 239 225 / 0.35) 50%, transparent 60%);
+  transform: translateX(-60%);
+  animation: uh-anim-brilho 4.5s ease-in-out infinite;
+}
+@keyframes uh-selo-vivo {
+  from { transform: rotate(-4deg) scale(1); }
+  to { transform: rotate(-4deg) scale(1.07); }
+}
+.uh-selo-vivo { animation: uh-selo-vivo 2.4s ease-in-out infinite alternate; }
+/* Moldura viva: fio de luz dando a volta no anel do avatar. */
+.uh-anim-moldura { display: grid; place-items: center; overflow: visible; }
+.uh-moldura-anel {
+  position: relative; height: 100%; aspect-ratio: 1; border-radius: 9999px;
+  background: conic-gradient(from 0deg, transparent 0 68%, rgb(244 239 225 / 0.95) 82%, rgb(232 66 46 / 0.85) 90%, transparent 97%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  animation: uh-moldura-gira 6s linear infinite;
+}
+@keyframes uh-moldura-gira { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .uh-animado, .uh-animado *, .uh-animado::before, .uh-animado::after,
+  .uh-selo-vivo { animation: none !important; }
+  .uh-particula { opacity: 0; }
+}

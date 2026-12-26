@@ -141,3 +141,41 @@ test('coleção Tinta Viva: compra e equipa banner premium e selo enso', async (
   assert.equal(equipSeal.status, 200);
   assert.equal(equipSeal.data.equipped.seal, 'seal:enso');
 });
+
+test('coleção animada: compra e equipa banner, selo e moldura vivos', async () => {
+  const user = await User.create({
+    username: 'leitor_vivo', email: 'leitor_vivo@teste.local',
+    password: 'senha-teste-123', economy: { coins: 500, readChapters: [] },
+  });
+  token = jwt.sign({ userId: user._id.toString() }, process.env.JWT_SECRET);
+  const buy = await request('/api/users/profile/customization/purchase', {
+    method: 'POST', body: { itemId: 'banner:dragao-tempestade-vivo' },
+  });
+  assert.equal(buy.status, 200);
+  assert.equal(buy.data.coins, 280);
+  const equip = await request('/api/users/profile/customization/equip', {
+    method: 'POST', body: { itemId: 'banner:dragao-tempestade-vivo' },
+  });
+  assert.equal(equip.status, 200);
+  assert.equal(equip.data.equipped.banner, 'banner:dragao-tempestade-vivo');
+
+  const buySeal = await request('/api/users/profile/customization/purchase', {
+    method: 'POST', body: { itemId: 'seal:enso-vivo' },
+  });
+  assert.equal(buySeal.status, 200);
+  assert.equal(buySeal.data.coins, 170);
+  const equipSeal = await request('/api/users/profile/customization/equip', {
+    method: 'POST', body: { itemId: 'seal:enso-vivo' },
+  });
+  assert.equal(equipSeal.data.equipped.seal, 'seal:enso-vivo');
+
+  const buyFrame = await request('/api/users/profile/customization/purchase', {
+    method: 'POST', body: { itemId: 'frame:carvao-vivo' },
+  });
+  assert.equal(buyFrame.status, 200);
+  assert.equal(buyFrame.data.coins, 75);
+  const equipFrame = await request('/api/users/profile/customization/equip', {
+    method: 'POST', body: { itemId: 'frame:carvao-vivo' },
+  });
+  assert.equal(equipFrame.data.equipped.frame, 'frame:carvao-vivo');
+});
