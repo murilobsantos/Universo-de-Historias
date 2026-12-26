@@ -9,7 +9,7 @@ import { AgeRatingBadge } from "../components/AgeRating";
 import BadgeIcon from "../components/BadgeIcon";
 import { badgeById, badgeCatalog, maxSelectedBadges, type Gamification } from "../gamification";
 
-type ProfileData = { _id: string; username: string; email?: string; role: "author" | "reader"; profile?: { avatar?: string; bio?: string; backgroundImage?: string; title?: string; favoriteQuote?: { text?: string; source?: string }; selectedBadges?: string[]; badges?: string[]; showcases?: string[]; followers?: ({ _id: string } | string)[]; following?: ({ _id: string } | string)[]; equipped?: { theme?: string; frame?: string; showcase?: string; banner?: string } }; stats?: { storiesRead?: number; storiesCreated?: number; totalReads?: number }; gamification?: Gamification; economy?: { coins?: number; recentReads?: { storyId: string; chapterId: string; readAt: string }[] }; createdAt?: string };
+type ProfileData = { _id: string; username: string; email?: string; role: "author" | "reader"; profile?: { avatar?: string; bio?: string; pixKey?: string; backgroundImage?: string; title?: string; favoriteQuote?: { text?: string; source?: string }; selectedBadges?: string[]; badges?: string[]; showcases?: string[]; followers?: ({ _id: string } | string)[]; following?: ({ _id: string } | string)[]; equipped?: { theme?: string; frame?: string; showcase?: string; banner?: string } }; stats?: { storiesRead?: number; storiesCreated?: number; totalReads?: number }; gamification?: Gamification; economy?: { coins?: number; recentReads?: { storyId: string; chapterId: string; readAt: string }[] }; createdAt?: string };
 type StoryPreview = { _id: string; title: string; description: string; image?: string; chapters?: { id: number }[]; views?: number; origin?: string; ageRating?: string };
 
 const safeDataUrl = (value?: string) => value?.startsWith("data:") ? value : "";
@@ -40,7 +40,7 @@ export default function Profile() {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState("");
-  const [draft, setDraft] = useState({ bio: "", avatar: "", backgroundImage: "", title: "", quote: "", quoteSource: "", selectedBadges: [] as string[] });
+  const [draft, setDraft] = useState({ bio: "", avatar: "", backgroundImage: "", title: "", quote: "", quoteSource: "", pixKey: "", selectedBadges: [] as string[] });
   const [followersCount, setFollowersCount] = useState(0);
   const [followingCount, setFollowingCount] = useState(0);
   const [isFollowing, setIsFollowing] = useState(false);
@@ -57,7 +57,7 @@ export default function Profile() {
       if (!profileResponse.ok) throw new Error();
       const loaded: ProfileData = await profileResponse.json();
       setProfile(loaded);
-      setDraft({ bio: loaded.profile?.bio || "", avatar: safeDataUrl(loaded.profile?.avatar), backgroundImage: safeDataUrl(loaded.profile?.backgroundImage), title: loaded.profile?.title || "", quote: loaded.profile?.favoriteQuote?.text || "", quoteSource: loaded.profile?.favoriteQuote?.source || "", selectedBadges: loaded.gamification?.selectedBadges || loaded.profile?.selectedBadges || [] });
+      setDraft({ bio: loaded.profile?.bio || "", avatar: safeDataUrl(loaded.profile?.avatar), backgroundImage: safeDataUrl(loaded.profile?.backgroundImage), title: loaded.profile?.title || "", quote: loaded.profile?.favoriteQuote?.text || "", quoteSource: loaded.profile?.favoriteQuote?.source || "", pixKey: loaded.profile?.pixKey || "", selectedBadges: loaded.gamification?.selectedBadges || loaded.profile?.selectedBadges || [] });
       if (storiesResponse.ok) setStories((await storiesResponse.json()).stories || []);
     } catch { setFeedback("Não foi possível carregar este pavilhão."); }
     finally { setLoading(false); }
@@ -91,7 +91,7 @@ export default function Profile() {
     const token = localStorage.getItem("token"); if (!token) return;
     setSaving(true); setFeedback("");
     try {
-      const response = await fetch(API_ENDPOINTS.UPDATE_PROFILE, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ profile: { bio: draft.bio, avatar: draft.avatar, backgroundImage: draft.backgroundImage, title: draft.title, favoriteQuote: { text: draft.quote, source: draft.quoteSource }, selectedBadges: draft.selectedBadges } }) });
+      const response = await fetch(API_ENDPOINTS.UPDATE_PROFILE, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ profile: { bio: draft.bio, avatar: draft.avatar, backgroundImage: draft.backgroundImage, title: draft.title, favoriteQuote: { text: draft.quote, source: draft.quoteSource }, pixKey: draft.pixKey.trim(), selectedBadges: draft.selectedBadges } }) });
       if (!response.ok) throw new Error();
       const updated = await response.json(); setProfile(updated); setEditing(false);
     } catch { setFeedback("Não foi possível salvar as alterações."); } finally { setSaving(false); }
@@ -211,6 +211,15 @@ export default function Profile() {
                 <Field label="Origem da citação">
                   <input className="uh-campo" maxLength={100} value={draft.quoteSource} onChange={e => setDraft({ ...draft, quoteSource: e.target.value })} placeholder="Título da história" />
                 </Field>
+              </div>
+
+              <div className="border-t border-[#12140f]/15 pt-8">
+                <Field label="Chave Pix de apoio (opcional)">
+                  <input className="uh-campo font-mono text-sm" maxLength={120} value={draft.pixKey} onChange={e => setDraft({ ...draft, pixKey: e.target.value })} placeholder="Sua chave Pix — ou deixe vazio" autoComplete="off" />
+                </Field>
+                <p className="mt-3 border-l-2 border-[#e8422e] px-4 py-2 text-sm leading-6 text-[#3a3c33]">
+                  Se preencher, um botão <strong>“Apoiar o autor”</strong> aparece nas suas histórias e no fim dos capítulos, mostrando esta chave para o leitor copiar. <strong>A chave fica pública</strong> para quem abrir suas obras — recomendamos uma <strong>chave aleatória</strong>, que não expõe seu CPF, telefone ou e-mail. O apoio vai direto para você: o Universo não recebe, não repassa e não cobra taxa. Apague o campo e salve para remover.
+                </p>
               </div>
 
               <div className="border-t border-[#12140f]/15 pt-8">

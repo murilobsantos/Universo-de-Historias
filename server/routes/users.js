@@ -161,8 +161,21 @@ router.get('/gamification/catalog', (_req, res) => {
 // Atualizar perfil
 router.put('/profile', auth, async (req, res) => {
   try {
-    const allowedFields = ['bio', 'theme', 'avatar', 'background', 'backgroundImage', 'selectedBadges', 'title', 'favoriteQuote', 'showcases'];
+    const allowedFields = ['bio', 'theme', 'avatar', 'background', 'backgroundImage', 'selectedBadges', 'title', 'favoriteQuote', 'showcases', 'pixKey'];
     const updates = {};
+
+    // Chave Pix de apoio: opcional, vazia limpa. Validação leve — string
+    // sem espaços, até 120 caracteres (e-mail, telefone, CPF/CNPJ ou
+    // chave aleatória cabem). Não conferimos se a chave existe no banco.
+    if (req.body.profile?.pixKey !== undefined) {
+      const pixKey = req.body.profile.pixKey;
+      if (typeof pixKey !== 'string' || pixKey.trim().length > 120 || /\s/.test(pixKey.trim())) {
+        return res.status(400).json({
+          message: 'Chave Pix inválida: use uma chave sem espaços, com até 120 caracteres (ou deixe vazio para remover).',
+        });
+      }
+      req.body.profile.pixKey = pixKey.trim();
+    }
 
     // Badges exibidos: só os já conquistados, sem repetição, até o limite.
     if (req.body.profile?.selectedBadges !== undefined) {

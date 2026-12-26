@@ -137,6 +137,9 @@ export default function Welcome() {
               <p className="mt-4 text-sm text-slate-300">
                 Leia sem criar conta · {destaque.chapters.length} capítulos publicados · capítulo novo toda segunda
               </p>
+              <p className="mt-1.5 text-sm text-slate-300">
+                E aqui o apoio vai <span className="font-bold text-slate-100">100% pro autor</span> — direto via Pix, sem corte da plataforma.
+              </p>
             </div>
           ) : (
             <div className="mt-10 flex items-center gap-6">

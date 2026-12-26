@@ -11,13 +11,16 @@ export default function Support() {
             Apoiar — a fase da comunidade
           </p>
           <h1 className="mt-6 text-5xl font-black leading-[0.95] sm:text-7xl">
-            Ainda não pedimos <span className="uh-mito">dinheiro.</span>
+            O apoio vai <span className="uh-mito">direto pro autor.</span>
           </h1>
           <p className="mt-8 max-w-xl text-lg leading-8 text-slate-300">
-            Não há doação, assinatura ou pacote pago no Universo de Histórias —
-            nenhum botão aqui cobra nada. As moedas do site são internas, ganhas
-            lendo e publicando. Se um dia houver apoio financeiro, será com
-            termos, suporte e entrega definidos antes, nunca depois.
+            Sem assinatura, sem pacote pago, sem corte da plataforma. Quem
+            escreve pode deixar a própria chave Pix no pavilhão: aí aparece o
+            botão “Apoiar o autor” nas histórias e no fim dos capítulos, e o
+            leitor apoia direto pelo banco dele. O Universo não recebe, não
+            repassa e não cobra taxa — o apoio vai 100% pro autor. A leitura
+            continua gratuita para todo mundo, e as moedas do site seguem
+            internas, ganhas lendo e publicando.
           </p>
         </div>
       </section>
@@ -30,7 +33,7 @@ export default function Support() {
         <div className="relative mt-12 grid gap-12 md:grid-cols-3">
           {[
             ["01", "Leia e comente", "Comentário à margem do capítulo é o salário emocional do artesão — e o sinal que faz a história continuar."],
-            ["02", "Publique", "Uma história aberta vale mais que qualquer doação nesta fase: arquivo vivo atrai leitor, leitor atrai artesão."],
+            ["02", "Publique", "Uma história aberta vale mais que qualquer apoio nesta fase: arquivo vivo atrai leitor, leitor atrai artesão. E quem publica pode receber apoio direto via Pix, sem a plataforma ficar com nada."],
             ["03", "Divulgue e relate", "Compartilhe uma obra que amou e avise quando algo quebrar. Os dois gestos constroem a plataforma."],
           ].map(([n, titulo, texto]) => (
             <article key={n} className="border-t border-[#12140f]/25 pt-6">

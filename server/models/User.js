@@ -34,6 +34,11 @@ const userSchema = new mongoose.Schema({
     background: String,
     backgroundImage: String,
     title: { type: String, maxlength: 48 },
+    // Chave Pix de apoio direto ao autor (opt-in). Fica pública só na
+    // página da história/fim do capítulo, onde o botão "Apoiar o autor"
+    // aparece; fora do perfil público geral (getPublicProfile(false)).
+    // A plataforma nunca recebe nem repassa o apoio.
+    pixKey: { type: String, trim: true, maxlength: 120, default: '' },
     favoriteQuote: {
       text: { type: String, maxlength: 280 },
       source: { type: String, maxlength: 100 }
@@ -110,11 +115,15 @@ userSchema.methods.comparePassword = async function(candidatePassword) {
 // includePrivate=false (perfil público de outra pessoa) omite e-mail e
 // economia; o padrão mantém o comportamento das rotas autenticadas.
 userSchema.methods.getPublicProfile = function(includePrivate = true) {
+  const profileData = this.profile?.toObject ? this.profile.toObject() : { ...this.profile };
+  // A chave Pix só aparece onde o botão de apoio está (história/capítulo)
+  // e para o próprio dono editar; não no perfil público geral.
+  if (!includePrivate) delete profileData.pixKey;
   const profile = {
     _id: this._id,
     username: this.username,
     role: this.role,
-    profile: this.profile,
+    profile: profileData,
     stats: this.stats,
     // XP/nível/badges são parte da vitrine pública; o livro de eventos
     // (awardedEvents) e os tetos diários nunca saem do servidor.

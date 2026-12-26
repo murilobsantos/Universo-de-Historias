@@ -68,7 +68,12 @@ const TERMOS: Secao[] = [
   ["07", "Moedas e itens internos", [
     "Moedas, conquistas e cosméticos são itens internos da plataforma, sem valor monetário, sem saque e sem transferência para fora do site. Eles podem mudar ou ser descontinuados com o tempo.",
   ]],
-  ["08", "Mudanças e disponibilidade", [
+  ["08", "Apoio direto ao autor", [
+    "Autores podem, se quiserem, cadastrar a própria chave Pix no pavilhão (perfil). Com a chave cadastrada, um botão “Apoiar o autor” aparece nas histórias e no fim dos capítulos, mostrando a chave para o leitor copiar e apoiar pelo próprio banco, no valor que quiser.",
+    "O Universo não processa pagamentos: não recebemos, não repassamos e não cobramos taxa sobre o apoio. A relação é direta entre leitor e autor, pelas regras do Pix e dos bancos de cada um. Apoiar é voluntário e não desbloqueia capítulos nem vantagens — a leitura é gratuita para todo mundo.",
+    "A chave cadastrada fica pública para quem abrir as obras do autor. A responsabilidade pela chave é do autor: recomendamos chave aleatória, que não expõe CPF, telefone ou e-mail. Para remover, basta apagar o campo no pavilhão e salvar. Não cadastre chave de outra pessoa.",
+  ]],
+  ["09", "Mudanças e disponibilidade", [
     "O site é mantido por um projeto pequeno: pode sair do ar, mudar de endereço ou encerrar funcionalidades. Estes termos podem ser atualizados; mudanças importantes serão avisadas no próprio site.",
     "Recomendamos guardar cópia das suas obras fora da plataforma. O arquivo aqui é a vitrine — o original é sempre seu.",
   ]],
@@ -78,6 +83,7 @@ const PRIVACIDADE: Secao[] = [
   ["01", "O que coletamos", [
     "Apenas o necessário para operar a conta: nome de exibição, e-mail, senha protegida por hash, a confirmação de idade mínima feita no cadastro (sem data de nascimento) e suas interações na plataforma (histórias, comentários, favoritos, conquistas).",
     "Denúncias guardam quem denunciou, o motivo e o detalhe enviado, visíveis apenas para a moderação — nunca publicamente.",
+    "Se você cadastrar uma chave Pix de apoio no pavilhão, ela fica pública nas suas histórias e no fim dos capítulos, para o leitor copiar. É um dado que você escolhe expor: recomendamos chave aleatória e você pode apagar o campo quando quiser.",
   ]],
   ["02", "Analytics anônimo", [
     "Contamos visitas de forma anônima para saber o que é lido e se quem chega volta: caminho da página, site ou campanha de origem (parâmetros UTM do link, quando existem), tipo de aparelho e data. Também registramos, de forma agregada, quantos visitantes abrem uma história, iniciam um capítulo, concluem cadastro e retornam em outro dia.",
