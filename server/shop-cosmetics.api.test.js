@@ -110,3 +110,34 @@ test('compra e equipa banner premium Espadachim sob a lua', async () => {
   assert.equal(equip.status, 200);
   assert.equal(equip.data.equipped.banner, 'banner:espadachim-lua');
 });
+
+test('coleção Tinta Viva: compra e equipa banner premium e selo enso', async () => {
+  const user = await User.create({
+    username: 'leitor_tinta_viva', email: 'leitor_tinta_viva@teste.local',
+    password: 'senha-teste-123', economy: { coins: 300, readChapters: [] },
+  });
+  token = jwt.sign({ userId: user._id.toString() }, process.env.JWT_SECRET);
+  const buy = await request('/api/users/profile/customization/purchase', {
+    method: 'POST', body: { itemId: 'banner:dragao-tempestade' },
+  });
+  assert.equal(buy.status, 200);
+  assert.equal(buy.data.coins, 140);
+
+  const equip = await request('/api/users/profile/customization/equip', {
+    method: 'POST', body: { itemId: 'banner:dragao-tempestade' },
+  });
+  assert.equal(equip.status, 200);
+  assert.equal(equip.data.equipped.banner, 'banner:dragao-tempestade');
+
+  const buySeal = await request('/api/users/profile/customization/purchase', {
+    method: 'POST', body: { itemId: 'seal:enso' },
+  });
+  assert.equal(buySeal.status, 200);
+  assert.equal(buySeal.data.coins, 75);
+
+  const equipSeal = await request('/api/users/profile/customization/equip', {
+    method: 'POST', body: { itemId: 'seal:enso' },
+  });
+  assert.equal(equipSeal.status, 200);
+  assert.equal(equipSeal.data.equipped.seal, 'seal:enso');
+});
