@@ -90,3 +90,23 @@ test('sem moedas não compra e equipar sem possuir é recusado', async () => {
   });
   assert.equal(equip.status, 403);
 });
+
+test('compra e equipa banner premium Espadachim sob a lua', async () => {
+  const user = await User.create({
+    username: 'leitor_premium', email: 'leitor_premium@teste.local',
+    password: 'senha-de-teste-123', economy: { coins: 200 },
+  });
+  token = jwt.sign({ userId: user._id.toString() }, process.env.JWT_SECRET);
+  const buy = await request('/api/users/profile/customization/purchase', {
+    method: 'POST', body: { itemId: 'banner:espadachim-lua' },
+  });
+  assert.equal(buy.status, 200);
+  assert.equal(buy.data.coins, 80);
+  assert.ok(buy.data.inventory.includes('banner:espadachim-lua'));
+
+  const equip = await request('/api/users/profile/customization/equip', {
+    method: 'POST', body: { itemId: 'banner:espadachim-lua' },
+  });
+  assert.equal(equip.status, 200);
+  assert.equal(equip.data.equipped.banner, 'banner:espadachim-lua');
+});

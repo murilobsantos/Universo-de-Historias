@@ -20,6 +20,7 @@ const catalog = {
   'frame:pinheiro-lua': { cost: 80, name: 'Pinheiro e lua' },
   'banner:vale-nevoa': { cost: 85, name: 'Vale da névoa' },
   'banner:rio-lanternas': { cost: 95, name: 'Rio das lanternas' },
+  'banner:espadachim-lua': { cost: 120, name: 'Espadachim sob a lua' },
   'seal:vermelhao': { cost: 40, name: 'Selo vermelhão' },
   'seal:tinta': { cost: 55, name: 'Selo de tinta' },
   'showcase:arquivo': { cost: 70, name: 'Arquivo do cronista' }

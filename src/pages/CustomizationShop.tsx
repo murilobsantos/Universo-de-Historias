@@ -24,6 +24,7 @@ const catalog = [
   { id: "frame:pinheiro-lua", type: "Moldura", name: "Pinheiro e lua", description: "Galhos de pinheiro em tinta e a lua cheia ao redor do avatar.", cost: 80, icon: <Shield/>, gradient: "from-[#1d2b24] via-[#171913] to-[#0d0f0b]", artwork: "/assets/frames/moldura-pinheiro-lua.webp" },
   { id: "banner:vale-nevoa", type: "Banner", name: "Vale da névoa", description: "Vale de montanhas em tinta e névoa como fundo do cabeçalho.", cost: 85, icon: <Sparkles/>, gradient: "from-[#2a332a] via-[#1e2019] to-[#12140f]", artwork: "/assets/banners/vale-da-nevoa.webp" },
   { id: "banner:rio-lanternas", type: "Banner", name: "Rio das lanternas", description: "Rio noturno de lanternas e lua cheia no cabeçalho do perfil.", cost: 95, icon: <Sparkles/>, gradient: "from-[#14201f] via-[#10140f] to-[#0d0f0b]", artwork: "/assets/banners/rio-das-lanternas.webp" },
+  { id: "banner:espadachim-lua", type: "Banner", name: "Espadachim sob a lua", description: "Peça premium da coleção: o espadachim no telhado do pavilhão, diante da lua cheia.", cost: 120, icon: <Sparkles/>, gradient: "from-[#1d2b33] via-[#141a17] to-[#0d0f0b]", artwork: "/assets/banners/espadachim-lua.webp" },
 ];
 
 export default function CustomizationShop() {

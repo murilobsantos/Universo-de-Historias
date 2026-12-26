@@ -39,6 +39,7 @@ const COSMETIC_NAMES: Record<string, string> = {
   "frame:pinheiro-lua": "Pinheiro e lua",
   "banner:vale-nevoa": "Vale da névoa",
   "banner:rio-lanternas": "Rio das lanternas",
+  "banner:espadachim-lua": "Espadachim sob a lua",
   "seal:vermelhao": "Selo vermelhão",
   "seal:tinta": "Selo de tinta",
   "showcase:arquivo": "Arquivo do cronista",
@@ -133,7 +134,7 @@ export default function Profile() {
   const themeArt: Record<string, string> = { "theme:nebula": observatoryTheme, "theme:papel-tinta": papelTintaTheme };
   const artTheme = Boolean(themeArt[theme]);
   const outerStyle = artTheme ? { backgroundImage: `linear-gradient(90deg, rgba(6,9,23,.82), rgba(6,9,23,.46), rgba(6,9,23,.84)), url(${themeArt[theme]})`, backgroundSize: "cover", backgroundAttachment: "fixed", backgroundPosition: "center" } : { background: defaultTheme };
-  const bannerArt: Record<string, string> = { "banner:biblioteca-noturna": "/assets/banners/biblioteca-noturna.webp", "banner:pavilhao-nuvens": "/assets/banners/pavilhao-nuvens.webp", "banner:vale-nevoa": "/assets/banners/vale-da-nevoa.webp", "banner:rio-lanternas": "/assets/banners/rio-das-lanternas.webp" };
+  const bannerArt: Record<string, string> = { "banner:biblioteca-noturna": "/assets/banners/biblioteca-noturna.webp", "banner:pavilhao-nuvens": "/assets/banners/pavilhao-nuvens.webp", "banner:vale-nevoa": "/assets/banners/vale-da-nevoa.webp", "banner:rio-lanternas": "/assets/banners/rio-das-lanternas.webp", "banner:espadachim-lua": "/assets/banners/espadachim-lua.webp" };
   const equippedBanner = bannerArt[profile?.profile?.equipped?.banner || ""] || "";
   const frameArt: Record<string, string> = { "frame:gold": "/assets/frames/moldura-dourada.png", "frame:bambu-ameixeira": "/assets/frames/moldura-bambu-ameixeira.png", "frame:pinheiro-lua": "/assets/frames/moldura-pinheiro-lua.webp" };
   const portraitStyle = equippedBanner ? { backgroundImage: `linear-gradient(90deg, rgba(8,20,32,.78), rgba(8,20,32,.15)), url(${equippedBanner})`, backgroundSize: "cover", backgroundPosition: "center" } : banner ? { backgroundImage: `linear-gradient(90deg, rgba(9,14,31,.82), rgba(9,14,31,.18)), url(${banner})`, backgroundSize: "cover", backgroundPosition: "center" } : artTheme ? { backgroundImage: `linear-gradient(90deg, rgba(9,14,31,.82), rgba(9,14,31,.2)), url(${themeArt[theme]})`, backgroundSize: "cover", backgroundPosition: "center 38%" } : { background: "linear-gradient(100deg,#171913,#171913,#3a3c33)" };
