@@ -105,4 +105,70 @@ async function notifyNewChapters(story, newChapters, options = {}) {
   return { notified, emailed };
 }
 
-module.exports = { notifyNewChapters, notifyNewStory };
+// Boas-vindas no cadastro: primeiros passos por papel. O autor recebe
+// o empurrão para publicar e cadastrar a chave Pix (diferencial do
+// site); o leitor, o caminho para favoritar e ser avisado no sino.
+const WELCOME_NOTICES = {
+  author: {
+    title: 'Bem-vindo ao Universo, autor',
+    body: 'Sua primeira história começa em Escrever — publique o capítulo 1 e, no seu perfil, cadastre sua chave Pix para receber apoio direto dos leitores, sem corte da plataforma.',
+    link: '/nova'
+  },
+  reader: {
+    title: 'Bem-vindo ao Universo',
+    body: 'Escolha uma história no Arquivo e favorite para receber aviso de capítulo novo no sino.',
+    link: '/home'
+  }
+};
+
+const welcomeNoticeFor = (role) =>
+  WELCOME_NOTICES[role] || WELCOME_NOTICES.reader;
+
+// Cria o aviso de boas-vindas se a conta ainda não tiver um
+// (idempotente: cadastro novo e backfill de conta antiga usam o
+// mesmo caminho sem duplicar). Falha aqui nunca derruba o cadastro:
+// quem chama captura.
+async function createWelcomeNotification(user) {
+  const existing = await Notification.exists({ user: user._id, type: 'welcome' });
+  if (existing) return { created: false };
+  const notice = welcomeNoticeFor(user.role);
+  await Notification.create({
+    user: user._id,
+    type: 'welcome',
+    title: notice.title,
+    body: notice.body,
+    link: notice.link
+  });
+  return { created: true };
+}
+
+// Aviso genérico do sistema (atualização, manutenção, empurrão) para
+// um usuário ou, sem userId, para todos os papéis indicados. É o
+// canal reutilizável de comunicação do Universo com as contas —
+// texto livre, link interno opcional.
+async function createSystemNotification(userId, { title, body, link = '' }) {
+  await Notification.create({ user: userId, type: 'system', title, body, link });
+  return { notified: 1 };
+}
+
+async function broadcastSystemNotification({ title, body, link = '', roles, username }) {
+  const filter = { isActive: { $ne: false } };
+  if (username) filter.username = username;
+  else if (Array.isArray(roles) && roles.length) filter.role = { $in: roles };
+  const users = await User.find(filter).select('_id').lean();
+  if (!users.length) return { notified: 0 };
+  await Notification.insertMany(users.map((user) => ({
+    user: user._id, type: 'system', title, body, link
+  })));
+  return { notified: users.length };
+}
+
+module.exports = {
+  notifyNewChapters,
+  notifyNewStory,
+  WELCOME_NOTICES,
+  welcomeNoticeFor,
+  createWelcomeNotification,
+  createSystemNotification,
+  broadcastSystemNotification
+};

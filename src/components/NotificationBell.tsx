@@ -7,17 +7,21 @@ import { useAuth } from "../contexts/AuthContext";
 type NotificationItem = {
   _id: string;
   type: string;
-  storyId: string;
+  storyId: string | null;
   storyTitle: string;
   chapterId: number | null;
   authorName?: string;
   chapterTitle: string;
+  title?: string;
+  body?: string;
+  link?: string;
   readAt: string | null;
   createdAt: string;
 };
 
-// Sino de avisos: capítulo novo (história favoritada ou autor seguido)
-// e obra nova de autor seguido. Busca ao montar
+// Sino de avisos: capítulo novo (história favoritada ou autor seguido),
+// obra nova de autor seguido, boas-vindas do cadastro e avisos do
+// sistema (atualização/manutenção). Busca ao montar
 // e ao abrir o painel (sem polling); some para deslogado e em erro de
 // rede o header continua de pé, só sem selo.
 export default function NotificationBell() {
@@ -86,9 +90,13 @@ export default function NotificationBell() {
         }).catch(() => { /* marcar lida não pode travar a leitura */ });
       }
     }
-    navigate(item.type === "new_story" || !item.chapterId
-      ? `/story/${item.storyId}`
-      : `/story/${item.storyId}/chapter/${item.chapterId}`);
+    if (item.type === "welcome" || item.type === "system") {
+      navigate(item.link && item.link.startsWith("/") ? item.link : "/home");
+    } else {
+      navigate(item.type === "new_story" || !item.chapterId
+        ? `/story/${item.storyId}`
+        : `/story/${item.storyId}/chapter/${item.chapterId}`);
+    }
   };
 
   const markAllRead = async () => {
@@ -151,14 +159,18 @@ export default function NotificationBell() {
                     />
                     <span className="min-w-0">
                       <span className="block text-sm leading-5 text-slate-200">
-                        {item.type === "new_story" ? (
+                        {item.type === "welcome" || item.type === "system" ? (
+                          <strong className="font-bold text-slate-100">{item.title || "Aviso do Universo"}</strong>
+                        ) : item.type === "new_story" ? (
                           <>Obra nova{item.authorName ? <> de <strong className="font-bold text-slate-100">{item.authorName}</strong></> : ""}</>
                         ) : (
                           <>Capítulo novo em <strong className="font-bold text-slate-100">{item.storyTitle}</strong></>
                         )}
                       </span>
-                      <span className="mt-0.5 block truncate text-sm text-slate-400">
-                        {item.type === "new_story" ? item.storyTitle : (item.chapterTitle || `Capítulo ${item.chapterId}`)}
+                      <span className={`mt-0.5 block text-sm text-slate-400 ${item.type === "welcome" || item.type === "system" ? "leading-5" : "truncate"}`}>
+                        {item.type === "welcome" || item.type === "system"
+                          ? item.body
+                          : item.type === "new_story" ? item.storyTitle : (item.chapterTitle || `Capítulo ${item.chapterId}`)}
                       </span>
                       <span className="mt-1 block text-xs text-slate-500">
                         {new Date(item.createdAt).toLocaleDateString("pt-BR")}

@@ -67,4 +67,38 @@ async function sendNewChapterEmail(to, { storyTitle, chapterTitle, chapterUrl })
   });
 }
 
-module.exports = { emailConfigured, readerEmailConfigured, sendPasswordResetEmail, sendNewChapterEmail };
+// E-mail padrão de boas-vindas, disparado em todo cadastro novo.
+// Enquanto o EMAIL_FROM for o remetente de teste do Resend
+// (@resend.dev, sem domínio verificado), o provedor só entrega na
+// caixa do dono da conta e recusa os demais — a tentativa fica
+// registrada no log e o cadastro segue normalmente; quando o
+// domínio próprio for verificado, o mesmo disparo passa a entregar
+// sem mudar código. Nunca lança: retorna { sent, reason }.
+async function sendWelcomeEmail(to, { username, role, appUrl }) {
+  if (!emailConfigured()) {
+    console.log('Boas-vindas: e-mail não disparado (RESEND_API_KEY/EMAIL_FROM ausentes).');
+    return { sent: false, reason: 'not-configured' };
+  }
+  const safeName = escapeHtml(username);
+  const firstSteps = role === 'author'
+    ? `<p>Sua primeira história começa em <a href="${appUrl}/nova">Escrever</a>: publique o capítulo 1 e, no seu perfil, cadastre sua chave Pix para receber apoio direto dos leitores, sem corte da plataforma.</p>`
+    : `<p>Escolha uma história no <a href="${appUrl}/home">Arquivo</a> e favorite para receber aviso de capítulo novo no sino.</p>`;
+  try {
+    const result = await sendEmail({
+      to,
+      subject: 'Bem-vindo ao Universo de Histórias',
+      html: `<p>Olá, ${safeName}. Sua conta no Universo de Histórias foi criada.</p>
+${firstSteps}
+<p>Boa leitura — e boa escrita.</p>`,
+    });
+    if (!result.sent && !readerEmailConfigured()) {
+      console.log('Boas-vindas: disparo tentado, mas o remetente de teste do Resend não entrega para esta caixa (domínio ainda não verificado).');
+    }
+    return result;
+  } catch (error) {
+    console.error('Falha no e-mail de boas-vindas:', error);
+    return { sent: false, reason: 'provider-error' };
+  }
+}
+
+module.exports = { emailConfigured, readerEmailConfigured, sendPasswordResetEmail, sendNewChapterEmail, sendWelcomeEmail };

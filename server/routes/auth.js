@@ -4,7 +4,8 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const { rateLimit, clientKey } = require('../utils/rateLimit');
 const { auth } = require('../middleware/auth');
-const { sendPasswordResetEmail } = require('../utils/email');
+const { sendPasswordResetEmail, sendWelcomeEmail } = require('../utils/email');
+const { createWelcomeNotification } = require('../utils/notifications');
 
 const router = express.Router();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -85,6 +86,21 @@ router.post('/register', async (req, res) => {
 
     const user = new User({ username: normalizedUsername, email: normalizedEmail, password, role, ageConfirmedAt: new Date() });
     await user.save();
+
+    // Boas-vindas: aviso no sino com primeiros passos por papel e
+    // e-mail padrão via Resend. Nenhum dos dois pode derrubar o
+    // cadastro — falha vira log e a conta nasce do mesmo jeito.
+    try {
+      await createWelcomeNotification(user);
+    } catch (error) {
+      console.error('Falha ao criar aviso de boas-vindas:', error);
+    }
+    try {
+      const appUrl = (process.env.APP_URL || 'https://universohistorias.vercel.app').replace(/\/$/, '');
+      await sendWelcomeEmail(normalizedEmail, { username: normalizedUsername, role, appUrl });
+    } catch (error) {
+      console.error('Falha ao disparar e-mail de boas-vindas:', error);
+    }
 
     res.status(201).json({
       message: 'Conta criada com sucesso. Bem-vindo(a) ao Universo!',

@@ -1,6 +1,11 @@
 const express = require('express');
 const Notification = require('../models/Notification');
+const User = require('../models/User');
 const { auth } = require('../middleware/auth');
+const {
+  broadcastSystemNotification,
+  createWelcomeNotification
+} = require('../utils/notifications');
 
 const router = express.Router();
 
@@ -21,11 +26,14 @@ router.get('/', auth, async (req, res) => {
       notifications: notifications.map((notification) => ({
         _id: notification._id,
         type: notification.type,
-        storyId: String(notification.story),
-        storyTitle: notification.storyTitle,
+        storyId: notification.story ? String(notification.story) : null,
+        storyTitle: notification.storyTitle || '',
         chapterId: notification.chapterId,
         chapterTitle: notification.chapterTitle,
         authorName: notification.authorName || '',
+        title: notification.title || '',
+        body: notification.body || '',
+        link: notification.link || '',
         readAt: notification.readAt,
         createdAt: notification.createdAt
       }))
@@ -75,6 +83,58 @@ router.post('/:id/read', auth, async (req, res) => {
   } catch (error) {
     console.error('Erro ao marcar notificação como lida:', error);
     res.status(500).json({ message: 'Erro interno do servidor' });
+  }
+});
+
+// Aviso do sistema (atualização, manutenção, empurrão) — só admin ou
+// a conta editorial, mesmo portão do /api/stats. Destino: um username
+// específico, papéis (roles) ou todas as contas ativas. Com
+// type:'welcome', cria o aviso de boas-vindas padrão de cada conta
+// (idempotente — backfill de quem cadastrou antes do recurso).
+router.post('/system', auth, async (req, res) => {
+  try {
+    if (req.user.role !== 'admin' && req.user.username !== 'universo_editorial') {
+      return res.status(403).json({ message: 'Permissão insuficiente' });
+    }
+    const { type = 'system', title, body, link = '', roles, username } = req.body || {};
+
+    if (type === 'welcome') {
+      const filter = { isActive: { $ne: false } };
+      if (username) filter.username = username;
+      else if (Array.isArray(roles) && roles.length) filter.role = { $in: roles };
+      const users = await User.find(filter).select('_id role');
+      let created = 0;
+      for (const user of users) {
+        const result = await createWelcomeNotification(user);
+        if (result.created) created += 1;
+      }
+      return res.json({ notified: created, skipped: users.length - created });
+    }
+
+    if (type !== 'system') {
+      return res.status(400).json({ message: 'Tipo de aviso inválido.' });
+    }
+    if (typeof title !== 'string' || !title.trim() || title.length > 120) {
+      return res.status(400).json({ message: 'Informe um título de até 120 caracteres.' });
+    }
+    if (typeof body !== 'string' || !body.trim() || body.length > 600) {
+      return res.status(400).json({ message: 'Informe um texto de até 600 caracteres.' });
+    }
+    if (link && (typeof link !== 'string' || !link.startsWith('/') || link.startsWith('//'))) {
+      return res.status(400).json({ message: 'O link precisa ser um caminho interno do site.' });
+    }
+    if (roles !== undefined
+      && (!Array.isArray(roles) || roles.some((role) => !['reader', 'author', 'admin'].includes(role)))) {
+      return res.status(400).json({ message: 'Papéis inválidos.' });
+    }
+
+    const result = await broadcastSystemNotification({
+      title: title.trim(), body: body.trim(), link, roles, username
+    });
+    return res.json(result);
+  } catch (error) {
+    console.error('Erro ao enviar aviso do sistema:', error);
+    return res.status(500).json({ message: 'Erro interno do servidor' });
   }
 });
 
