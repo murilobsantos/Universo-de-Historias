@@ -89,12 +89,13 @@ const PRIVACIDADE: Secao[] = [
     "Contamos visitas de forma anônima para saber o que é lido e se quem chega volta: caminho da página, site ou campanha de origem (parâmetros UTM do link, quando existem), tipo de aparelho e data. Também registramos, de forma agregada, quantos visitantes abrem uma história, iniciam um capítulo, concluem cadastro e retornam em outro dia.",
     "Para contar visitantes únicos sem identificar ninguém, o navegador guarda um identificador anônimo de medição: um código aleatório gerado no seu aparelho (localStorage), sem relação com seu nome, e-mail ou conta. Não guardamos IP nem impressão digital do navegador nessas contagens, e o identificador não é usado para publicidade nem compartilhado com terceiros — a finalidade é só estatística, para o projeto saber se está alcançando leitores.",
     "Se você limpar os dados do navegador, o identificador some e você volta a contar como visitante novo. Apagar a conta não depende dele: ele não sabe quem você é.",
+    "Além da contagem própria, o site usa o Google Analytics (GA4), serviço de medição do Google que registra visitas e páginas acessadas com cookies próprios do Google, para estatísticas de audiência. Os dados dessa medição são processados pelo Google conforme a política dele; não enviamos seu nome, e-mail ou conteúdo das suas histórias para o Google Analytics, e não usamos essa medição para publicidade direcionada. Você pode bloquear cookies no navegador ou usar extensões de bloqueio — a leitura continua funcionando.",
   ]],
   ["03", "Compartilhamento", [
-    "Não vendemos nem compartilhamos seus dados pessoais com terceiros, exceto quando exigido por lei ou para operar serviços essenciais (hospedagem, banco de dados e envio de e-mail de recuperação de senha).",
+    "Não vendemos seus dados pessoais. Compartilhamos apenas o necessário para operar o site, com os serviços que o sustentam: hospedagem e banco de dados, envio de e-mail (boas-vindas e recuperação de senha) e medição de audiência (Google Analytics, como descrito acima) — ou quando exigido por lei.",
   ]],
   ["04", "Exclusão dos seus dados", [
-    "Você pode solicitar a exclusão dos seus dados a qualquer momento pelo e-mail de contato. Histórias e comentários públicos podem ser removidos junto com a conta, conforme o pedido.",
+    "Você pode solicitar a exclusão dos seus dados a qualquer momento pelo formulário de contato do site (assunto “Direitos e privacidade”), informando o e-mail da conta. Histórias e comentários públicos podem ser removidos junto com a conta, conforme o pedido.",
   ]],
 ];
 
@@ -139,6 +140,7 @@ export default function TermsAndPrivacy({ pagina = "terms" }: { pagina?: PaginaI
             {eyebrow}
           </p>
           <h1 className="mt-6 text-5xl font-black leading-[0.95] sm:text-7xl">{titulo}</h1>
+          <p className="mt-6 text-sm text-slate-400">Atualizado em 29 de dezembro de 2026.</p>
           <nav className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold" aria-label="Páginas institucionais">
             <Link to="/regras" className="underline decoration-[#e8422e] decoration-2 underline-offset-4 hover:text-white">Regras de publicação</Link>
             <Link to="/termos" className="underline decoration-[#e8422e] decoration-2 underline-offset-4 hover:text-white">Termos de uso</Link>

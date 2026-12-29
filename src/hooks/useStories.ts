@@ -7,7 +7,9 @@ const fetchStories = async (): Promise<{ stories: Story[]; total: number }> => {
   const timeout = setTimeout(() => controller.abort(), 15000);
   let response: Response;
   try {
-    response = await fetch(API_ENDPOINTS.STORIES, { signal: controller.signal });
+    // limit=50 (teto da API): sem isso a listagem parava em 12 e a
+    // 13ª obra sumia da vitrine/busca em silêncio.
+    response = await fetch(`${API_ENDPOINTS.STORIES}?limit=50`, { signal: controller.signal });
   } catch {
     throw new Error('A biblioteca demorou demais para responder. Confira sua conexão e tente de novo.');
   } finally {

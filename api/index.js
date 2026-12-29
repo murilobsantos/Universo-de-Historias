@@ -7,6 +7,7 @@ const userRoutes = require('../server/routes/users');
 const analyticsRoutes = require('../server/routes/analytics');
 const reportRoutes = require('../server/routes/reports');
 const notificationRoutes = require('../server/routes/notifications');
+const contactRoutes = require('../server/routes/contact');
 const clientErrorRoutes = require('../server/routes/clientErrors');const {
   inspectMongoUri,
   sanitizeMongoError,
@@ -186,6 +187,7 @@ app.use('/api/stories', storyRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/contact', contactRoutes);
 app.use('/api/client-errors', clientErrorRoutes);app.use('/api', analyticsRoutes);
 
 app.use('/api', (_req, res) => {

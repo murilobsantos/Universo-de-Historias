@@ -136,7 +136,7 @@ export default function Welcome() {
                 <Link to="/home" className="font-bold text-slate-100 underline decoration-[#e8422e] decoration-2 underline-offset-4">Explorar o arquivo</Link>
               </div>
               <p className="mt-4 text-sm text-slate-300">
-                Leia sem criar conta · {destaque.chapters.length} capítulos publicados · capítulo novo toda segunda
+                Leia sem criar conta · {destaque.chapters.length} capítulos publicados{destaque.origin === "ai" ? " · capítulo novo toda segunda" : ""}
               </p>
               <p className="mt-1.5 text-sm text-slate-300">
                 E aqui o apoio vai <span className="font-bold text-slate-100">100% pro autor</span> — direto via Pix, sem corte da plataforma.
@@ -153,7 +153,7 @@ export default function Welcome() {
           <div className="mt-10 grid max-w-xl grid-cols-3 gap-6 border-t border-white/15 pt-6 text-left sm:mt-16">
             <Mini icon={<BookOpen />} value={totalStories} label={totalStories === 1 ? "história" : "histórias"} />
             <Mini icon={<Feather />} value={totalCapitulos} label={totalCapitulos === 1 ? "capítulo" : "capítulos"} />
-            <Mini icon={<Sparkles />} value={totalAutores} label={totalAutores === 1 ? "autor" : "autores"} />
+            {totalAutores >= 10 ? <Mini icon={<Sparkles />} value={totalAutores} label="autores" /> : <Mini icon={<Sparkles />} value="segunda" label="capítulo novo" />}
           </div>
         </div>
       </section>
@@ -191,7 +191,7 @@ export default function Welcome() {
                     onClick={() => navigate(`/story/${story.id}`)}
                   />
                   <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
-                    {story.chapters.length} {story.chapters.length === 1 ? "capítulo" : "capítulos"} · novo toda segunda
+                    {story.chapters.length} {story.chapters.length === 1 ? "capítulo" : "capítulos"}{story.origin === "ai" ? " · novo toda segunda" : ""}
                   </p>
                 </div>
               ))}

@@ -150,7 +150,7 @@ router.post('/login', async (req, res) => {
 // Solicitar recuperação de senha (resposta sempre genérica)
 router.post('/forgot-password', async (req, res) => {
   const generic = {
-    message: 'Se este e-mail tiver uma conta, enviamos um link para redefinir a senha. Confira sua caixa de entrada e o spam.',
+    message: 'Se este e-mail tiver uma conta, tentamos enviar um link para redefinir a senha. O envio de e-mail ainda está em implantação e pode não chegar: confira a caixa de entrada e o spam e, se não vier em alguns minutos, fale pelo formulário de contato que a gente ajuda a recuperar o acesso.',
   };
   try {
     const { email } = req.body || {};

@@ -8,6 +8,7 @@ const userRoutes = require('./routes/users');
 const analyticsRoutes = require('./routes/analytics');
 const reportRoutes = require('./routes/reports');
 const notificationRoutes = require('./routes/notifications');
+const contactRoutes = require('./routes/contact');
 const clientErrorRoutes = require('./routes/clientErrors');
 dotenv.config();
 
@@ -64,6 +65,7 @@ app.use('/api/stories', storyRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/contact', contactRoutes);
 app.use('/api/client-errors', clientErrorRoutes);app.use('/api', analyticsRoutes);
 
 app.get('/api/health', (_req, res) => {

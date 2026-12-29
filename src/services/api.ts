@@ -27,6 +27,9 @@ export const API_ENDPOINTS = {
 
   // Denúncias e moderação
   REPORTS: `${API_BASE_URL}/api/reports`,
+  // Contato interno (formulário que grava e avisa a moderação)
+  CONTACT: `${API_BASE_URL}/api/contact`,
+  LIKE_STORY: (id: string) => `${API_BASE_URL}/api/stories/${id}/like`,
   // Estatísticas e funil (admin/editorial)
   STATS: `${API_BASE_URL}/api/stats`,
   // Notifications (aviso de capítulo novo para quem favoritou)

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Coins, Heart, Loader2, Moon, Sun, UserCheck, UserPlus } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Coins, Heart, Loader2, Moon, Sun, ThumbsUp, UserCheck, UserPlus } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API_ENDPOINTS } from "../services/api";
 import ChapterComments, { type ChapterComment } from "../components/ChapterComments";
@@ -20,6 +20,7 @@ type Story = {
   chapters: { id: number; title: string }[];
   comments?: ChapterComment[];
   favorites?: (string | { _id: string })[];
+  likes?: (string | { _id: string })[];
 };
 type Chapter = { id: number; title: string; content: string; authorQuestion?: string };
 
@@ -51,6 +52,8 @@ export default function ChapterReader() {
   const [notice, setNotice] = useState("");
   const [newBadgeIds, setNewBadgeIds] = useState<string[]>([]);
   const [favorited, setFavorited] = useState(false);
+  const [liked, setLiked] = useState(false);
+  const [likesCount, setLikesCount] = useState(0);
   const [following, setFollowing] = useState(false);
   const [followBusy, setFollowBusy] = useState(false);
   const [followFeedback, setFollowFeedback] = useState("");
@@ -121,6 +124,8 @@ export default function ChapterReader() {
   useEffect(() => {
     if (!story) return;
     setFavorited(includesUser(story.favorites, user?.id));
+    setLiked(includesUser(story.likes, user?.id));
+    setLikesCount((story.likes || []).length);
     setFollowing(includesUser(story.author?.profile?.followers, user?.id));
   }, [story, user]);
 
@@ -138,7 +143,7 @@ export default function ChapterReader() {
   const isOwnStory = Boolean(user && story.author && String(story.author._id) === String(user.id));
   const recommendations = getRecommendations(story._id).slice(0, 3);
 
-  const toggle = async (kind: "favorite" | "follow") => {
+  const toggle = async (kind: "favorite" | "follow" | "like") => {
     if (!user || !localStorage.getItem("token")) return navigate("/login");
     if (followBusy) return;
     setFollowBusy(true);
@@ -146,7 +151,9 @@ export default function ChapterReader() {
     try {
       const url = kind === "favorite"
         ? API_ENDPOINTS.FAVORITE_STORY(story._id)
-        : API_ENDPOINTS.FOLLOW_USER(story.author?._id || "");
+        : kind === "like"
+          ? API_ENDPOINTS.LIKE_STORY(story._id)
+          : API_ENDPOINTS.FOLLOW_USER(story.author?._id || "");
       const response = await fetch(url, {
         method: "POST",
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
@@ -154,6 +161,7 @@ export default function ChapterReader() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data?.message || "Não foi possível atualizar agora.");
       if (kind === "favorite") setFavorited(Boolean(data.favorited));
+      else if (kind === "like") { setLiked(Boolean(data.liked)); if (typeof data.likesCount === "number") setLikesCount(data.likesCount); }
       else setFollowing(Boolean(data.following));
     } catch (error) {
       setFollowFeedback(error instanceof Error ? error.message : "Não foi possível atualizar agora.");
@@ -242,6 +250,10 @@ export default function ChapterReader() {
                 <button type="button" onClick={() => void toggle("favorite")} disabled={followBusy} aria-pressed={favorited} className={toggleButton(favorited)}>
                   <Heart size={16} className={favorited ? "fill-[#e8422e] text-[#e8422e]" : ""} />
                   {favorited ? "Favoritada" : "Favoritar história"}
+                </button>
+                <button type="button" onClick={() => void toggle("like")} disabled={followBusy} aria-pressed={liked} className={toggleButton(liked)}>
+                  <ThumbsUp size={16} className={liked ? "fill-[#e8422e] text-[#e8422e]" : ""} />
+                  {liked ? "Curtido" : "Curtir"}{likesCount > 0 ? ` · ${likesCount}` : ""}
                 </button>
                 {story.author && (
                   <button type="button" onClick={() => void toggle("follow")} disabled={followBusy} aria-pressed={following} className={toggleButton(following)}>

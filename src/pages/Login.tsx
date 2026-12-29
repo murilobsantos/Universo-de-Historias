@@ -73,7 +73,7 @@ export default function Login() {
       if (mode === "forgot") {
         const result = await requestPasswordReset(email.trim());
         setFeedbackOk(result.success);
-        setFeedback(result.message || "Se este e-mail tiver uma conta, enviamos o link de recuperação.");
+        setFeedback(result.message || "Se este e-mail tiver uma conta, tentamos enviar o link de recuperação. Se não chegar em alguns minutos, fale pelo formulário de contato.");
         return;
       }
       const result = await resetPassword(resetToken, password);
@@ -123,7 +123,7 @@ export default function Login() {
             <div className="mb-7">
               <p className="text-sm font-medium text-teal-300">{mode === "login" ? "Que bom ter você de volta" : mode === "register" ? "Comece seu pavilhão" : mode === "forgot" ? "Recuperar acesso" : "Nova senha"}</p>
               <h2 className="mt-2 text-3xl font-bold">{mode === "login" ? "Acesse sua biblioteca" : mode === "register" ? "Crie seu perfil" : mode === "forgot" ? "Esqueci minha senha" : "Defina uma nova senha"}</h2>
-              <p className="mt-2 text-[#575b45]">{mode === "login" ? "Use os dados da sua conta para continuar." : mode === "register" ? "Leitores e autores usam o mesmo acesso seguro." : mode === "forgot" ? "Informe seu e-mail e enviamos um link para redefinir a senha." : "Escolha uma senha com pelo menos 8 caracteres."}</p>
+              <p className="mt-2 text-[#575b45]">{mode === "login" ? "Use os dados da sua conta para continuar." : mode === "register" ? "Leitores e autores usam o mesmo acesso seguro." : mode === "forgot" ? "Informe seu e-mail e tentamos enviar um link para redefinir a senha. O envio ainda está em implantação: se o link não chegar, fale pelo formulário de contato que a gente ajuda a recuperar o acesso." : "Escolha uma senha com pelo menos 8 caracteres."}</p>
             </div>
 
             {mode === "register" && <div className="mb-6 grid grid-cols-2 gap-3"><button type="button" onClick={() => setRole("reader")} className={`rounded-2xl border p-4 text-left transition ${!isAuthor ? "border-teal-300 bg-teal-300/10" : "border-[#12140f]/20 bg-[#12140f]/[.04] hover:border-white/25"}`}><Eye className="mb-2 text-teal-300" size={20}/><strong className="block">Leitor</strong><span className="text-xs text-[#575b45]">Explorar e acompanhar.</span></button><button type="button" onClick={() => setRole("author")} className={`rounded-2xl border p-4 text-left transition ${isAuthor ? "border-orange-300 bg-orange-300/10" : "border-[#12140f]/20 bg-[#12140f]/[.04] hover:border-white/25"}`}><Feather className="mb-2 text-orange-300" size={20}/><strong className="block">Autor</strong><span className="text-xs text-[#575b45]">Criar e publicar.</span></button></div>}
