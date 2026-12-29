@@ -151,9 +151,15 @@ async function createSystemNotification(userId, { title, body, link = '' }) {
   return { notified: 1 };
 }
 
+// Username é digitado pela pessoa (caixa varia): mira sem diferenciar
+// maiúsculas, igual ao /by-username.
+const usernameFilter = (username) => new RegExp(
+  `^${String(username).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'
+);
+
 async function broadcastSystemNotification({ title, body, link = '', roles, username }) {
   const filter = { isActive: { $ne: false } };
-  if (username) filter.username = username;
+  if (username) filter.username = usernameFilter(username);
   else if (Array.isArray(roles) && roles.length) filter.role = { $in: roles };
   const users = await User.find(filter).select('_id').lean();
   if (!users.length) return { notified: 0 };
@@ -166,6 +172,7 @@ async function broadcastSystemNotification({ title, body, link = '', roles, user
 module.exports = {
   notifyNewChapters,
   notifyNewStory,
+  usernameFilter,
   WELCOME_NOTICES,
   welcomeNoticeFor,
   createWelcomeNotification,

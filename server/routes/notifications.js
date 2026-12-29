@@ -4,7 +4,8 @@ const User = require('../models/User');
 const { auth } = require('../middleware/auth');
 const {
   broadcastSystemNotification,
-  createWelcomeNotification
+  createWelcomeNotification,
+  usernameFilter
 } = require('../utils/notifications');
 
 const router = express.Router();
@@ -100,7 +101,7 @@ router.post('/system', auth, async (req, res) => {
 
     if (type === 'welcome') {
       const filter = { isActive: { $ne: false } };
-      if (username) filter.username = username;
+      if (username) filter.username = usernameFilter(username);
       else if (Array.isArray(roles) && roles.length) filter.role = { $in: roles };
       const users = await User.find(filter).select('_id role');
       let created = 0;

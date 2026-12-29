@@ -113,7 +113,8 @@ test('backfill de boas-vindas é idempotente e mira um username', async () => {
   });
   const first = await request('/api/notifications/system', {
     method: 'POST', token: editorialToken,
-    body: { type: 'welcome', username: 'autor_antigo' }
+    // Caixa diferente da gravada: username é digitado pela pessoa.
+    body: { type: 'welcome', username: 'AUTOR_ANTIGO' }
   });
   assert.equal(first.status, 200);
   assert.deepEqual(first.data, { notified: 1, skipped: 0 });
