@@ -1,6 +1,7 @@
 const Notification = require('../models/Notification');
 const User = require('../models/User');
-const { readerEmailConfigured, sendNewChapterEmail } = require('./email');
+const EmailSubscription = require('../models/EmailSubscription');
+const { emailConfigured, readerEmailConfigured, sendNewChapterEmail } = require('./email');
 
 // Teto de e-mails por publicação: favoritos hoje são poucos; se um dia
 // passarem disso, o aviso in-app continua para todos e o e-mail precisa
@@ -79,29 +80,66 @@ async function notifyNewChapters(story, newChapters, options = {}) {
   if (notices.length) await Notification.insertMany(notices);
   const notified = favorites.length + followersOnly.length;
 
-  if (!favorites.length) return { notified, emailed: 0 };
-  if (!readerEmailConfigured()) {
-    console.log('Capítulo novo: aviso in-app criado; e-mail sem domínio verificado (RESEND_API_KEY/EMAIL_FROM), sem envio.');
-    return { notified, emailed: 0 };
-  }
-
-  // E-mails só são lidos aqui, no servidor, para o envio individual —
-  // nunca entram em resposta de API.
-  const users = await User.find({ _id: { $in: favorites.slice(0, MAX_CHAPTER_EMAILS) } })
-    .select('email')
-    .lean();
   const appUrl = (process.env.APP_URL || 'https://universohistorias.vercel.app').replace(/\/$/, '');
   const latest = newChapters[newChapters.length - 1];
-  const results = await Promise.allSettled(users
-    .filter((user) => user.email)
-    .map((user) => sendNewChapterEmail(user.email, {
+  const chapterUrl = `${appUrl}/story/${story._id}/chapter/${latest.id}`;
+  let emailed = 0;
+  const emailedAddresses = new Set();
+
+  // Favoritos com conta: e-mail só com domínio verificado (comportamento
+  // de sempre). E-mails só são lidos aqui, no servidor, para o envio
+  // individual — nunca entram em resposta de API.
+  if (favorites.length && readerEmailConfigured()) {
+    const users = await User.find({ _id: { $in: favorites.slice(0, MAX_CHAPTER_EMAILS) } })
+      .select('email')
+      .lean();
+    const results = await Promise.allSettled(users
+      .filter((user) => user.email)
+      .map((user) => sendNewChapterEmail(user.email, {
+        storyTitle: story.title,
+        chapterTitle: latest.title,
+        chapterUrl
+      })));
+    results.forEach((result, index) => {
+      if (result.status === 'fulfilled' && result.value.sent) {
+        emailed += 1;
+        emailedAddresses.add(users.filter((user) => user.email)[index].email.toLowerCase());
+      }
+    });
+  } else if (favorites.length) {
+    console.log('Capítulo novo: aviso in-app criado; e-mail de favoritos sem domínio verificado, sem envio.');
+  }
+
+  // Assinantes sem conta (seguir por e-mail): o disparo acontece igual
+  // ao e-mail de boas-vindas — enquanto o remetente for o de teste do
+  // Resend, o provedor recusa caixas de terceiros e a recusa fica no
+  // log, sem quebrar a publicação; com domínio verificado, entrega.
+  const subscribers = await EmailSubscription.find({ story: story._id })
+    .select('email token')
+    .limit(MAX_CHAPTER_EMAILS)
+    .lean()
+    .catch(() => []);
+  const pending = subscribers.filter(
+    (sub) => sub.email && !emailedAddresses.has(sub.email.toLowerCase())
+  );
+  if (pending.length && emailConfigured()) {
+    const results = await Promise.allSettled(pending.map((sub) => sendNewChapterEmail(sub.email, {
       storyTitle: story.title,
       chapterTitle: latest.title,
-      chapterUrl: `${appUrl}/story/${story._id}/chapter/${latest.id}`
+      chapterUrl,
+      unsubscribeUrl: `${appUrl}/api/subscriptions/unsubscribe?token=${sub.token}`
     })));
-  const emailed = results.filter(
-    (result) => result.status === 'fulfilled' && result.value.sent
-  ).length;
+    const sent = results.filter(
+      (result) => result.status === 'fulfilled' && result.value.sent
+    ).length;
+    emailed += sent;
+    if (sent < pending.length && !readerEmailConfigured()) {
+      console.log(`Capítulo novo: ${pending.length - sent} aviso(s) a assinantes sem conta recusado(s) pelo remetente de teste do Resend (domínio ainda não verificado).`);
+    }
+  } else if (pending.length) {
+    console.log('Capítulo novo: assinantes sem conta aguardando RESEND_API_KEY/EMAIL_FROM para o disparo.');
+  }
+
   return { notified, emailed };
 }
 

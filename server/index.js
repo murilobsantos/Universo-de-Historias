@@ -9,6 +9,7 @@ const analyticsRoutes = require('./routes/analytics');
 const reportRoutes = require('./routes/reports');
 const notificationRoutes = require('./routes/notifications');
 const contactRoutes = require('./routes/contact');
+const retentionRoutes = require('./routes/retention');
 const clientErrorRoutes = require('./routes/clientErrors');
 dotenv.config();
 
@@ -61,6 +62,7 @@ mongoose.connect(process.env.MONGODB_URI.trim(), {
 
 // Rotas
 app.use('/api/auth', authRoutes);
+app.use('/api', retentionRoutes);
 app.use('/api/stories', storyRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/reports', reportRoutes);

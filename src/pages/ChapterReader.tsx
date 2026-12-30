@@ -4,6 +4,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { API_ENDPOINTS } from "../services/api";
 import ChapterComments, { type ChapterComment } from "../components/ChapterComments";
 import SupportAuthor from "../components/SupportAuthor";
+import EmailSubscribe from "../components/EmailSubscribe";
+import ChapterInteraction from "../components/ChapterInteraction";
+import { recordLocalRead } from "../readingProgress";
 import StoryCard from "../components/StoryCard";
 import BadgeIcon from "../components/BadgeIcon";
 import { badgeById } from "../gamification";
@@ -17,6 +20,7 @@ type Story = {
   _id: string;
   title: string;
   author?: { _id: string; username: string; profile?: { pixKey?: string; followers?: (string | { _id: string })[] } };
+  image?: string;
   chapters: { id: number; title: string }[];
   comments?: ChapterComment[];
   favorites?: (string | { _id: string })[];
@@ -105,6 +109,15 @@ export default function ChapterReader() {
         setStory(loadedStory);
         setChapter(loadedChapter);
         localStorage.setItem(`last-read-chapter-${id}`, String(loadedChapter.id));
+        recordLocalRead({
+          storyId: loadedStory._id,
+          title: loadedStory.title,
+          image: loadedStory.image,
+          chapterId: loadedChapter.id,
+          chapterTitle: loadedChapter.title,
+          chapterNumber: loadedStory.chapters.findIndex((item) => item.id === loadedChapter.id) + 1,
+          chapterCount: loadedStory.chapters.length,
+        });
         localStorage.setItem(`chapter-read-${id}-${loadedChapter.id}`, "true");
         if (localStorage.getItem("token")) {
           fetch(`${API_ENDPOINTS.STORY_BY_ID(id)}/chapters/${chapterId}/read`, { method: "POST", headers })
@@ -220,6 +233,12 @@ export default function ChapterReader() {
                 <span className="font-bold text-[#b02e1e]">100% vai pro autor</span>, o Universo não fica com nada.
               </p>
               <SupportAuthor authorName={story.author.username} pixKey={story.author.profile.pixKey} variant="paper" />
+            </div>
+          )}
+          <ChapterInteraction storyId={story._id} chapterId={chapter.id} />
+          {!isOwnStory && (
+            <div className="uh-reveal border-t border-[#12140f]/20 py-8">
+              <EmailSubscribe storyId={story._id} storyTitle={story.title} />
             </div>
           )}
           <nav className="flex items-center justify-between border-t border-[#12140f]/20 pt-8">

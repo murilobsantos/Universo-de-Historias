@@ -30,6 +30,11 @@ export const API_ENDPOINTS = {
   // Contato interno (formulário que grava e avisa a moderação)
   CONTACT: `${API_BASE_URL}/api/contact`,
   LIKE_STORY: (id: string) => `${API_BASE_URL}/api/stories/${id}/like`,
+  // Retenção sem conta: aviso por e-mail, selo e enquete de capítulo
+  SUBSCRIBE_EMAIL: (id: string) => `${API_BASE_URL}/api/stories/${id}/subscribe-email`,
+  CHAPTER_INTERACTION: (id: string, chapterId: number) => `${API_BASE_URL}/api/stories/${id}/chapters/${chapterId}/interaction`,
+  CHAPTER_REACTION: (id: string, chapterId: number) => `${API_BASE_URL}/api/stories/${id}/chapters/${chapterId}/reaction`,
+  CHAPTER_POLL: (id: string, chapterId: number) => `${API_BASE_URL}/api/stories/${id}/chapters/${chapterId}/poll`,
   // Estatísticas e funil (admin/editorial)
   STATS: `${API_BASE_URL}/api/stats`,
   // Notifications (aviso de capítulo novo para quem favoritou)

@@ -55,15 +55,18 @@ async function sendPasswordResetEmail(to, resetUrl) {
 // destinatário (nunca lista compartilhada: e-mail de leitor não vaza
 // para outro leitor). Título da obra/capítulo é texto do autor, então
 // vai escapado para o HTML.
-async function sendNewChapterEmail(to, { storyTitle, chapterTitle, chapterUrl }) {
+async function sendNewChapterEmail(to, { storyTitle, chapterTitle, chapterUrl, unsubscribeUrl }) {
   const safeStory = escapeHtml(storyTitle);
   const safeChapter = escapeHtml(chapterTitle);
+  const footer = unsubscribeUrl
+    ? `<p>Você pediu este aviso sem criar conta. <a href="${unsubscribeUrl}">Cancelar o aviso desta história</a>.</p>`
+    : '<p>Para parar de receber estes avisos, remova a história dos seus favoritos.</p>';
   return sendEmail({
     to,
     subject: `Capítulo novo em “${storyTitle}” — Universo de Histórias`,
-    html: `<p>Saiu capítulo novo de <strong>${safeStory}</strong>, uma história que você favoritou no Universo de Histórias.</p>
+    html: `<p>Saiu capítulo novo de <strong>${safeStory}</strong>, uma história que você acompanha no Universo de Histórias.</p>
 <p><a href="${chapterUrl}">Ler ${safeChapter || 'o capítulo novo'}</a></p>
-<p>Para parar de receber estes avisos, remova a história dos seus favoritos.</p>`,
+${footer}`,
   });
 }
 
