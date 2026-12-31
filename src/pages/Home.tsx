@@ -35,7 +35,7 @@ type RecentRead = {
 // conta vem do progresso salvo no aparelho, com selo de capítulos novos
 // desde a última leitura. Some sem leituras ou se a busca falhar — a
 // Home não pode quebrar por causa desta seção.
-function ContinueReading({ stories }: { stories: { id: string; chapters?: unknown[] }[] }) {
+function ContinueReading({ stories }: { stories: { id: string | number; chapters?: unknown[] }[] }) {
   const { user } = useAuth();
   const [reads, setReads] = useState<RecentRead[]>([]);
 
@@ -44,7 +44,7 @@ function ContinueReading({ stories }: { stories: { id: string; chapters?: unknow
     if (!user || !token) {
       // Anônimo: progresso local + capítulos publicados desde então.
       const local = loadLocalReads().map((read) => {
-        const story = stories.find((item) => item.id === read.storyId);
+        const story = stories.find((item) => String(item.id) === read.storyId);
         const currentCount = story?.chapters?.length ?? read.chapterCount;
         const unread = Math.max(0, currentCount - read.chapterCount);
         return {
